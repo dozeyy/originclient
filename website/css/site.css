@@ -63,7 +63,8 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
 }
-.giant, .btn, .progress, .vlist, .frame img { -webkit-user-select: none; user-select: none; }
+/* Nothing on this page needs copying, so dragging over it selects nothing and shows no text cursor (Will, 2026-11-28). */
+body { -webkit-user-select: none; user-select: none; cursor: default; }
 img { display: block; max-width: 100%; height: auto; -webkit-user-drag: none; }
 ::selection { background: var(--mint); color: var(--on-acc); }
 a { color: inherit; }
@@ -121,34 +122,39 @@ a:hover .ico svg { transform: translateX(3px); }
 .btn[data-soon] { opacity: .55; cursor: default; }
 .btn[data-soon]:active { transform: none; }
 
-/* Organic buttons (home page): a pebble, not a pill. Each end has its own curve, and on hover the
-   shape slowly rolls into its mirror image while the button lifts a little. The horizontal radii are
-   in px so the shape holds at any width; the vertical ones are % so the ends stay round. */
-.btn--blob {
-  border-radius: 20px 48px 26px 56px / 72% 38% 62% 28%;
-  transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease), box-shadow .5s var(--ease),
-    border-radius .9s var(--ease), transform .45s var(--ease);
+/* Home page buttons: calm rectangles. On hover a fill rises from the bottom edge across the whole
+   button and the label changes colour with it; the button itself never moves or changes shape, so
+   every pixel of it stays hoverable (the old pebble shapes slid out from under the pointer). */
+.btn--fill {
+  --fill: var(--mint); --on-fill: var(--night);
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 14px;
+  transition: color .45s var(--ease), border-color .45s var(--ease), transform .35s var(--ease);
 }
-.btn--blob.btn--sm { border-radius: 12px 26px 16px 30px / 72% 38% 62% 28%; }
-.btn--blob.btn--xl { border-radius: 24px 62px 32px 70px / 72% 38% 62% 28%; }
-.btn--blob.btn--lg { --bh: 60px; padding: 0 30px; }
-@media (hover: hover) and (pointer: fine) {
-  .btn--blob:hover { border-radius: 54px 22px 50px 26px / 34% 68% 30% 64%; transform: translateY(-3px) rotate(-1deg); }
-  .btn--blob.btn--sm:hover { border-radius: 30px 12px 28px 14px / 34% 68% 30% 64%; }
-  .btn--blob.btn--xl:hover { border-radius: 68px 26px 64px 30px / 34% 68% 30% 64%; }
-  .btn--blob.btn--primary:hover { background: var(--mint-h); box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .6); }
-  .btn--blob.btn--dark:hover { background: #1f2623; box-shadow: 0 16px 40px -18px rgba(13, 15, 14, .7); }
+.btn--fill::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--fill); pointer-events: none;
+  transform: scaleY(0); transform-origin: 50% 100%; transition: transform .5s var(--ease);
 }
-.btn--blob:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
-.btn--blob.btn--primary .badge { background: rgba(13, 15, 14, .1); color: #1a6b47; }
-/* the quiet ones beside the big button: a soft glassy fill that brightens on hover */
-.btn--ghost.btn--blob { background: rgba(238, 241, 237, .06); border-color: var(--line-2); }
-.btn--ghost.btn--blob:hover { background: rgba(238, 241, 237, .12); border-color: rgba(238, 241, 237, .5); }
-.btn--glass { background: rgba(20, 23, 22, .6); border-color: var(--line-2); color: var(--ink); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-.btn--glass:hover { background: rgba(37, 42, 39, .85); border-color: rgba(238, 241, 237, .45); }
-/* on the light band: an outline in the page's ink */
-.btn--line { background: transparent; border-color: rgba(13, 15, 14, .22); color: var(--paper-ink); }
-.btn--line:hover { background: rgba(13, 15, 14, .05); border-color: rgba(13, 15, 14, .5); }
+.btn--fill > * { pointer-events: none; }
+.btn--fill.btn--sm { border-radius: 10px; }
+.btn--fill.btn--lg { --bh: 60px; padding: 0 22px; border-radius: 16px; }
+.btn--fill.btn--xl { border-radius: 18px; }
+.btn--fill:hover, .btn--fill:focus-visible { color: var(--on-fill); }
+.btn--fill:hover::before, .btn--fill:focus-visible::before { transform: scaleY(1); }
+.btn--fill:active { transform: scale(.98); transition-duration: .1s; }
+.btn--fill.btn--primary:hover { background: var(--ink); }
+.btn--ghost.btn--fill { --fill: var(--ink); background: rgba(238, 241, 237, .05); border-color: var(--line-2); }
+.btn--ghost.btn--fill:hover { border-color: var(--ink); }
+.btn--glass { --fill: var(--ink); background: rgba(20, 23, 22, .6); border-color: var(--line-2); color: var(--ink); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.btn--dark.btn--fill { --fill: var(--mint); --on-fill: var(--paper-ink); }
+.btn--dark.btn--fill:hover { background: var(--paper-ink); }
+/* on the light band: an outline in the page's ink that fills with it */
+.btn--line { --fill: var(--paper-ink); --on-fill: var(--paper); background: transparent; border-color: rgba(13, 15, 14, .22); color: var(--paper-ink); }
+.btn--line:hover { border-color: var(--paper-ink); }
+.btn--fill:hover .badge, .btn--fill:focus-visible .badge { background: rgba(13, 15, 14, .12); color: var(--night); }
+.btn--fill .badge { transition: background-color .45s var(--ease), color .45s var(--ease); }
+/* the download glyph in a small square at the end of the hero's main button */
+.ico--chip { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(13, 15, 14, .08); transition: background-color .45s var(--ease); }
+.btn--fill:hover .ico--chip { background: rgba(13, 15, 14, .12); }
 
 /* Beta: a capsule, even padding on every side */
 .badge {
@@ -233,8 +239,11 @@ a:hover .ico svg { transform: translateX(3px); }
 }
 .hero-lede { font-size: clamp(1.25rem, 1.7vw, 1.625rem); font-weight: 500; line-height: 1.3; letter-spacing: -.025em; color: var(--muted); max-width: 30ch; text-wrap: balance; }
 .hero-lede b { font-weight: 600; color: var(--ink); }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
-.hero-alt { display: flex; gap: 12px; }
+/* one block: the visitor's own download across the top, the other two side by side under it */
+.hero-actions { display: grid; gap: 10px; width: min(400px, 100%); margin-inline: auto; }
+.hero-actions > .btn { justify-content: space-between; padding: 0 13px 0 24px; }
+.hero-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hero-alt .btn { --bh: 52px; padding: 0 12px; }
 .hero-alt[hidden] { display: none; }
 .hero-meta { font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .hero-meta b { color: var(--ink-2); font-weight: 500; }
@@ -254,8 +263,7 @@ a:hover .ico svg { transform: translateX(3px); }
 .frame { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--night-3); isolation: isolate; }
 .frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 .frame img { width: 100%; height: auto; }
-.shot figcaption, .product figcaption { margin-top: 14px; }
-.shot figcaption { font-family: var(--mono); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.product figcaption { margin-top: 14px; }
 
 /* ---------- The launcher ---------- */
 .launcher { padding: clamp(96px, 12vw, 180px) 0 clamp(64px, 8vw, 120px); }
@@ -280,47 +288,44 @@ a:hover .ico svg { transform: translateX(3px); }
 .mods-tab:active { transform: scale(.96); transition-duration: .1s; }
 .mods-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--night); }
 .mods-tab[aria-pressed="true"] span { color: rgba(13, 15, 14, .55); }
-.mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; min-height: 260px; align-content: start; }
+.mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); column-gap: clamp(20px, 2.4vw, 36px); min-height: 300px; align-content: start; border-bottom: 1px solid var(--line); }
+/* each mod: a hairline, a small number, the name and one line. The hairline turns mint on hover. */
 .mod {
-  display: grid; gap: 4px; align-content: start; padding: 16px 18px 18px; border-radius: 18px;
-  background: var(--night-2); box-shadow: inset 0 0 0 1px var(--line);
-  transition: transform .45s var(--ease), background-color .35s var(--ease), box-shadow .35s var(--ease);
+  position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 6px; row-gap: 4px; align-content: start;
+  padding: 18px 0 20px; border-top: 1px solid var(--line);
 }
+.mod::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--mint); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s var(--ease); }
+.mod i { grid-row: span 2; padding-top: 3px; font-family: var(--mono); font-size: .75rem; font-style: normal; color: var(--muted); transition: color .35s var(--ease); }
 .mod b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
 .mod span { font-size: .9375rem; line-height: 1.4; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) {
-  .mod:hover { transform: translateY(-3px); background: var(--night-3); box-shadow: inset 0 0 0 1px rgba(95, 208, 155, .45); }
+  .mod:hover::before { transform: scaleX(1); }
+  .mod:hover i { color: var(--mint); }
 }
 .mods-grid.swap .mod { animation: mod-in .55s var(--ease) both; animation-delay: calc(var(--i) * 18ms); }
 @keyframes mod-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- In game ---------- */
 .ingame { padding: clamp(32px, 5vw, 72px) 0 clamp(64px, 9vw, 140px); }
-.shots { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(16px, 2vw, 28px); align-items: start; }
-.shots .shot:not(.shot--big) { margin-top: clamp(48px, 9vw, 160px); }
+/* column widths follow each shot's aspect ratio (1600x900 and 944x604), so both stand the same height */
+.shots { display: grid; grid-template-columns: minmax(0, 1.7778fr) minmax(0, 1.5629fr); gap: clamp(12px, 1.4vw, 20px); align-items: start; }
+.shots .frame { border-radius: 0; }
 
-/* ---------- Built in: nine tiles, a small label and a big answer ---------- */
+/* ---------- Built in: a spec sheet ---------- */
 .builtin { padding: clamp(24px, 4vw, 56px) 0 clamp(64px, 9vw, 140px); }
-.perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.perk {
-  position: relative; overflow: hidden; isolation: isolate;
-  display: grid; align-content: space-between; gap: clamp(28px, 4vw, 64px);
-  min-height: clamp(150px, 15vw, 220px); padding: clamp(20px, 2vw, 28px);
-  border-radius: var(--radius); background: var(--night-2); box-shadow: inset 0 0 0 1px var(--line);
-  transition: transform .5s var(--ease), box-shadow .4s var(--ease);
+.specs-sheet { border-bottom: 1px solid var(--line); }
+.spec-group {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); gap: 16px clamp(16px, 2vw, 32px);
+  padding: clamp(24px, 2.8vw, 40px) 0; border-top: 1px solid var(--line);
 }
-/* the light that follows the pointer (site.js sets --mx/--my) */
-.perk::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .45s var(--ease);
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(95, 208, 155, .16), transparent 70%);
-}
-.perk-k { font-family: var(--mono); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.perk-v { font-family: var(--display); font-size: clamp(1.75rem, 3vw, 3rem); font-weight: 700; letter-spacing: -.045em; line-height: 1; color: var(--ink); text-wrap: balance; }
-.perk-v .badge { font-family: var(--mono); font-size: max(11px, .3em); vertical-align: .55em; }
-@media (hover: hover) and (pointer: fine) {
-  .perk:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(95, 208, 155, .4); }
-  .perk:hover::before { opacity: 1; }
-}
+.spec-group:nth-child(2) { --d: .06s; } .spec-group:nth-child(3) { --d: .12s; }
+.spec-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(16px, 2.4vw, 40px); margin: 0; }
+.spec dt { font-size: .875rem; color: var(--muted); margin-bottom: 6px; }
+.spec dd { margin: 0; font-size: clamp(1.375rem, 2.1vw, 2.125rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; }
+.spec dd span { color: var(--muted); font-weight: 500; }
+.spec dd span, .spec dd b { white-space: nowrap; }
+.spec p { margin-top: 10px; font-size: .9375rem; line-height: 1.45; color: var(--muted); max-width: 32ch; }
 
 /* ---------- Versions: full-width rows that come forward on hover ---------- */
 .versions { padding: clamp(24px, 4vw, 56px) 0 clamp(64px, 9vw, 140px); }
@@ -462,7 +467,7 @@ a:hover .ico svg { transform: translateX(3px); }
 
 /* ---------- Narrower ---------- */
 @media (max-width: 1000px) {
-  .perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-group { grid-template-columns: 1fr; }
   .vrow { grid-template-columns: minmax(0, 1fr) auto 48px; }
   .vrow-tag { justify-self: end; text-align: right; }
   .vrow-rel { grid-column: 1 / -1; grid-row: 2; margin-top: -4px; }
@@ -486,10 +491,8 @@ a:hover .ico svg { transform: translateX(3px); }
   .hero-foot { grid-row: 1; transform: none; will-change: auto; }
   .hero-info { grid-row: 2; gap: 20px; padding: 18px 0 0; }
   .hero-lede { font-size: 1.25rem; }
-  .hero-actions { display: grid; gap: 10px; width: 100%; }
-  .hero-actions > .btn { width: 100%; }
-  .hero-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .hero-alt .btn { --bh: 50px; padding: 0 12px; }
+  .hero-actions { width: 100%; }
+  .hero-alt .btn { --bh: 50px; }
   .hero-glow span { right: -50vw; top: -12vh; width: 140vw; height: 70vh; }
   .giant { padding-bottom: .12em; }
 
@@ -499,8 +502,9 @@ a:hover .ico svg { transform: translateX(3px); }
   .mods-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 14px; padding: 0 var(--gutter); }
   .mods-tabs::-webkit-scrollbar { display: none; }
   .mods-tab { flex: none; }
-  .mods-grid { grid-template-columns: 1fr 1fr; gap: 8px; min-height: 0; }
-  .mod { padding: 14px; border-radius: 16px; }
+  .mods-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; min-height: 0; }
+  .mod { grid-template-columns: 1fr; padding: 14px 0 16px; }
+  .mod i { grid-row: auto; padding: 0 0 2px; }
   .mod b { font-size: 1rem; }
   .mod span { font-size: .875rem; }
 
@@ -509,14 +513,13 @@ a:hover .ico svg { transform: translateX(3px); }
   .sec-lede { font-size: 1.0625rem; }
 
   .ingame { padding: 8px 0 56px; }
-  .shots { grid-template-columns: 1fr; gap: 24px; }
-  .shots .shot:not(.shot--big) { margin-top: 0; }
+  .shots { grid-template-columns: 1fr; gap: 12px; }
 
   .builtin { padding: 8px 0 56px; }
-  .perks { gap: 8px; }
-  .perk { min-height: 128px; padding: 16px; gap: 20px; border-radius: 18px; }
-  .perk-k { font-size: .75rem; }
-  .perk-v { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
+  .spec-group { gap: 14px; padding: 20px 0 24px; }
+  .spec-grid { grid-template-columns: 1fr; gap: 18px; }
+  .spec dd { font-size: 1.375rem; letter-spacing: -.035em; }
+  .spec p { margin-top: 4px; }
 
   /* Versions: a grouped list in a rounded card, like a settings screen */
   .versions { padding: 8px 0 56px; }

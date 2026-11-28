@@ -225,7 +225,7 @@ function initGet(kind) {
   const alt = $('[data-hero-alt]');
   if (main) {
     const firsts = ['win', 'mac', 'linux'].filter(os => os !== main.os).map(os => all.find(d => d.os === os)).filter(Boolean);
-    alt.innerHTML = firsts.map(d => `<a class="btn btn--blob btn--ghost btn--lg" href="${d.href}">${d.os === 'linux' ? 'Linux' : d.label}${badge(d)}</a>`).join('');
+    alt.innerHTML = firsts.map(d => `<a class="btn btn--fill btn--ghost btn--lg" href="${d.href}">${d.os === 'linux' ? 'Linux' : d.label}${badge(d)}</a>`).join('');
   } else alt.hidden = true;
   const big = $('[data-get-main]');
   big.innerHTML = copy.button + (main ? badge(main) : '');
@@ -318,7 +318,7 @@ function initMods() {
   tabs.innerHTML = groups.map((g, i) => `<button type="button" class="mods-tab" aria-pressed="${!i}" data-group="${g}">${g}<span>${MODS[g].length}</span></button>`).join('');
   const show = g => {
     for (const b of $$('.mods-tab', tabs)) b.setAttribute('aria-pressed', String(b.dataset.group === g));
-    grid.innerHTML = MODS[g].map(([name, blurb], i) => `<li class="mod" style="--i:${i}"><b>${esc(name)}</b><span>${esc(blurb)}</span></li>`).join('');
+    grid.innerHTML = MODS[g].map(([name, blurb], i) => `<li class="mod" style="--i:${i}"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(name)}</b><span>${esc(blurb)}</span></li>`).join('');
     grid.classList.remove('swap');
     void grid.offsetWidth;   // restart the tiles' fade-up
     grid.classList.add('swap');
@@ -326,20 +326,6 @@ function initMods() {
   tabs.addEventListener('click', e => { const b = e.target.closest('.mods-tab'); if (b) show(b.dataset.group); });
   show(groups[0]);
   grid.classList.remove('swap');   // the first group arrives with the page's own reveal
-}
-
-// Built in: a soft mint light follows the pointer over each tile.
-function initPerks() {
-  const list = $('[data-perks]');
-  if (!list) return;
-  list.addEventListener('pointermove', e => {
-    if (!fine.matches || reducedMotion) return;
-    const t = e.target.closest('.perk');
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    t.style.setProperty('--my', `${e.clientY - r.top}px`);
-  });
 }
 
 // The phone's big button: the system share sheet where there is one, else the link is copied.
@@ -536,7 +522,6 @@ function boot() {
   initDownloadCount();
   initVersions();
   initMods();
-  initPerks();
   initMacSheet();
   splitText();
   fitGiants();

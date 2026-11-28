@@ -22,10 +22,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/funnel-display-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=20261128-2">
-  <script src="js/nav.js?v=20261128-2"></script>
+  <link rel="stylesheet" href="css/site.css?v=20261128-3">
+  <script src="js/nav.js?v=20261128-3"></script>
   <script src="js/vendor/lenis.min.js?v=1.3.26" defer></script>
-  <script type="module" src="js/site.js?v=20261128-2"></script>
+  <script type="module" src="js/site.js?v=20261128-3"></script>
 </head>
 <body class="page-home">
   <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
 
   <!-- Home has no bar: one floating Store button, top right (Will, 2026-11-28). -->
   <header class="top top--float" data-top>
-    <a class="btn btn--blob btn--glass btn--sm top__store" href="store">
+    <a class="btn btn--fill btn--glass btn--sm top__store" href="store">
       <span>Store</span>
       <span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
     </a>
@@ -48,14 +48,14 @@
         <p class="hero-lede"><b>Pick a version. Press Play.</b> Origin sets up the mods, shaders and menus for each of <span data-version-count>26</span> versions, from 1.8.9 to 26.3.</p>
         <div class="hero-actions">
           <!-- site.js names the visitor's own system here and points it at the right file. -->
-          <a class="btn btn--blob btn--primary btn--lg" data-download data-hero-main href="#get">
+          <a class="btn btn--fill btn--primary btn--lg" data-download data-hero-main href="#get">
             <span data-hero-label>Download for Windows</span>
-            <span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 17h12"/></svg></span>
+            <span class="ico ico--chip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 17h12"/></svg></span>
           </a>
           <!-- The other two systems. site.js swaps in whichever two the visitor isn't on. -->
           <div class="hero-alt" data-hero-alt>
-            <a class="btn btn--blob btn--ghost btn--lg" href="#get">Mac <span class="badge">Beta</span></a>
-            <a class="btn btn--blob btn--ghost btn--lg" href="#get">Linux</a>
+            <a class="btn btn--fill btn--ghost btn--lg" href="#get">Mac <span class="badge">Beta</span></a>
+            <a class="btn btn--fill btn--ghost btn--lg" href="#get">Linux</a>
           </div>
         </div>
         <p class="hero-meta" data-dl hidden><b data-dl-count></b> <span data-dl-word>downloads</span></p>
@@ -98,35 +98,48 @@
           <p class="sec-lede">Origin's own title screen, menus and HUD.</p>
         </header>
         <div class="shots">
-          <figure class="shot shot--big" data-reveal>
-            <div class="frame"><img src="assets/shots/game-title-960.webp" srcset="assets/shots/game-title-640.webp 640w, assets/shots/game-title-960.webp 960w, assets/shots/game-title-1600.webp 1600w" sizes="(min-width: 1001px) 58vw, calc(100vw - 32px)" width="1600" height="900" alt="Origin's title screen in Minecraft 1.21.1: the Origin logo over a shader-lit badlands panorama, with dark Singleplayer, Multiplayer, Options, Mods and Origin buttons." loading="lazy" decoding="async" draggable="false"></div>
-            <figcaption>Title screen</figcaption>
+          <figure class="shot shot--title" data-reveal>
+            <div class="frame"><img src="assets/shots/game-title-960.webp" srcset="assets/shots/game-title-640.webp 640w, assets/shots/game-title-960.webp 960w, assets/shots/game-title-1600.webp 1600w" sizes="(min-width: 1001px) 52vw, calc(100vw - 32px)" width="1600" height="900" alt="Origin's title screen in Minecraft 1.21.1: the Origin logo over a shader-lit badlands panorama, with dark Singleplayer, Multiplayer, Options, Mods and Origin buttons." loading="lazy" decoding="async" draggable="false"></div>
           </figure>
-          <figure class="shot" data-reveal style="--d:.08s">
-            <div class="frame"><img src="assets/shots/game-modmenu-600.webp" srcset="assets/shots/game-modmenu-600.webp 600w, assets/shots/game-modmenu-944.webp 944w" sizes="(min-width: 1001px) 38vw, calc(100vw - 32px)" width="944" height="604" alt="The Origin Mod Menu in game: a grid of built-in mods such as 1.7 Animations, Armor Status and Chunk Borders, each with Options and an on/off switch." loading="lazy" decoding="async" draggable="false"></div>
-            <figcaption>Mod Menu</figcaption>
+          <figure class="shot shot--menu" data-reveal style="--d:.08s">
+            <div class="frame"><img src="assets/shots/game-modmenu-600.webp" srcset="assets/shots/game-modmenu-600.webp 600w, assets/shots/game-modmenu-944.webp 944w" sizes="(min-width: 1001px) 46vw, calc(100vw - 32px)" width="944" height="604" alt="The Origin Mod Menu in game: a grid of built-in mods such as 1.7 Animations, Armor Status and Chunk Borders, each with Options and an on/off switch." loading="lazy" decoding="async" draggable="false"></div>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- Built in: nine tiles, read at a glance. A soft light follows the pointer over each one. -->
+    <!-- Built in: a spec sheet, three groups of three -->
     <section class="builtin" id="built-in" aria-labelledby="builtin-title">
       <div class="wrap">
         <header class="sec-head" data-reveal>
           <h2 class="sec-title" id="builtin-title">Built in</h2>
         </header>
-        <ul class="perks" data-perks>
-          <li class="perk" data-reveal><span class="perk-k">Shaders</span><span class="perk-v">Ready to go</span></li>
-          <li class="perk" data-reveal style="--d:.04s"><span class="perk-k">FPS Coach</span><span class="perk-v">Finds you frames</span></li>
-          <li class="perk" data-reveal style="--d:.08s"><span class="perk-k">Your settings</span><span class="perk-v">Carry over</span></li>
-          <li class="perk" data-reveal><span class="perk-k">Your own mods</span><span class="perk-v">Load first</span></li>
-          <li class="perk" data-reveal style="--d:.04s"><span class="perk-k">Accounts</span><span class="perk-v">Side by side</span></li>
-          <li class="perk" data-reveal style="--d:.08s"><span class="perk-k">Crash reports</span><span class="perk-v">In plain words</span></li>
-          <li class="perk" data-reveal><span class="perk-k">Price</span><span class="perk-v">Free</span></li>
-          <li class="perk" data-reveal style="--d:.04s"><span class="perk-k">Runs on</span><span class="perk-v">Windows, Linux, Mac <span class="badge">Beta</span></span></li>
-          <li class="perk" data-reveal style="--d:.08s"><span class="perk-k">Updates</span><span class="perk-v">Automatic</span></li>
-        </ul>
+        <div class="specs-sheet">
+          <section class="spec-group" data-reveal aria-labelledby="spec-play">
+            <h3 class="spec-title" id="spec-play">In game</h3>
+            <dl class="spec-grid">
+              <div class="spec"><dt>Shaders</dt><dd><b>Iris</b> <span>and Sodium</span></dd><p>On each version. OptiFine on 1.8.9, with a shader browser in game.</p></div>
+              <div class="spec"><dt>FPS Coach</dt><dd><b>More frames</b></dd><p>Finds what's costing you frames and suggests what to change.</p></div>
+              <div class="spec"><dt>Settings</dt><dd><b>Come with you</b></dd><p>Keybinds, mod settings and HUD positions follow you between versions.</p></div>
+            </dl>
+          </section>
+          <section class="spec-group" data-reveal aria-labelledby="spec-yours">
+            <h3 class="spec-title" id="spec-yours">Your setup</h3>
+            <dl class="spec-grid">
+              <div class="spec"><dt>Your mods</dt><dd><b>Load first</b></dd><p>If one does the same job as an Origin mod, yours loads and Origin's steps aside.</p></div>
+              <div class="spec"><dt>Accounts</dt><dd><b>Several</b> <span>at once</span></dd><p>One game window per account, side by side, each with its own worlds and settings.</p></div>
+              <div class="spec"><dt>Crashes</dt><dd><b>Name the culprit</b></dd><p>If a mod stops the game starting, Origin says which one when it can.</p></div>
+            </dl>
+          </section>
+          <section class="spec-group" data-reveal aria-labelledby="spec-free">
+            <h3 class="spec-title" id="spec-free">The app</h3>
+            <dl class="spec-grid">
+              <div class="spec"><dt>Price</dt><dd><b>Free</b></dd><p>Cosmetics are optional and never an advantage.</p></div>
+              <div class="spec"><dt>Systems</dt><dd><b>Windows</b> <span>and Linux</span></dd><p>Mac as a beta, on macOS 15 or newer.</p></div>
+              <div class="spec"><dt>Updates</dt><dd><b>Automatic</b></dd><p>Origin keeps itself up to date.</p></div>
+            </dl>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -155,9 +168,9 @@
               <!-- site.js turns the big button into the visitor's own system (Windows, Mac or Linux)
                    and lists every other download beside it. Without JavaScript it stays the
                    Windows installer and the <noscript> list carries the rest. -->
-              <a class="btn btn--blob btn--dark btn--xl" data-download data-get-main href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-Setup.exe">Download for Windows</a>
+              <a class="btn btn--fill btn--dark btn--xl" data-download data-get-main href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-Setup.exe">Download for Windows</a>
               <p class="get__sub" data-get-sub hidden></p>
-              <button class="btn btn--blob btn--line" type="button" data-mac data-mac-open hidden>
+              <button class="btn btn--fill btn--line" type="button" data-mac data-mac-open hidden>
                 <span>First time on a Mac?</span>
                 <span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
               </button>
@@ -198,7 +211,7 @@
         <li>Click <b>Open Anyway</b> again and type your Mac password. From then on it opens like any other app.</li>
       </ol>
       <p class="sheet__fine">Older Minecraft versions (1.8.9 to 1.18.2) run through Rosetta on Apple Silicon. Origin offers to install it the first time you need it.</p>
-      <button class="btn btn--blob btn--primary sheet__ok" value="ok">Got it</button>
+      <button class="btn btn--fill btn--primary sheet__ok" value="ok">Got it</button>
     </form>
   </dialog>
 
