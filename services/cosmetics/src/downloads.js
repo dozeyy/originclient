@@ -65,9 +65,12 @@ export async function countDownload(request, env, now = Date.now()) {
   // gets a row back, and only then does the total move.
   const fresh = await env.DB.prepare('INSERT OR IGNORE INTO download_clicks (who, day) VALUES (?, ?) RETURNING who').bind(who, day).first();
   if (!fresh) return skip();
-  await env.DB.prepare('INSERT INTO counters (name, n) VALUES (?, 1) ON CONFLICT (name) DO UPDATE SET n = n + 1').bind(tally).run();
-  const n = await env.DB.prepare(`UPDATE counters SET n = n + 1 WHERE name = 'downloads' RETURNING n`).first('n');
-  return json({ count: n ?? 0, counted: true });
+  // Together, so a failure can't move one without the other.
+  const [, sum] = await env.DB.batch([
+    env.DB.prepare('INSERT INTO counters (name, n) VALUES (?, 1) ON CONFLICT (name) DO UPDATE SET n = n + 1').bind(tally),
+    env.DB.prepare(`UPDATE counters SET n = n + 1 WHERE name = 'downloads' RETURNING n`),
+  ]);
+  return json({ count: sum.results?.[0]?.n ?? 0, counted: true });
 }
 
 // Cron: earlier days' click rows, salts and tallies are no longer needed.

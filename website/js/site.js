@@ -161,7 +161,9 @@ function initDownloadCount() {
     sending = true;
     try {
       // keepalive: the request outlives the page if the download navigates away
-      const r = await (await fetch(`${await api()}/v1/downloads`, { method: 'POST', keepalive: true })).json();
+      const res = await fetch(`${await api()}/v1/downloads`, { method: 'POST', keepalive: true });
+      if (!res.ok) throw new Error('not counted');   // refused (too many from this network): the next click tries again
+      const r = await res.json();
       store.set(COUNT_KEYS.counted);   // only once the service has it, so a failed send tries again next click
       showCount(r.count);
     } catch { /* not counted; the download itself is unaffected */ }

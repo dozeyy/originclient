@@ -245,8 +245,9 @@ from your network. Wait a minute and try again." with `Retry-After: 60`:
   a refused batch is retried after 60 s with the old looks kept);
 - 20 a minute: `/v1/auth` (a client signs in about once a day);
 - 120 a minute: `GET` and `POST /v1/downloads` (an open website tab asks twice a minute), `GET /v1/diag/keys`.
-`POST /v1/equip` is limited per account instead, 40 a minute, with "That was a lot of changes. Wait a minute and try
-again."; saving a look that is already saved writes nothing.
+`POST /v1/equip` is limited per account instead, 60 a minute, with "That was a lot of changes. Wait a minute and try
+again."; saving a look that is already saved writes nothing. (The mods for versions
+before 1.20 show their own "Couldn't save. Try again." instead of that sentence.)
 Never limited: the Stripe webhook (a test keeps it out of `LIMITED`), `/v1/stats/online` (cached), `/v1/store/catalog`. The limiter counts per
 Cloudflare location and lets a call through if it fails, so it stops floods, not single extra calls. A limited
 call still counts as a Worker request; what it saves is D1 reads and Stripe's API limit.

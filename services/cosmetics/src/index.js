@@ -156,14 +156,15 @@ async function equip(request, env, body, now = Date.now()) {
 }
 
 // ------------------------------------------------------------ rate limits
-// The routes anyone can call without an Origin sign-in, limited per caller IP
+// The routes anyone can call without an Origin sign-in, limited per caller network
 // so one script looping them can't use up the free plan's D1 reads for the day
 // or Stripe's API limit and take the store and Friends down for everyone.
 // Cloudflare's own rate limiter (wrangler.toml [[ratelimits]], counted at each
 // Cloudflare location, no D1 writes); docs/SOCIAL.md "Rate limits". Signed-in
 // social calls have their own per-account limits (social-shared.js allow()).
 // IPv6 callers are counted by their /64, the block one connection gets, so
-// hopping between addresses inside it buys nothing (downloads.js addressKey).
+// hopping between addresses inside it buys nothing (downloads.js addressKey);
+// someone holding many such blocks still can, so this is a flood brake, not a wall.
 // Not limited: the price list (no database, no Stripe: refusing it saves nothing
 // and would show a shopper an empty store) and players-online (cached).
 // A refused call still counts as one of the plan's daily requests; only Cloudflare
@@ -178,7 +179,7 @@ async function equip(request, env, body, now = Date.now()) {
 //   LIMIT_AUTH    20 a minute: Origin sign-in (a client signs in about once a day)
 //   LIMIT_PUBLIC 120 a minute: the website's download count (an open page asks twice
 //                a minute), counting a download, and the key check after a deploy
-//   LIMIT_EQUIP   40 a minute per ACCOUNT, not per IP: changing what you wear (equip())
+//   LIMIT_EQUIP   60 a minute per ACCOUNT, not per IP: changing what you wear (equip())
 const LIMITED = {
   'POST /v1/store/checkout': 'LIMIT_STORE',
   'POST /v1/plus/checkout': 'LIMIT_STORE',

@@ -664,7 +664,7 @@ test('rate limits: wrangler.toml binds the five limiters the code reads, with th
     ns: b.match(/namespace_id = "(\d+)"/)?.[1],
   }));
   assert.deepEqual(blocks.map(b => [b.name, b.limit, b.period]),
-    [['LIMIT_STORE', 10, 60], ['LIMIT_LOOKUP', 120, 60], ['LIMIT_AUTH', 20, 60], ['LIMIT_PUBLIC', 120, 60], ['LIMIT_EQUIP', 40, 60]]);
+    [['LIMIT_STORE', 10, 60], ['LIMIT_LOOKUP', 120, 60], ['LIMIT_AUTH', 20, 60], ['LIMIT_PUBLIC', 120, 60], ['LIMIT_EQUIP', 60, 60]]);
   assert.equal(new Set(blocks.map(b => b.ns)).size, 5);   // separate counters
 });
 

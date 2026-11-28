@@ -61,6 +61,8 @@ test('a flood stops counting at the daily cap', async () => {
   assert.equal((await click('https://originclient.org', '9.9.9.9')).counted, true);    // the 5000th
   assert.equal((await click('https://originclient.org', '9.9.9.8')).counted, false);
   assert.deepEqual(await count(), { count: 1 });
+  await downloadCleanup(env, day * 86_400_000);                                        // the hourly cleanup keeps today's tally
+  assert.equal((await click('https://originclient.org', '9.9.9.7')).counted, false);
   await downloadCleanup(env, (day + 1) * 86_400_000);                                  // a new day starts at zero
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM counters WHERE name LIKE 'clicks:%'").get().n, 0);
   assert.deepEqual(await count(), { count: 1 });
