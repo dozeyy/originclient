@@ -386,7 +386,12 @@ async function pinMissingDownloads() {
     .filter(r => !r.draft && !r.prerelease && version(r).length === 3)
     .sort((a, b) => { const x = version(a), y = version(b); return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]; });
   if (!list.length) return;
-  const fileUrl = (r, name) => ((r.assets || []).find(a => a.name === name) || {}).browser_download_url;
+  // Only ever a file on Origin's own GitHub releases: a reply naming any other host is ignored.
+  const RELEASE_HOST = 'https://github.com/dozeyy/originclient/releases/download/';
+  const fileUrl = (r, name) => {
+    const url = ((r.assets || []).find(a => a.name === name) || {}).browser_download_url;
+    return typeof url === 'string' && url.startsWith(RELEASE_HOST) ? url : undefined;
+  };
   for (const a of links) {
     const name = decodeURIComponent(a.getAttribute('href').slice(LATEST_PREFIX.length));
     if (fileUrl(list[0], name)) continue;
