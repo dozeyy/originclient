@@ -1,4 +1,4 @@
-// Origin website: hero -> the launcher -> in game -> built in -> versions -> store -> download.
+// Origin website: hero -> the launcher -> the mods -> in game -> built in -> versions -> download.
 // Plain document scrolling (Lenis smooths it on wide screens with a mouse); text splits and
 // reveals as it comes into view, the same motion language as willhenry.me (2026-11-28 redesign).
 
@@ -95,7 +95,7 @@ async function initDownload() {
     $('[data-get-note]').textContent = 'Origin isn’t available to download just yet. This button lights up the day it is.';
     $('[data-get-main]').textContent = 'Download';
     $('[data-hero-label]').textContent = 'Download';
-    $('[data-hero-sub]').textContent = 'Free · coming soon';
+    $('[data-hero-alt]').hidden = true;
     return;
   }
   initGet(ON_PHONE ? 'phone' : ON_MAC ? (await macIsIntel() ? 'macIntel' : 'mac') : ON_CHROMEOS ? 'chromeos' : ON_LINUX ? 'linux' : 'win');
@@ -184,34 +184,27 @@ function allDownloads() {
 // For each kind of visitor: the file the big button is (`file`, an allDownloads id), what it
 // says, and the lines around it. The Windows installer is small and fetches the rest itself,
 // so no size is quoted (one would drift with every release).
-const MAC_NOTE = 'Free for Mac as a beta, on macOS 15 or newer. The first open takes one extra step, shown below, and Origin keeps itself up to date.';
-// `hero` is the hero's own line under its button, `also` the quiet link to the other systems.
+const MAC_NOTE = 'Free on macOS 15 or newer, as a beta. macOS asks once before the first open, and Origin keeps itself up to date after that.';
 const GET_COPY = {
   win: {
     file: 'win', button: 'Download for Windows', sub: 'Windows 10 &amp; 11 · <code>OriginLauncher-Setup.exe</code>',
-    note: 'Free for Windows 10 and 11. A small installer that fetches the rest. Origin keeps itself up to date.',
-    hero: 'Free · Windows 10 & 11', also: 'Also for Mac <span class="badge">Beta</span> and Linux',
+    note: 'Free for Windows 10 and 11. A small installer grabs the rest, and Origin keeps itself up to date from then on.',
   },
-  mac: { file: 'mac', button: 'Download for Mac', sub: 'macOS 15 or newer · Apple Silicon (M1 and later)', note: MAC_NOTE,
-    hero: 'Free · macOS 15+ · Apple Silicon', also: 'Also for Windows and Linux' },
-  macIntel: { file: 'macIntel', button: 'Download for Mac', sub: 'macOS 15 or newer · Intel Mac', note: MAC_NOTE,
-    hero: 'Free · macOS 15+ · Intel', also: 'Also for Windows and Linux' },
+  mac: { file: 'mac', button: 'Download for Mac', sub: 'macOS 15 or newer · Apple Silicon (M1 and later)', note: MAC_NOTE },
+  macIntel: { file: 'macIntel', button: 'Download for Mac', sub: 'macOS 15 or newer · Intel Mac', note: MAC_NOTE },
   linux: {
     file: 'linux', button: 'Download for Linux', sub: 'AppImage · any 64-bit distro',
-    note: 'Free for Linux on 64-bit PCs. Make the AppImage executable and open it, and Origin keeps itself up to date.',
-    hero: 'Free · AppImage · any 64-bit distro', also: 'Other Linux files, Windows and Mac <span class="badge">Beta</span>',
+    note: 'Free for 64-bit Linux. Make the AppImage executable, open it, and you’re set. Updates happen on their own.',
   },
   // Linux on a Chromebook installs from the .deb (64-bit Intel/AMD only, like every Linux build).
   chromeos: {
     file: 'linux .deb', button: 'Download for Chromebook', sub: '.deb · Chromebooks with an Intel or AMD chip',
     note: 'Turn on Linux in your Chromebook’s settings (under Developers), then open the download to install Origin.',
-    hero: 'Free · .deb · Intel or AMD Chromebooks', also: 'Other systems',
   },
   // A phone or tablet has nothing to download, so the big button shares the page to open on a computer.
   phone: {
-    file: null, button: 'Share this page', sub: '',
-    note: 'Origin runs on Windows, Mac and Linux computers. Open originclient.org on one to download it.',
-    hero: 'Free · for Windows, Mac Beta and Linux PCs', also: '', heroButton: 'Get it on your computer',
+    file: null, button: 'Share this page', sub: '', heroButton: 'Get it on your computer',
+    note: 'Origin runs on Windows, Mac and Linux computers. Send yourself the link and grab it there.',
   },
 };
 // The small download glyph at the end of each "other systems" row.
@@ -222,17 +215,18 @@ function initGet(kind) {
   const copy = GET_COPY[kind];
   const main = all.find(d => d.id === copy.file) || null;
   const badge = d => d.badge ? ` <span class="badge">${d.badge}</span>` : '';
-  const mac = main?.os === 'mac';
 
-  // Header and hero buttons: straight to the file on Windows and Linux. A Mac visitor goes to
-  // the download section instead, because the first open needs the Open Anyway steps there,
-  // and so does a phone, which has nothing to download.
-  for (const a of $$('[data-download]')) if (!a.closest('#get')) a.href = main && !mac ? main.href : '#get';
+  // The hero button goes straight to the file (a Mac download also opens the first-open steps,
+  // see initMacSheet). A phone has nothing to download, so it goes to the download band.
+  for (const a of $$('[data-download]')) if (!a.closest('#get')) a.href = main ? main.href : '#get';
   $('[data-hero-label]').innerHTML = (copy.heroButton || copy.button) + (main?.badge ? badge(main) : '');
-  $('[data-hero-sub]').textContent = copy.hero;
-  const also = $('[data-hero-also]');
-  also.innerHTML = copy.also;
-  also.hidden = !copy.also;
+  // Beside it, one button for each system the visitor isn't on, straight to its main file
+  // (Mac: Apple Silicon, every Mac sold since 2020; the Intel file is in the band's list).
+  const alt = $('[data-hero-alt]');
+  if (main) {
+    const firsts = ['win', 'mac', 'linux'].filter(os => os !== main.os).map(os => all.find(d => d.os === os)).filter(Boolean);
+    alt.innerHTML = firsts.map(d => `<a class="btn btn--blob btn--ghost btn--lg" href="${d.href}">${d.os === 'linux' ? 'Linux' : d.label}${badge(d)}</a>`).join('');
+  } else alt.hidden = true;
   const big = $('[data-get-main]');
   big.innerHTML = copy.button + (main ? badge(main) : '');
   if (main) big.href = main.href;
@@ -255,13 +249,97 @@ function initGet(kind) {
     $('[data-others-wrap]').hidden = false;
   }
 
-  // A phone's panel stays short (the note already names the systems), so at the end of the page
-  // the island still has the band above it.
-  $('.specs').hidden = !main;
-  if (!DOWNLOAD.mac.live) return;
-  for (const el of $$('[data-mac]')) el.hidden = false;
-  if (mac) $('.get__steps').open = true;
-  if (!main) $('.get__steps').hidden = true;   // a phone opens nothing, so no first-open steps
+  // "First time on a Mac?" shows wherever a Mac file is offered; a phone opens nothing.
+  if (DOWNLOAD.mac.live && main) for (const el of $$('[data-mac]')) el.hidden = false;
+}
+
+// The Mac's first-open steps: a sheet over the page (a native <dialog>, so focus, Esc and the
+// backdrop behave), opened by its button and, a moment after a Mac download starts, by itself.
+function initMacSheet() {
+  const sheet = $('[data-mac-dialog]');
+  if (!sheet || !sheet.showModal) return;
+  const open = () => { if (!sheet.open) sheet.showModal(); };
+  for (const b of $$('[data-mac-open]')) b.addEventListener('click', open);
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href$=".dmg"]');
+    if (a && e.button === 0) setTimeout(open, 500);
+  });
+  // a click on the dimmed page around the sheet closes it
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+}
+
+// ------------------------------------------------------------------ the mods
+// Every Origin mod, from the 1.21.1 Mod Menu (src/mods/versions/1.21.1/.../mods/Mods.java), in
+// five groups. A few are missing on some versions (no Fabric JEI exists for some), so the page never
+// says they all are.
+const MODS = {
+  HUD: [
+    ['FPS', 'Your frame rate, on screen.'], ['CPS', 'Clicks per second.'], ['Armor Status', 'Armor pieces and their durability.'],
+    ['Key Strokes', 'Your keys and clicks, on screen.'], ['Coordinates', 'Position, direction and biome.'], ['Potion Effects', 'Active effects and time left.'],
+    ['Server Address', 'The server you’re on.'], ['Scoreboard', 'Restyle the server scoreboard.'], ['Clock', 'Real-world time.'],
+    ['Stopwatch', 'A start/stop timer.'], ['Day Counter', 'How many days have passed.'], ['Ping', 'Your latency to the server.'],
+    ['Memory Usage', 'How much memory the game uses.'], ['Saturation', 'Hidden hunger and food values.'], ['Pack Display', 'Your active resource pack.'],
+    ['Item Counter', 'Counts chosen items you carry.'], ['Direction HUD', 'A compass strip.'], ['Combo Counter', 'Hits in a row without being hit.'],
+    ['Reach Display', 'Distance of your last hit.'], ['Cooldowns', 'Pearl, shield and item cooldowns.'], ['Boss Bar', 'Hide, move, resize or recolor it.'],
+    ['Titles', 'Move, resize and recolor titles.'],
+  ],
+  PvP: [
+    ['Toggle Sprint', 'Hands-free sprint and sneak.'], ['Zoom', 'Smooth, adjustable zoom.'], ['Freelook', 'Look around without turning.'],
+    ['Snaplook', 'Hold a key to look behind you.'], ['1.7 Animations', 'Swords, items and sneaking like 1.7.'], ['Hurt Cam', 'Tone down the damage shake.'],
+    ['Hit Color', 'Recolor the red damage flash.'], ['Hitbox', 'See entity hitboxes.'], ['Crosshair', 'Design your own crosshair.'],
+  ],
+  Look: [
+    ['Lighting', 'Full bright and brightness boost.'], ['Block Outline', 'Restyle the selection outline.'], ['Nametags', 'Restyle name tags.'],
+    ['Item Size', 'Dropped-item size, per item.'], ['Tab Editor', 'Restyle the player list.'], ['Weather Changer', 'Pick your own weather.'],
+    ['Time Changer', 'Pick your own time of day.'], ['Motion Blur', 'Smooth frame-blend blur.'], ['Color Saturation', 'Grade the whole screen’s color.'],
+    ['Chat', 'How chat looks and behaves.'], ['Particle Changer', 'Show, hide or restyle each particle.'], ['Glint Colorizer', 'Recolor the enchantment glint.'],
+    ['Menu Blur', 'Blur the world behind menus.'], ['Shinypots', 'Potions get the full enchant shine.'], ['Item Physics', 'Dropped items tumble and lie flat.'],
+  ],
+  Tools: [
+    ['Chunk Borders', 'See chunk edges.'], ['Waypoints', 'Markers with beams and distance.'], ['JEI', 'Look up any item or recipe.'],
+    ['WorldEdit CUI', 'See your WorldEdit selection.'], ['TNT Countdown', 'Fuse timer over lit TNT.'], ['Sound Changer', 'Set the volume of each sound.'],
+    ['Minimap', 'A live map around you, in singleplayer.'], ['Screenshot', 'Copy or find a screenshot from chat.'], ['FPS Coach', 'Finds what costs you frames.'],
+    ['Auto Text', 'A chat message or command on one key.'],
+  ],
+  Servers: [
+    ['Hypixel', 'Levels, Bed Wars stats and chat tools.'], ['Hypixel Bed Wars', 'Team beds, hardcore hearts, trap alerts.'], ['Quickplay', 'Any Hypixel game from one menu.'],
+    ['Auto GG', 'Says gg when a game ends.'], ['Nick Hider', 'Hide your name and skin, for streaming.'], ['Team View', 'See your teammates, even through walls.'],
+    ['Friends & Party', 'Friend pop-ups, party chat, LAN parties.'],
+  ],
+};
+
+function initMods() {
+  const tabs = $('[data-mod-tabs]'), grid = $('[data-mods]');
+  if (!tabs || !grid) return;
+  const groups = Object.keys(MODS);
+  const total = groups.reduce((n, g) => n + MODS[g].length, 0);
+  for (const el of $$('[data-mod-count]')) el.textContent = total;
+  const esc = t => t.replace(/&/g, '&amp;');
+  tabs.innerHTML = groups.map((g, i) => `<button type="button" class="mods-tab" aria-pressed="${!i}" data-group="${g}">${g}<span>${MODS[g].length}</span></button>`).join('');
+  const show = g => {
+    for (const b of $$('.mods-tab', tabs)) b.setAttribute('aria-pressed', String(b.dataset.group === g));
+    grid.innerHTML = MODS[g].map(([name, blurb], i) => `<li class="mod" style="--i:${i}"><b>${esc(name)}</b><span>${esc(blurb)}</span></li>`).join('');
+    grid.classList.remove('swap');
+    void grid.offsetWidth;   // restart the tiles' fade-up
+    grid.classList.add('swap');
+  };
+  tabs.addEventListener('click', e => { const b = e.target.closest('.mods-tab'); if (b) show(b.dataset.group); });
+  show(groups[0]);
+  grid.classList.remove('swap');   // the first group arrives with the page's own reveal
+}
+
+// Built in: a soft mint light follows the pointer over each tile.
+function initPerks() {
+  const list = $('[data-perks]');
+  if (!list) return;
+  list.addEventListener('pointermove', e => {
+    if (!fine.matches || reducedMotion) return;
+    const t = e.target.closest('.perk');
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    t.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
 }
 
 // The phone's big button: the system share sheet where there is one, else the link is copied.
@@ -321,25 +399,6 @@ function initVersions() {
     + `<span class="vrow-n" title="${g.versions.length} ${g.versions.length > 1 ? 'releases' : 'release'}">${g.versions.length}</span></li>`).join('');
   const count = VERSION_GROUPS.reduce((n, g) => n + g.versions.length, 0);
   for (const el of $$('[data-version-count]')) el.textContent = count;
-}
-
-// Phone menu: a sheet under the bar. Esc, a link inside it or a tap outside closes it; focus
-// goes into it on open and back to the button on close.
-function initMenu() {
-  const btn = $('[data-menu-btn]'), sheet = $('[data-menu]');
-  if (!btn || !sheet) return;
-  const set = open => {
-    btn.setAttribute('aria-expanded', String(open));
-    sheet.hidden = !open;
-    document.body.classList.toggle('menu-open', open);
-    if (open) sheet.querySelector('a')?.focus();
-  };
-  btn.addEventListener('click', () => set(sheet.hidden));
-  sheet.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { set(false); btn.focus(); } });
-  addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !btn.contains(e.target)) set(false); });
-  // grown past the phone layout: the sheet has no button any more
-  matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) set(false); });
 }
 
 // ---------------------------------------------------------------- motion
@@ -448,23 +507,16 @@ function initGlow() {
   });
 }
 
-// Scroll: the progress hairline, the header turning solid, the word sinking, the launcher shot drifting.
-const topBar = $('[data-top]'), progress = $('#progress'), heroFoot = $('[data-drift]'), heroEl = $('#top'), shot = $('[data-parallax]');
-const navLinks = $$('.top__nav a[href^="#"]').map(a => [a, document.getElementById(a.getAttribute('href').slice(1))]).filter(([, s]) => s);
+// Scroll: the progress hairline and the word sinking. The launcher shot stays still (Will, 2026-11-28).
+const progress = $('#progress'), heroFoot = $('[data-drift]'), heroEl = $('#top');
 let queued = false;
 function onScroll() {
   queued = false;
   const vh = innerHeight, y = scrollY, max = root.scrollHeight - vh;
   progress?.style.setProperty('--p', max > 0 ? clamp(y / max).toFixed(4) : 0);
-  topBar?.classList.toggle('is-scrolled', y > 24);
-  for (const [a, s] of navLinks) {
-    const r = s.getBoundingClientRect();
-    a.classList.toggle('is-on', r.top < vh * .5 && r.bottom > vh * .5);
-  }
   if (reducedMotion || !deep.matches) {
     heroFoot?.style.removeProperty('--drift');
     heroFoot?.style.removeProperty('opacity');
-    shot?.style.removeProperty('--py');
     return;
   }
   // The word sinks a little slower than the page and fades as it goes.
@@ -472,10 +524,6 @@ function onScroll() {
     const hh = heroEl.offsetHeight, yy = Math.min(y, hh * 1.2);
     heroFoot.style.setProperty('--drift', `${(yy * .28).toFixed(1)}px`);
     heroFoot.style.opacity = clamp(1 - yy / (hh * .6)).toFixed(3);
-  }
-  if (shot) {
-    const r = shot.parentElement.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < vh) shot.style.setProperty('--py', `${((clamp((vh - r.top) / (vh + r.height)) - .5) * -r.height * .09).toFixed(1)}px`);
   }
 }
 const queueScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
@@ -487,7 +535,9 @@ function boot() {
   initDownload();
   initDownloadCount();
   initVersions();
-  initMenu();
+  initMods();
+  initPerks();
+  initMacSheet();
   splitText();
   fitGiants();
   initReveals();
