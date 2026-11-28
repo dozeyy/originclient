@@ -2,7 +2,7 @@
    Built on the same bones as willhenry.me (Will, 2026-11-28: "completely redesign based off of the new
    willhenry.me"), turned to night: every colour is one faintly green neutral (about 160° in OKLCH) at
    different lightness, plus one mint accent (the launcher's Play green) for the small things: focus,
-   selection, scroll progress, the Beta badge. One light moment: the download card.
+   selection, the Beta badge. One light moment: the download card.
    store.css, the legal pages and 404 share this file; the "store.css names" block keeps their tokens. */
 @font-face { font-family: "Geist"; src: url("../assets/fonts/geist-var.woff2") format("woff2-variations"), url("../assets/fonts/geist-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("../assets/fonts/geist-mono-var.woff2") format("woff2-variations"), url("../assets/fonts/geist-mono-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -89,10 +89,6 @@ figure { margin: 0; }
 }
 .skip:focus, .skip:focus-visible { transform: none; }
 
-/* ---------- Scroll progress: a mint hairline across the top ---------- */
-.progress { position: fixed; inset: 0 0 auto; z-index: 210; height: 2px; pointer-events: none; }
-.progress span { display: block; height: 100%; background: var(--mint); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
-html:not(.js) .progress { display: none; }
 
 /* ---------- Icons inside buttons: arrows nudge the way they point ---------- */
 .ico { --s: 18px; display: inline-grid; place-items: center; flex: none; width: var(--s); height: var(--s); }
@@ -124,31 +120,30 @@ a:hover .ico svg { transform: translateX(3px); }
 
 /* Home page buttons: calm rectangles. On hover a fill rises from the bottom edge across the whole
    button and the label changes colour with it; the button itself never moves or changes shape, so
-   every pixel of it stays hoverable (the old pebble shapes slid out from under the pointer). */
+   every pixel of it stays hoverable. The fill is the button's own background image, not a child
+   layer, and pressing darkens it instead of shrinking the button: a clipped ::before layer under a
+   scaled rounded box showed hairline seams across the button while it was pressed (Will, 2026-11-28). */
 .btn--fill {
   --fill: var(--mint); --on-fill: var(--night);
-  position: relative; overflow: hidden; isolation: isolate; border-radius: 14px;
-  transition: color .45s var(--ease), border-color .45s var(--ease), transform .35s var(--ease);
-}
-.btn--fill::before {
-  content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--fill); pointer-events: none;
-  transform: scaleY(0); transform-origin: 50% 100%; transition: transform .5s var(--ease);
+  border-radius: 14px;
+  background-image: linear-gradient(var(--fill), var(--fill)); background-repeat: no-repeat;
+  background-position: 50% 100%; background-size: 100% 0%;
+  transition: color .45s var(--ease), border-color .45s var(--ease), background-size .5s var(--ease), filter .15s var(--ease);
 }
 .btn--fill > * { pointer-events: none; }
 .btn--fill.btn--sm { border-radius: 10px; }
 .btn--fill.btn--lg { --bh: 60px; padding: 0 22px; border-radius: 16px; }
 .btn--fill.btn--xl { border-radius: 18px; }
-.btn--fill:hover, .btn--fill:focus-visible { color: var(--on-fill); }
-.btn--fill:hover::before, .btn--fill:focus-visible::before { transform: scaleY(1); }
-.btn--fill:active { transform: scale(.98); transition-duration: .1s; }
-.btn--fill.btn--primary:hover { background: var(--ink); }
-.btn--ghost.btn--fill { --fill: var(--ink); background: rgba(238, 241, 237, .05); border-color: var(--line-2); }
+.btn--fill:hover, .btn--fill:focus-visible { color: var(--on-fill); background-size: 100% 100%; }
+.btn--fill:active { transform: none; filter: brightness(.92); transition-duration: .08s; }
+.btn--fill.btn--primary:hover { background-color: var(--ink); }
+.btn--ghost.btn--fill { --fill: var(--ink); background-color: rgba(238, 241, 237, .05); border-color: var(--line-2); }
 .btn--ghost.btn--fill:hover { border-color: var(--ink); }
-.btn--glass { --fill: var(--ink); background: rgba(20, 23, 22, .6); border-color: var(--line-2); color: var(--ink); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.btn--glass { --fill: var(--ink); background-color: rgba(20, 23, 22, .6); border-color: var(--line-2); color: var(--ink); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
 .btn--dark.btn--fill { --fill: var(--mint); --on-fill: var(--paper-ink); }
-.btn--dark.btn--fill:hover { background: var(--paper-ink); }
+.btn--dark.btn--fill:hover { background-color: var(--paper-ink); }
 /* on the light band: an outline in the page's ink that fills with it */
-.btn--line { --fill: var(--paper-ink); --on-fill: var(--paper); background: transparent; border-color: rgba(13, 15, 14, .22); color: var(--paper-ink); }
+.btn--line { --fill: var(--paper-ink); --on-fill: var(--paper); background-color: transparent; border-color: rgba(13, 15, 14, .22); color: var(--paper-ink); }
 .btn--line:hover { border-color: var(--paper-ink); }
 .btn--fill:hover .badge, .btn--fill:focus-visible .badge { background: rgba(13, 15, 14, .12); color: var(--night); }
 .btn--fill .badge { transition: background-color .45s var(--ease), color .45s var(--ease); }
@@ -232,8 +227,10 @@ a:hover .ico svg { transform: translateX(3px); }
   transition: transform 1.6s var(--ease);
 }
 /* One centred column over the word: the line, then the download with the other two beside it */
+/* z-index: the giant word's box (and its letters lifting on hover) reaches up over the buttons, so
+   without it the letters ate the clicks on Mac/Linux and half the Download button (2026-11-28). */
 .hero-info {
-  position: relative; grid-row: 2;
+  position: relative; z-index: 2; grid-row: 2;
   display: grid; justify-items: center; gap: clamp(22px, 2.6vw, 34px); text-align: center;
   padding-bottom: clamp(26px, 3.2vw, 48px);
 }
@@ -291,16 +288,16 @@ a:hover .ico svg { transform: translateX(3px); }
 .mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); column-gap: clamp(20px, 2.4vw, 36px); min-height: 300px; align-content: start; border-bottom: 1px solid var(--line); }
 /* each mod: a hairline, a small number, the name and one line. The hairline turns mint on hover. */
 .mod {
-  position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 6px; row-gap: 4px; align-content: start;
+  position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-content: start;
   padding: 18px 0 20px; border-top: 1px solid var(--line);
 }
 .mod::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--mint); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s var(--ease); }
-.mod i { grid-row: span 2; padding-top: 3px; font-family: var(--mono); font-size: .75rem; font-style: normal; color: var(--muted); transition: color .35s var(--ease); }
+.mod-ico { grid-row: span 2; width: 22px; height: 22px; margin-top: 1px; color: var(--ink-2); transition: color .35s var(--ease); }
 .mod b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
 .mod span { font-size: .9375rem; line-height: 1.4; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) {
   .mod:hover::before { transform: scaleX(1); }
-  .mod:hover i { color: var(--mint); }
+  .mod:hover .mod-ico { color: var(--mint); }
 }
 .mods-grid.swap .mod { animation: mod-in .55s var(--ease) both; animation-delay: calc(var(--i) * 18ms); }
 @keyframes mod-in { from { opacity: 0; transform: translateY(10px); } }
@@ -367,6 +364,7 @@ a:hover .ico svg { transform: translateX(3px); }
 .get-band .btn--dark .badge { background: rgba(95, 208, 155, .2); color: var(--mint-h); }
 .get-head { display: grid; gap: 14px; }
 .get-title { font-family: var(--display); font-size: clamp(3rem, 9vw, 9rem); font-weight: 700; letter-spacing: -.055em; line-height: .9; }
+.get__note[hidden] { display: none; }
 .get__note { font-size: clamp(1.0625rem, 1.4vw, 1.375rem); font-weight: 500; letter-spacing: -.02em; color: var(--paper-muted); max-width: 40ch; text-wrap: pretty; }
 .get-body { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: start; margin-top: clamp(32px, 5vw, 64px); }
 .get-main { display: grid; gap: 16px; justify-items: start; }
@@ -484,7 +482,6 @@ a:hover .ico svg { transform: translateX(3px); }
 }
 @media (max-width: 760px) {
   :root { --gutter: clamp(16px, 5vw, 22px); --radius: 20px; }
-  .progress { display: none; }
 
   /* Hero: the word first, then the line and the download. No empty screen at the top. */
   .hero { min-height: 0; grid-template-rows: auto auto; padding-top: calc(var(--top-h) + 28px); padding-bottom: 44px; }
@@ -504,7 +501,7 @@ a:hover .ico svg { transform: translateX(3px); }
   .mods-tab { flex: none; }
   .mods-grid { grid-template-columns: 1fr 1fr; column-gap: 16px; min-height: 0; }
   .mod { grid-template-columns: 1fr; padding: 14px 0 16px; }
-  .mod i { grid-row: auto; padding: 0 0 2px; }
+  .mod-ico { grid-row: auto; margin: 0 0 6px; }
   .mod b { font-size: 1rem; }
   .mod span { font-size: .875rem; }
 
@@ -546,7 +543,6 @@ a:hover .ico svg { transform: translateX(3px); }
 }
 
 @media (hover: none) {
-  .progress { display: none; }
 }
 
 /* ---------- Reduced motion: everything in place, nothing moves ---------- */
@@ -562,5 +558,4 @@ html.no-vt body { animation: page-in .35s var(--ease) both; }
 /* ---------- Forced colours: keep every control visible ---------- */
 @media (forced-colors: active) {
   .btn, .vrow-n, .badge { border: 1px solid CanvasText; }
-  .progress { display: none; }
 }

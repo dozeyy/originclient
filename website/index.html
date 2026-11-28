@@ -22,14 +22,13 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/funnel-display-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=20261128-3">
-  <script src="js/nav.js?v=20261128-3"></script>
+  <link rel="stylesheet" href="css/site.css?v=20261128-4">
+  <script src="js/nav.js?v=20261128-4"></script>
   <script src="js/vendor/lenis.min.js?v=1.3.26" defer></script>
-  <script type="module" src="js/site.js?v=20261128-3"></script>
+  <script type="module" src="js/site.js?v=20261128-4"></script>
 </head>
 <body class="page-home">
   <a class="skip" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
   <!-- Home has no bar: one floating Store button, top right (Will, 2026-11-28). -->
   <header class="top top--float" data-top>
@@ -45,14 +44,14 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-glow" aria-hidden="true"><span></span></div>
       <div class="hero-info">
-        <p class="hero-lede"><b>Pick a version. Press Play.</b> Origin sets up the mods, shaders and menus for each of <span data-version-count>26</span> versions, from 1.8.9 to 26.3.</p>
+        <p class="hero-lede"><b>Pick a version. Press Play.</b></p>
         <div class="hero-actions">
           <!-- site.js names the visitor's own system here and points it at the right file. -->
           <a class="btn btn--fill btn--primary btn--lg" data-download data-hero-main href="#get">
             <span data-hero-label>Download for Windows</span>
             <span class="ico ico--chip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 17h12"/></svg></span>
           </a>
-          <!-- The other two systems. site.js swaps in whichever two the visitor isn't on. -->
+          <!-- The other two systems. site.js names whichever two the visitor isn't on; both lead down to every download. -->
           <div class="hero-alt" data-hero-alt>
             <a class="btn btn--fill btn--ghost btn--lg" href="#get">Mac <span class="badge">Beta</span></a>
             <a class="btn btn--fill btn--ghost btn--lg" href="#get">Linux</a>
@@ -161,7 +160,7 @@
         <div class="wrap get-inner">
           <div class="get-head">
             <h2 class="get-title" id="get-title">Get Origin.</h2>
-            <p class="get__note" data-get-note>Free for Windows 10 and 11. A small installer grabs the rest, and Origin keeps itself up to date from then on.</p>
+            <p class="get__note" data-get-note hidden></p>
           </div>
           <div class="get-body">
             <div class="get-main">

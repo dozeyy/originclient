@@ -92,7 +92,7 @@ async function initDownload() {
   }
   if (!DOWNLOAD.live) {
     // The HTML's own text is the live state (so the page works without JavaScript).
-    $('[data-get-note]').textContent = 'Origin isn’t available to download just yet. This button lights up the day it is.';
+    Object.assign($('[data-get-note]'), { textContent: 'Origin isn’t available to download just yet. This button lights up the day it is.', hidden: false });
     $('[data-get-main]').textContent = 'Download';
     $('[data-hero-label]').textContent = 'Download';
     $('[data-hero-alt]').hidden = true;
@@ -220,12 +220,12 @@ function initGet(kind) {
   // see initMacSheet). A phone has nothing to download, so it goes to the download band.
   for (const a of $$('[data-download]')) if (!a.closest('#get')) a.href = main ? main.href : '#get';
   $('[data-hero-label]').innerHTML = (copy.heroButton || copy.button) + (main?.badge ? badge(main) : '');
-  // Beside it, one button for each system the visitor isn't on, straight to its main file
-  // (Mac: Apple Silicon, every Mac sold since 2020; the Intel file is in the band's list).
+  // Beside it, one button for each system the visitor isn't on. They lead down to the download
+  // band, where every file for that system is listed (Will, 2026-11-28).
   const alt = $('[data-hero-alt]');
   if (main) {
     const firsts = ['win', 'mac', 'linux'].filter(os => os !== main.os).map(os => all.find(d => d.os === os)).filter(Boolean);
-    alt.innerHTML = firsts.map(d => `<a class="btn btn--fill btn--ghost btn--lg" href="${d.href}">${d.os === 'linux' ? 'Linux' : d.label}${badge(d)}</a>`).join('');
+    alt.innerHTML = firsts.map(d => `<a class="btn btn--fill btn--ghost btn--lg" href="#get">${{ win: 'Windows', mac: 'Mac', linux: 'Linux' }[d.os]}${badge(d)}</a>`).join('');
   } else alt.hidden = true;
   const big = $('[data-get-main]');
   big.innerHTML = copy.button + (main ? badge(main) : '');
@@ -234,10 +234,11 @@ function initGet(kind) {
     big.href = location.href.split('#')[0];
     big.addEventListener('click', sharePage);
   }
-  const sub = $('[data-get-sub]');
-  sub.innerHTML = copy.sub;   // our own strings (a file name is marked up as data)
-  sub.hidden = !copy.sub;
-  $('[data-get-note]').textContent = copy.note;
+  // No system/file line under the button and no note above it on a computer: the button says it all
+  // (Will, 2026-11-28). A phone keeps its note, since its button shares the page instead.
+  const note = $('[data-get-note]');
+  note.textContent = main ? '' : copy.note;
+  note.hidden = !!main;
 
   // Every other download under the big button: the rest of this system's files first.
   // A phone gets no list: every file is for a computer.
@@ -272,6 +273,24 @@ function initMacSheet() {
 // Every Origin mod, from the 1.21.1 Mod Menu (src/mods/versions/1.21.1/.../mods/Mods.java), in
 // five groups. A few are missing on some versions (no Fabric JEI exists for some), so the page never
 // says they all are.
+// Each mod's glyph in assets/mod-icons.svg: the same icon the in-game Mod Menu shows
+// (tools/website/build_mod_icons.py builds the sprite from the game's own icon pack).
+const MOD_ICONS = {
+  'FPS': 'fps', 'CPS': 'cps', 'Armor Status': 'armor-hud', 'Key Strokes': 'keystrokes', 'Coordinates': 'coords',
+  'Potion Effects': 'potion-hud', 'Server Address': 'server-address', 'Scoreboard': 'scoreboard', 'Clock': 'clock',
+  'Stopwatch': 'stopwatch', 'Day Counter': 'day-counter', 'Ping': 'ping', 'Memory Usage': 'memory', 'Saturation': 'saturation',
+  'Pack Display': 'pack-display', 'Item Counter': 'item-counter', 'Direction HUD': 'direction-hud', 'Combo Counter': 'combo',
+  'Reach Display': 'reach', 'Cooldowns': 'cooldowns', 'Boss Bar': 'boss-bar', 'Titles': 'titles', 'Toggle Sprint': 'toggle-sprint',
+  'Zoom': 'zoom', 'Freelook': 'free-look', 'Snaplook': 'snap-look', '1.7 Animations': 'old-animations', 'Hurt Cam': 'hurt-cam',
+  'Hit Color': 'hit-color', 'Hitbox': 'hitboxes', 'Crosshair': 'crosshair', 'Lighting': 'fullbright', 'Block Outline': 'block-overlay',
+  'Nametags': 'name-tags', 'Item Size': 'item-size', 'Tab Editor': 'tab-list', 'Weather Changer': 'weather', 'Time Changer': 'time-changer',
+  'Motion Blur': 'motion-blur', 'Color Saturation': 'color-saturation', 'Chat': 'chat', 'Particle Changer': 'particles',
+  'Glint Colorizer': 'glint-colorizer', 'Menu Blur': 'menu-blur', 'Shinypots': 'shiny-pots', 'Item Physics': 'item-physics',
+  'Chunk Borders': 'chunk-borders', 'Waypoints': 'waypoints', 'JEI': 'jei', 'WorldEdit CUI': 'worldedit-cui', 'TNT Countdown': 'tnt-countdown',
+  'Sound Changer': 'sound-changer', 'Minimap': 'mini-map', 'Screenshot': 'screenshot', 'FPS Coach': 'fps-coach', 'Auto Text': 'auto-text',
+  'Hypixel': 'hypixel', 'Hypixel Bed Wars': 'hypixel-bed-wars', 'Quickplay': 'quick-play', 'Auto GG': 'auto-gg', 'Nick Hider': 'nick-hider',
+  'Team View': 'team-view', 'Friends & Party': 'title-multiplayer',
+};
 const MODS = {
   HUD: [
     ['FPS', 'Your frame rate, on screen.'], ['CPS', 'Clicks per second.'], ['Armor Status', 'Armor pieces and their durability.'],
@@ -318,7 +337,7 @@ function initMods() {
   tabs.innerHTML = groups.map((g, i) => `<button type="button" class="mods-tab" aria-pressed="${!i}" data-group="${g}">${g}<span>${MODS[g].length}</span></button>`).join('');
   const show = g => {
     for (const b of $$('.mods-tab', tabs)) b.setAttribute('aria-pressed', String(b.dataset.group === g));
-    grid.innerHTML = MODS[g].map(([name, blurb], i) => `<li class="mod" style="--i:${i}"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(name)}</b><span>${esc(blurb)}</span></li>`).join('');
+    grid.innerHTML = MODS[g].map(([name, blurb], i) => `<li class="mod" style="--i:${i}"><svg class="mod-ico" aria-hidden="true"><use href="assets/mod-icons.svg#${MOD_ICONS[name] || 'performance'}"/></svg><b>${esc(name)}</b><span>${esc(blurb)}</span></li>`).join('');
     grid.classList.remove('swap');
     void grid.offsetWidth;   // restart the tiles' fade-up
     grid.classList.add('swap');
@@ -493,13 +512,12 @@ function initGlow() {
   });
 }
 
-// Scroll: the progress hairline and the word sinking. The launcher shot stays still (Will, 2026-11-28).
-const progress = $('#progress'), heroFoot = $('[data-drift]'), heroEl = $('#top');
+// Scroll: the word sinking. No progress bar and the launcher shot stays still (Will, 2026-11-28).
+const heroFoot = $('[data-drift]'), heroEl = $('#top');
 let queued = false;
 function onScroll() {
   queued = false;
   const vh = innerHeight, y = scrollY, max = root.scrollHeight - vh;
-  progress?.style.setProperty('--p', max > 0 ? clamp(y / max).toFixed(4) : 0);
   if (reducedMotion || !deep.matches) {
     heroFoot?.style.removeProperty('--drift');
     heroFoot?.style.removeProperty('opacity');
