@@ -1,6 +1,6 @@
-// Origin website: hero -> the product (launcher + in game) -> versions -> cosmetics -> download,
-// over the island in the sky (world.js). Scrolling blends the camera from one scene's pose to the
-// next; the island is always drawn with its shader lighting.
+// Origin website: hero -> the launcher -> in game -> built in -> versions -> store -> download.
+// Plain document scrolling (Lenis smooths it on wide screens with a mouse); text splits and
+// reveals as it comes into view, the same motion language as willhenry.me (2026-11-28 redesign).
 
 // ---------------------------------------------------------------------------
 // THE ONE SWITCH: flip `live` to true on release day.
@@ -51,43 +51,12 @@ const VERSION_GROUPS = [
   { title: '1.8.9', tag: 'The Bountiful Update', versions: ['1.8.9'] },
 ];
 
-// Scenes top to bottom, one per section (DOM order). The island opens the page (hero), comes
-// back beside the versions sheet (a low shot from the far side, island on the right) and closes
-// it (get); the launcher chapter and the cosmetics shot sit on the page's own colour, so the
-// island rests under them. Phones get the island mid-page in a text-free band of its own.
-//   cover: how much of the page colour lies over the whole island (from COVERED on it is frozen);
-//   left:  a shade from the left edge only, so text there reads while the island stays clear on
-//          the right (desktop; phones have no side to spare);
-//   start: the blend begins when the section's top is that far down the screen (default 1 = as
-//          soon as it appears) and takes `span` screen heights (default .5);
-//   phone: values that replace the above on a phone (<= 900 px); phoneOnly: the scene's element
-//          only exists there (the band is display: none on wider screens).
-// Versions holds its island until the cosmetics shot is about half way up, then the island
-// drifts up and away as that shot covers it. On a phone the island shows only while the band
-// is the only thing around it on screen, so no text ever crosses it: it fades in once the band's
-// top is above the island and out before the versions heading reaches it.
-const SCENES = [
-  { id: 'top', pose: 'hero', cover: 0 },
-  { id: 'why', pose: 'why', cover: 1 },
-  { id: 'band', pose: 'band', cover: 0, start: 0.44, span: 0.14, phoneOnly: true },
-  // (desktop: versions waits until the feature list above it has left the island's side of the screen)
-  { id: 'versions', pose: 'versions', cover: 0.1, left: 0.94, start: 0.42, span: 0.22, phone: { cover: 1, start: 0.72, span: 0.1 } },
-  { id: 'cosmetics', pose: 'cosmetics', cover: 1, left: 0.94, start: 0.55 },
-  // (phone: the island shows above the download panel only once the Store teaser has scrolled past it)
-  { id: 'get', pose: 'get', cover: 0.08, start: 0.7, phone: { start: 0.3, span: 0.2 } },
-];
-// From this cover on so little of the island shows that it is frozen instead of drawn
-// (the last frame stays on screen).
-const COVERED = 0.85;
-
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = t => t * t * (3 - 2 * t);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
-
-let world = null;
 
 // Which Mac: Chromium browsers say it outright (high-entropy "architecture": "arm" or "x86").
 // Elsewhere the graphics chip's name can: an Intel Mac reports an Intel, AMD or NVIDIA GPU.
@@ -343,12 +312,13 @@ async function pinMissingDownloads() {
   }
 }
 
-// The spec sheet: one row per family, newest first, straight from VERSION_GROUPS.
+// The versions list: one row per family, newest first, straight from VERSION_GROUPS.
 function initVersions() {
-  $('[data-vrows]').innerHTML = VERSION_GROUPS.map(g => `<tr${g.versions.length > 1 ? '' : ' class="is-single"'}>`
-    + `<th scope="row" class="spec__fam">${g.title}<small>${g.versions.length} ${g.versions.length > 1 ? 'releases' : 'release'}</small></th>`
-    + `<td class="spec__upd">${g.tag}</td>`
-    + `<td class="spec__rel"><ul aria-label="${g.title} releases">${g.versions.map(v => `<li>${v}</li>`).join('')}</ul></td></tr>`).join('');
+  $('[data-vrows]').innerHTML = VERSION_GROUPS.map(g => `<li class="vrow">`
+    + `<span class="vrow-name">${g.title}</span>`
+    + `<span class="vrow-tag">${g.tag}</span>`
+    + `<span class="vrow-rel">${g.versions.map(v => `<span>${v}</span>`).join('')}</span>`
+    + `<span class="vrow-n" title="${g.versions.length} ${g.versions.length > 1 ? 'releases' : 'release'}">${g.versions.length}</span></li>`).join('');
   const count = VERSION_GROUPS.reduce((n, g) => n + g.versions.length, 0);
   for (const el of $$('[data-version-count]')) el.textContent = count;
 }
@@ -372,104 +342,169 @@ function initMenu() {
   matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) set(false); });
 }
 
-// ---------------------------------------------------------------- scroll
+// ---------------------------------------------------------------- motion
+// The same language as willhenry.me: the giant word tips up letter by letter, the statement rises
+// word by word, sections fade up as they come into view, and the hero light leans to the pointer.
+// Reduced motion: everything is simply in place. Phones scroll natively with nothing per frame.
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+const deep = matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
+let lenis = null;
+
+function splitText() {
+  for (const el of $$('[data-chars]')) {
+    const target = $('.giant-fit', el) || el;
+    const label = target.textContent.trim();
+    target.textContent = '';
+    let i = 0;
+    label.split(/\s+/).forEach((word, n) => {
+      if (n) { const sp = document.createElement('span'); sp.className = 'ch sp'; sp.textContent = ' '; target.append(sp); i++; }
+      const gw = document.createElement('span');
+      gw.className = 'gw';
+      gw.setAttribute('aria-hidden', 'true');
+      for (const c of word) {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.style.setProperty('--i', i++);
+        s.textContent = c;
+        gw.append(s);
+      }
+      target.append(gw);
+    });
+    if (!el.hasAttribute('aria-hidden')) el.setAttribute('aria-label', label);
+  }
+  for (const el of $$('[data-words]')) {
+    let i = 0;
+    const frag = document.createDocumentFragment();
+    el.textContent.trim().split(/(\s+)/).forEach(part => {
+      if (/^\s+$/.test(part)) { frag.append(part); return; }
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.style.setProperty('--i', i++);
+      w.textContent = part;
+      frag.append(w);
+    });
+    el.textContent = '';
+    el.append(frag);
+  }
+}
+
+// The giant word fills its column exactly, whatever the screen.
+function fitGiants() {
+  for (const g of $$('.giant')) {
+    const inner = $('.giant-fit', g);
+    g.style.fontSize = '';
+    const cs = getComputedStyle(g);
+    const avail = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const w = inner.getBoundingClientRect().width;
+    if (!w) continue;
+    g.style.fontSize = `${Math.floor(parseFloat(cs.fontSize) * avail * .995 / w * 100) / 100}px`;
+  }
+}
+
+function initReveals() {
+  const footWord = $('.giant-foot');
+  const targets = [...$$('[data-reveal], [data-words]'), footWord].filter(Boolean);
+  if (reducedMotion || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('in'));
+    footWord?.classList.add('settled');
+    return;
+  }
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+    if (e.target === footWord) setTimeout(() => footWord.classList.add('settled'), 1500);
+  }), { rootMargin: '0px 0px -10% 0px' });
+  targets.forEach(el => io.observe(el));
+}
+
+// In-page links glide (through Lenis when it runs) and move keyboard focus with them.
+function initAnchors() {
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    const offset = id === 'top' ? 0 : 1 - (parseFloat(getComputedStyle(root).getPropertyValue('--top-h')) || 64);
+    if (lenis) lenis.scrollTo(id === 'top' ? 0 : target, { offset: id === 'top' ? 0 : offset });
+    else scrollTo({ top: id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY + offset, behavior: reducedMotion ? 'auto' : 'smooth' });
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    history.replaceState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
+  });
+}
+
+// The hero light leans toward the pointer.
+function initGlow() {
+  const hero = $('#top'), glow = $('.hero-glow span');
+  if (!hero || !glow) return;
+  hero.addEventListener('pointermove', e => {
+    if (!fine.matches || reducedMotion) return;
+    const r = hero.getBoundingClientRect();
+    glow.style.setProperty('--bx', `${((e.clientX - r.left) / r.width - .7) * 70}px`);
+    glow.style.setProperty('--by', `${((e.clientY - r.top) / r.height - .3) * 60}px`);
+  });
+}
+
+// Scroll: the progress hairline, the header turning solid, the word sinking, the launcher shot drifting.
+const topBar = $('[data-top]'), progress = $('#progress'), heroFoot = $('[data-drift]'), heroEl = $('#top'), shot = $('[data-parallax]');
+const navLinks = $$('.top__nav a[href^="#"]').map(a => [a, document.getElementById(a.getAttribute('href').slice(1))]).filter(([, s]) => s);
 let queued = false;
-function frame() {
-  const H = innerHeight, y = scrollY, phone = innerWidth <= 900;   // the CSS phone/tablet line
-  const scenes = SCENES.filter(sc => phone || !sc.phoneOnly).map(sc => (phone && sc.phone ? { ...sc, ...sc.phone } : sc));
-  const left = sc => (phone ? 0 : sc.left || 0);
-  // each scene blends into the next as it scrolls up into view (by default finished by the time
-  // its top is halfway up the screen, so the shade is already dark behind the heading)
-  let pose = ['hero', 'hero', 0], shade = 0, side = 0;
-  for (let i = 1; i < scenes.length; i++) {
-    const a = scenes[i - 1], b = scenes[i], start = H * (b.start ?? 1);
-    const top = document.getElementById(b.id).getBoundingClientRect().top;
-    if (top >= start) break;
-    const t = smooth(clamp((start - top) / (H * (b.span ?? 0.5))));
-    pose = [a.pose, b.pose, t];
-    shade = a.cover + (b.cover - a.cover) * t;
-    side = left(a) + (left(b) - left(a)) * t;
+function onScroll() {
+  queued = false;
+  const vh = innerHeight, y = scrollY, max = root.scrollHeight - vh;
+  progress?.style.setProperty('--p', max > 0 ? clamp(y / max).toFixed(4) : 0);
+  topBar?.classList.toggle('is-scrolled', y > 24);
+  for (const [a, s] of navLinks) {
+    const r = s.getBoundingClientRect();
+    a.classList.toggle('is-on', r.top < vh * .5 && r.bottom > vh * .5);
   }
-  world?.setPose(...pose);
-  world?.setCovered(shade >= COVERED);
-  root.style.setProperty('--shade', shade.toFixed(3));
-  root.style.setProperty('--side', side.toFixed(3));
-
-  // header: solid once scrolled (it stays in view, so Download is always there)
-  $('[data-top]').classList.toggle('is-solid', y > 40);
-  for (const a of $$('.top__nav a[href^="#"]')) {
-    const r = document.querySelector(a.getAttribute('href')).getBoundingClientRect();
-    a.classList.toggle('is-on', r.top < H * 0.5 && r.bottom > H * 0.5);
+  if (reducedMotion || !deep.matches) {
+    heroFoot?.style.removeProperty('--drift');
+    heroFoot?.style.removeProperty('opacity');
+    shot?.style.removeProperty('--py');
+    return;
+  }
+  // The word sinks a little slower than the page and fades as it goes.
+  if (heroFoot && heroEl) {
+    const hh = heroEl.offsetHeight, yy = Math.min(y, hh * 1.2);
+    heroFoot.style.setProperty('--drift', `${(yy * .28).toFixed(1)}px`);
+    heroFoot.style.opacity = clamp(1 - yy / (hh * .6)).toFixed(3);
+  }
+  if (shot) {
+    const r = shot.parentElement.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < vh) shot.style.setProperty('--py', `${((clamp((vh - r.top) / (vh + r.height)) - .5) * -r.height * .09).toFixed(1)}px`);
   }
 }
-function requestFrame() {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(() => { queued = false; frame(); });
-}
-
-// ------------------------------------------------------------ hero island
-// Desktop: the island is centred in the free area to the right of the
-// hero copy (up to the header's right edge) and sized to fit it, so the two never
-// overlap and the right side is never empty. Phone/tablet: the island sits in the band
-// between the header and the copy and shrinks if that band is too short for it. All in
-// viewport space (getBoundingClientRect, clientWidth = the width the canvas really has,
-// without the scrollbar); y is taken at scroll 0, where the hero is, so scrolling never
-// moves it.
-function heroZone() {
-  const hero = $('.hero'), copy = $('.hero__copy'), head = $('.top'), act = $('.top__action'), spec = $('.versions__main');
-  if (!hero || !copy) return null;
-  const vw = document.documentElement.clientWidth, vh = innerHeight, pad = parseFloat(getComputedStyle(hero).paddingLeft) || 0;
-  const c = copy.getBoundingClientRect(), top = c.top + scrollY;
-  const l = c.right + Math.max(24, vw * 0.02);
-  const ar = act ? act.getBoundingClientRect().right : 0;
-  const r = ar > 0 ? ar : vw - pad;   // the header's right edge: the island lines up with the nav
-  // The opening shot: the island big in the free area beside the copy, centred a touch below the
-  // middle of the screen, never so big that it reaches the header. Its visible shape is about half
-  // its bounding sphere, hence the generous sizes (maxH: sphere radius as a share of the screen
-  // height; kMin: how far the camera may come in; phones: grow past the band, drop a few px).
-  return {
-    cx: (l + r) / 2, cy: vh * 0.52, w: Math.max(0, r - l), maxH: 0.42, kMin: 0.35, grow: 1.35, drop: 6, bandW: vw - 2 * pad,
-    // (the header may be slid away when resized mid-page, hence the floor)
-    top: Math.max(head ? head.getBoundingClientRect().bottom : 0, 62) + 4, bottom: top - 14,
-    // the versions shot: the free strip right of the spec sheet (world.js fitSide keeps the island in it)
-    sideL: spec ? spec.getBoundingClientRect().right + 32 : 0, sideR: r,
-  };
-}
-// Resize storms and font loads only mark the zone dirty; it is measured once, on the next frame.
-let zoneDirty = false;
-function syncHeroZone() {
-  if (zoneDirty) return;
-  zoneDirty = true;
-  requestAnimationFrame(() => { zoneDirty = false; const z = heroZone(); if (world && z) world.setHeroZone(z); });
-}
+const queueScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
 
 // ------------------------------------------------------------------ boot
-async function boot() {
+function boot() {
+  root.classList.add('motion');   // nav.js drops .js if this never arrives, so nothing stays hidden
+  for (const el of $$('[data-year]')) el.textContent = String(new Date().getFullYear());
   initDownload();
   initDownloadCount();
   initVersions();
   initMenu();
-  frame();
-  addEventListener('scroll', requestFrame, { passive: true });
-  addEventListener('resize', requestFrame);
-
-
-  // the 3D world (fails soft to the flat sky backdrop)
-  try {
-    const { createWorld } = await import('./world.js');
-    // The island always glides, floats and sways, whatever the OS reduced-motion setting says: with it on, the
-    // camera snapped from pose to pose while scrolling down the island and nothing floated (Will, 2026-11-05:
-    // "looks dumb, revert it"). Other page animations still respect reduced motion.
-    world = await createWorld($('#world'), { mobile: innerWidth <= 900, reducedMotion: false, pointer: !reducedMotion, heroZone: heroZone() });   // same 900px line as the CSS phone/tablet layout
-    addEventListener('resize', syncHeroZone);
-    // a scrollbar coming or going shifts the layout without a resize event
-    if (window.ResizeObserver) { let cw = document.documentElement.clientWidth; new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== cw) { cw = w; syncHeroZone(); } }).observe(document.documentElement); }
-    document.fonts?.ready.then(syncHeroZone).catch(() => {});
-    frame();
-  } catch (err) {
-    console.warn('Origin: 3D world unavailable, using the flat backdrop.', err);
-    document.body.classList.add('no-webgl');
-  }
+  splitText();
+  fitGiants();
+  initReveals();
+  initAnchors();
+  initGlow();
+  // Lenis is a deferred classic script, and a module runs after those, so it is ready here.
+  if (!reducedMotion && deep.matches && window.Lenis) lenis = new window.Lenis({ autoRaf: true, lerp: 0.1 });
+  addEventListener('scroll', queueScroll, { passive: true });
+  addEventListener('resize', queueScroll);
+  let fitTimer;
+  addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitGiants, 80); });
+  onScroll();
+  // No loading screen: as soon as the fonts are in (or after 700 ms), the word tips up into place.
+  Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 700))]).then(() => requestAnimationFrame(() => {
+    fitGiants();
+    root.classList.add('ready');
+    requestAnimationFrame(() => $('#hero-title')?.classList.add('in'));
+  }));
 }
 boot();

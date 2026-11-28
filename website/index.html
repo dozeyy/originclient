@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0e1110">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f0e">
   <meta name="color-scheme" content="dark">
   <title>Origin Client</title>
   <meta name="description" content="Origin is a free Minecraft launcher and in-game client for Windows and Linux, with a Mac beta. Pick one of 26 versions, from 1.8.9 to 26.3, and Origin installs the right loader, shaders and its own menus, HUD and mods for it, in one click.">
@@ -20,28 +20,27 @@
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css">
-  <script src="js/nav.js"></script>
-  <script type="module" src="js/site.js"></script>
+  <link rel="preload" href="assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/funnel-display-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css?v=20261128-1">
+  <script src="js/nav.js?v=20261128-1"></script>
+  <script src="js/vendor/lenis.min.js?v=1.3.26" defer></script>
+  <script type="module" src="js/site.js?v=20261128-1"></script>
 </head>
 <body class="page-home">
   <a class="skip" href="#main">Skip to content</a>
-
-  <!-- The world: a floating island in the sky, built from Minecraft's own block textures. -->
-  <div class="backdrop" aria-hidden="true"></div>
-  <canvas id="world" aria-hidden="true"></canvas>
-  <div class="world-shade" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
   <header class="top" data-top>
     <a class="brand" href="#top" aria-label="Origin, back to top">
-      <img class="brand__mark" src="assets/origin-logo-64.png" srcset="assets/origin-logo-32.png 1x, assets/origin-logo-64.png 2x, assets/origin-logo-128.png 3x" width="28" height="28" alt="Origin" decoding="async">
-      <img class="brand__word" src="assets/origin-wordmark-256.png" srcset="assets/origin-wordmark-128.png 1x, assets/origin-wordmark-256.png 2x, assets/origin-wordmark.png 3x" width="97" height="20" alt="" decoding="async">
+      <img class="brand__mark" src="assets/origin-logo-64.png" srcset="assets/origin-logo-32.png 1x, assets/origin-logo-64.png 2x, assets/origin-logo-128.png 3x" width="26" height="26" alt="Origin" decoding="async">
+      <img class="brand__word" src="assets/origin-wordmark-256.png" srcset="assets/origin-wordmark-128.png 1x, assets/origin-wordmark-256.png 2x, assets/origin-wordmark.png 3x" width="88" height="18" alt="" decoding="async">
     </a>
     <nav class="top__nav" aria-label="Sections">
-      <a href="#why">How it works</a>
+      <a href="#launcher">Launcher</a>
+      <a href="#built-in">Built in</a>
       <a href="#versions">Versions</a>
-      <a href="store" class="nav-store">Store</a>
+      <a href="store">Store</a>
     </nav>
     <div class="top__end">
       <a class="btn btn--primary btn--sm top__action" data-download href="#get">Download</a>
@@ -55,7 +54,8 @@
   <!-- Phone menu: a sheet under the bar. site.js opens it (Esc, a link or a tap outside closes it). -->
   <div class="menu" id="menu" data-menu hidden>
     <nav class="menu__links" aria-label="Menu">
-      <a href="#why">How it works</a>
+      <a href="#launcher">Launcher</a>
+      <a href="#built-in">Built in</a>
       <a href="#versions">Versions</a>
       <a href="store">Store</a>
       <a href="#get">Download</a>
@@ -65,163 +65,188 @@
 
   <main id="main">
 
-    <!-- ===================== HERO ===================== -->
-    <section class="hero" id="top" data-scene="hero">
-      <div class="hero__copy">
-        <h1 class="hero__title"><span>Pick a version.</span> <span>Press Play.</span></h1>
-        <p class="hero__lede">Origin is a free Minecraft launcher and in-game client. It sets up the mods, shader support and its own clean menus for each of <span data-version-count>26</span> versions, from 1.8.9 to 26.3.</p>
-        <div class="hero__actions">
-          <!-- site.js names the visitor's own system here and points it at the right file. -->
-          <a class="btn btn--primary btn--lg" data-download data-hero-main href="#get">
-            <svg class="i-down" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 17h12"/></svg>
-            <span data-hero-label>Download for Windows</span>
-          </a>
-          <p class="hero__meta"><span data-hero-sub>Free · Windows 10 &amp; 11</span><span data-dl hidden> · <b data-dl-count></b> <span data-dl-word>downloads</span></span></p>
+    <!-- Hero: a soft light, one line, the download, and the name across the bottom -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"><span></span></div>
+      <div class="hero-info">
+        <p class="hero-kicker">Minecraft launcher <br>and in-game client</p>
+        <div class="hero-main">
+          <p class="hero-lede"><b>Pick a version. Press Play.</b> Origin sets up the mods, shaders and its own clean menus for each of <span data-version-count>26</span> versions, from 1.8.9 to 26.3.</p>
+          <div class="hero-actions">
+            <!-- site.js names the visitor's own system here and points it at the right file. -->
+            <a class="btn btn--primary btn--lg" data-download data-hero-main href="#get">
+              <span data-hero-label>Download for Windows</span>
+              <span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 17h12"/></svg></span>
+            </a>
+            <p class="hero-meta"><span data-hero-sub>Free · Windows 10 &amp; 11</span><span data-dl hidden> · <b data-dl-count></b> <span data-dl-word>downloads</span></span><br><a class="hero-also" href="#get" data-hero-also>Also for Mac <span class="badge">Beta</span> and Linux</a></p>
+          </div>
         </div>
-        <a class="hero__also" href="#get" data-hero-also>Also for Mac <span class="badge">Beta</span> and Linux</a>
+      </div>
+      <div class="hero-foot" data-drift>
+        <h1 class="giant" id="hero-title" data-chars><span class="giant-fit">origin</span></h1>
       </div>
     </section>
 
-    <!-- ===================== THE PRODUCT ===================== -->
-    <!-- Real screenshots of the launcher and the game (CI dev-shots of the released build). -->
-    <section class="chapter why" id="why" data-scene="why">
+    <!-- The launcher: one statement, then the real Home screen (a CI render of the released build) -->
+    <section class="launcher" id="launcher" aria-labelledby="launcher-title">
       <div class="wrap">
-        <header class="chapter__head">
-          <h2>The launcher does the setup.</h2>
-          <p class="lede">Pick a Minecraft version and press Play. Origin installs what that version needs (the game, its loader, Origin's own client and the shader and performance mods) and then starts it.</p>
-        </header>
-
-        <!-- Shown at no more than 960 px: the screenshot is a 1920 px render, so a 2x screen gets it pixel for pixel. -->
+        <h2 class="sr-only" id="launcher-title">The launcher</h2>
+        <p class="statement" data-words>The launcher does the setup. You just play.</p>
         <figure class="product">
-          <div class="frame frame--launcher" data-settle>
-            <img src="assets/shots/launcher-home-1280.webp" srcset="assets/shots/launcher-home-800.webp 800w, assets/shots/launcher-home-1280.webp 1280w, assets/shots/launcher-home-1920.webp 1920w" sizes="(min-width: 1300px) 960px, (min-width: 901px) 72vw, calc(100vw - 32px)" width="1920" height="1080" alt="The Origin Launcher's Home screen: the version 1.21.1 in large type over its update's artwork, the version picker bottom left and a green Play button bottom right." loading="lazy" decoding="async">
+          <div class="frame frame--wide" data-reveal="frame">
+            <img src="assets/shots/launcher-home-1280.webp" srcset="assets/shots/launcher-home-800.webp 800w, assets/shots/launcher-home-1280.webp 1280w, assets/shots/launcher-home-1920.webp 1920w" sizes="(min-width: 1500px) 1400px, calc(100vw - 32px)" width="1920" height="1080" alt="The Origin Launcher's Home screen: the version 1.21.1 in large type over its update's artwork, the version picker bottom left and a green Play button bottom right." loading="lazy" decoding="async" draggable="false" data-parallax>
           </div>
           <figcaption>
-            <ul class="callouts">
-              <li><b>Version picker</b> Every supported version in one list, grouped by update.</li>
-              <li><b>The version you're on</b> Shown big, over that update's own artwork.</li>
-              <li><b>Play</b> Installs anything missing, checks it, then starts the game.</li>
-            </ul>
+            <dl class="callouts" data-reveal>
+              <div><dt>01 · Version picker</dt><dd>Every supported version in one list, grouped by update.</dd></div>
+              <div><dt>02 · The version you're on</dt><dd>Shown big, over that update's own artwork.</dd></div>
+              <div><dt>03 · Play</dt><dd>Installs anything missing, checks it, then starts the game.</dd></div>
+            </dl>
           </figcaption>
         </figure>
-
-        <div class="ingame">
-          <header class="chapter__head chapter__head--sub">
-            <h2>Same look in game.</h2>
-            <p class="lede">The title screen, loading screens, Mod Menu and HUD are Origin's own, and they look the same on each version.</p>
-          </header>
-          <div class="ingame__grid">
-            <figure class="shot shot--big">
-              <div class="frame"><img src="assets/shots/game-title-960.webp" srcset="assets/shots/game-title-640.webp 640w, assets/shots/game-title-960.webp 960w, assets/shots/game-title-1600.webp 1600w" sizes="(min-width: 1300px) 720px, (min-width: 901px) 58vw, calc(100vw - 32px)" width="1600" height="900" alt="Origin's title screen in Minecraft 1.21.1: the Origin logo over a shader-lit badlands panorama, with dark Singleplayer, Multiplayer, Options, Mods and Origin buttons." loading="lazy" decoding="async"></div>
-              <figcaption>Title screen</figcaption>
-            </figure>
-            <figure class="shot">
-              <div class="frame"><img src="assets/shots/game-modmenu-600.webp" srcset="assets/shots/game-modmenu-600.webp 600w, assets/shots/game-modmenu-944.webp 944w" sizes="(min-width: 1300px) 500px, (min-width: 901px) 40vw, calc(100vw - 32px)" width="944" height="604" alt="The Origin Mod Menu in game: a grid of built-in mods such as 1.7 Animations, Armor Status and Chunk Borders, each with Options and an on/off switch." loading="lazy" decoding="async"></div>
-              <figcaption>Mod Menu</figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <div class="also">
-          <h3 class="also__title">Also built in</h3>
-          <ul class="feats">
-            <li class="is-lead"><h3>Your mods stay yours</h3><p>Drop your own mods in. If one does the same job as an Origin mod, yours loads and Origin's steps aside.</p></li>
-            <li class="is-lead"><h3>Several accounts at once</h3><p>One game window per account, side by side, each with its own worlds and settings.</p></li>
-            <li><h3>Shaders</h3><p>Iris and Sodium on each version (OptiFine on 1.8.9), with a shader browser in game.</p></li>
-            <li><h3>Settings come with you</h3><p>Keybinds, mod settings and HUD positions follow you between versions.</p></li>
-            <li><h3>FPS Coach</h3><p>Finds what's costing you frames and suggests what to change.</p></li>
-            <li><h3>Crashes name the culprit</h3><p>If a mod stops the game starting, Origin says which one when it can.</p></li>
-          </ul>
-        </div>
       </div>
     </section>
 
-    <!-- Phones only: a text-free stretch where the island passes between the chapters (site.js SCENES 'band'). -->
-    <div class="island-band" id="band" aria-hidden="true"></div>
-
-    <!-- ===================== VERSIONS ===================== -->
-    <section class="chapter versions" id="versions" data-scene="versions">
+    <!-- In game: the title screen and the Mod Menu -->
+    <section class="ingame" id="in-game" aria-labelledby="ingame-title">
       <div class="wrap">
-        <div class="versions__main">
-          <header class="chapter__head">
-            <h2><span data-version-count>26</span> versions, from 1.8.9 to 26.3.</h2>
-            <p class="lede">Each one is its own build, made for that version's code. The menus, HUD and mods look the same on all of them.</p>
-          </header>
-          <!-- site.js fills the rows from VERSION_GROUPS (the one source of the count). -->
-          <table class="spec">
-            <caption class="sr">Supported Minecraft versions</caption>
-            <thead><tr><th scope="col">Family</th><th scope="col">Update</th><th scope="col">Releases</th></tr></thead>
-            <tbody data-vrows></tbody>
-          </table>
-          <noscript><p class="lede">The full list, from 1.8.9 to 26.3, shows here with JavaScript turned on.</p></noscript>
-          <p class="spec__note">Mac Beta: 1.8.9 to 1.18.2 run through Rosetta on Apple Silicon.</p>
+        <header class="sec-head" data-reveal>
+          <h2 class="sec-title" id="ingame-title">In game</h2>
+          <p class="sec-lede">The title screen, loading screens, Mod Menu and HUD are Origin's own, and they look the same on each version.</p>
+        </header>
+        <div class="shots">
+          <figure class="shot shot--big" data-reveal>
+            <div class="frame"><img src="assets/shots/game-title-960.webp" srcset="assets/shots/game-title-640.webp 640w, assets/shots/game-title-960.webp 960w, assets/shots/game-title-1600.webp 1600w" sizes="(min-width: 1001px) 58vw, calc(100vw - 32px)" width="1600" height="900" alt="Origin's title screen in Minecraft 1.21.1: the Origin logo over a shader-lit badlands panorama, with dark Singleplayer, Multiplayer, Options, Mods and Origin buttons." loading="lazy" decoding="async" draggable="false"></div>
+            <figcaption>Title screen</figcaption>
+          </figure>
+          <figure class="shot" data-reveal style="--d:.08s">
+            <div class="frame"><img src="assets/shots/game-modmenu-600.webp" srcset="assets/shots/game-modmenu-600.webp 600w, assets/shots/game-modmenu-944.webp 944w" sizes="(min-width: 1001px) 38vw, calc(100vw - 32px)" width="944" height="604" alt="The Origin Mod Menu in game: a grid of built-in mods such as 1.7 Animations, Armor Status and Chunk Borders, each with Options and an on/off switch." loading="lazy" decoding="async" draggable="false"></div>
+            <figcaption>Mod Menu</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <!-- ===================== STORE ===================== -->
-    <section class="chapter teaser" id="cosmetics" data-scene="cosmetics">
-      <div class="wrap teaser__grid">
-        <div class="teaser__copy">
-          <h2><span>Capes, wings and hats.</span> <span>Never an advantage.</span></h2>
-          <p class="lede">Other Origin players see what you wear in game. Buy pieces one at a time, or join Origin+ for the members cape, every menu theme and 20% off.</p>
-          <a class="btn btn--ghost btn--lg" href="store">Open the Store <svg class="i-arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+    <!-- Built in: a spec sheet. One row per group, the headline in full ink and the detail a shade lighter -->
+    <section class="builtin" id="built-in" aria-labelledby="builtin-title">
+      <div class="wrap">
+        <header class="sec-head" data-reveal>
+          <h2 class="sec-title" id="builtin-title">Built in</h2>
+          <p class="sec-lede">What comes with it, before you add a single mod.</p>
+        </header>
+        <div class="specs-sheet">
+          <section class="spec-group" data-reveal aria-labelledby="spec-play">
+            <h3 class="spec-title" id="spec-play">In game</h3>
+            <dl class="spec-grid">
+              <div class="spec"><dt>Shaders</dt><dd><b>Iris</b> <span>and Sodium</span></dd><p>On each version. OptiFine on 1.8.9, with a shader browser in game.</p></div>
+              <div class="spec"><dt>FPS Coach</dt><dd><b>More frames</b></dd><p>Finds what's costing you frames and suggests what to change.</p></div>
+              <div class="spec"><dt>Settings</dt><dd><b>Come with you</b></dd><p>Keybinds, mod settings and HUD positions follow you between versions.</p></div>
+            </dl>
+          </section>
+          <section class="spec-group" data-reveal aria-labelledby="spec-yours">
+            <h3 class="spec-title" id="spec-yours">Your setup</h3>
+            <dl class="spec-grid">
+              <div class="spec"><dt>Your mods</dt><dd><b>Load first</b></dd><p>If one does the same job as an Origin mod, yours loads and Origin's steps aside.</p></div>
+              <div class="spec"><dt>Accounts</dt><dd><b>Several</b> <span>at once</span></dd><p>One game window per account, side by side, each with its own worlds and settings.</p></div>
+              <div class="spec"><dt>Crashes</dt><dd><b>Name the culprit</b></dd><p>If a mod stops the game starting, Origin says which one when it can.</p></div>
+            </dl>
+          </section>
+          <section class="spec-group" data-reveal aria-labelledby="spec-free">
+            <h3 class="spec-title" id="spec-free">The app</h3>
+            <dl class="spec-grid">
+              <div class="spec"><dt>Price</dt><dd><b>Free</b></dd><p>Cosmetics are optional and never an advantage.</p></div>
+              <div class="spec"><dt>Systems</dt><dd><b>Windows</b> <span>and Linux</span></dd><p>Mac as a beta, on macOS 15 or newer.</p></div>
+              <div class="spec"><dt>Updates</dt><dd><b>Automatic</b></dd><p>Origin keeps itself up to date.</p></div>
+            </dl>
+          </section>
         </div>
-        <figure class="teaser__shot">
-          <div class="frame"><img src="assets/shots/game-cosmetics-944.webp" srcset="assets/shots/game-cosmetics-600.webp 600w, assets/shots/game-cosmetics-944.webp 944w" sizes="(min-width: 1300px) 700px, (min-width: 901px) 56vw, calc(100vw - 32px)" width="944" height="604" alt="The in-game Cosmetics screen: a player wearing wings and a headband on the left, a grid of capes such as Origin, Void, Inferno and Aurora on the right." loading="lazy" decoding="async"></div>
+      </div>
+    </section>
+
+    <!-- Versions: one full-width row per family, filled by site.js from VERSION_GROUPS -->
+    <section class="versions" id="versions" aria-labelledby="versions-title">
+      <div class="wrap">
+        <header class="sec-head" data-reveal>
+          <h2 class="sec-title" id="versions-title"><span data-version-count>26</span> versions</h2>
+          <p class="sec-lede">From 1.8.9 to 26.3. Each one is its own build, made for that version's code.</p>
+        </header>
+        <ul class="vlist" data-vrows aria-label="Supported Minecraft versions"></ul>
+        <noscript><p class="sec-lede">The full list, from 1.8.9 to 26.3, shows here with JavaScript turned on.</p></noscript>
+        <p class="vnote">Mac Beta: 1.8.9 to 1.18.2 run through Rosetta on Apple Silicon.</p>
+      </div>
+    </section>
+
+    <!-- Store: the cosmetics screen and the way in -->
+    <section class="store-teaser" id="cosmetics" aria-labelledby="store-title">
+      <div class="wrap teaser">
+        <div class="teaser-copy" data-reveal>
+          <h2 class="sec-title" id="store-title">Capes, wings<br>and hats.</h2>
+          <p class="sec-lede">Never an advantage. Other Origin players see what you wear in game. Buy pieces one at a time, or join Origin+ for the members cape, every menu theme and 20% off.</p>
+          <a class="btn btn--ghost btn--lg" href="store"><span>Open the Store</span><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span></a>
+        </div>
+        <figure class="shot teaser-shot" data-reveal style="--d:.08s">
+          <div class="frame"><img src="assets/shots/game-cosmetics-944.webp" srcset="assets/shots/game-cosmetics-600.webp 600w, assets/shots/game-cosmetics-944.webp 944w" sizes="(min-width: 1001px) 52vw, calc(100vw - 32px)" width="944" height="604" alt="The in-game Cosmetics screen: a player wearing wings and a headband on the left, a grid of capes such as Origin, Void, Inferno and Aurora on the right." loading="lazy" decoding="async" draggable="false"></div>
           <figcaption>Cosmetics</figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- ===================== GET ===================== -->
-    <section class="chapter get" id="get" data-scene="get">
-      <div class="wrap get__layout">
-        <div class="get__panel">
-          <h2>Get Origin.</h2>
-          <p class="get__note" data-get-note>Free for Windows 10 and 11, Linux, and Mac as a beta. Origin keeps itself up to date.</p>
-          <!-- site.js turns the big button into the visitor's own system (Windows, Mac or Linux)
-               and lists every other download under it. Without JavaScript it stays the
-               Windows installer and the <noscript> list below carries the rest. -->
-          <a class="btn btn--primary btn--xl" data-download data-get-main href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-Setup.exe">Download for Windows</a>
-          <p class="get__sub" data-get-sub hidden></p>
-          <div class="others-wrap" data-others-wrap hidden>
-            <p class="others__label">Other systems</p>
-            <nav class="others" data-other-downloads hidden aria-label="Other downloads"></nav>
+    <!-- Get: the one light moment, a card on the dark page -->
+    <section class="get" id="get" aria-labelledby="get-title">
+      <div class="wrap">
+        <div class="card-light" data-reveal="card">
+          <div class="get-head">
+            <h2 class="get-title" id="get-title">Get Origin.</h2>
+            <p class="get__note" data-get-note>Free for Windows 10 and 11, Linux, and Mac as a beta. Origin keeps itself up to date.</p>
           </div>
-          <noscript>
-            <nav class="others" aria-label="Other downloads">
-              <a href="https://github.com/dozeyy/originclient/releases/latest/download/Origin-Mac-AppleSilicon.dmg"><span>Mac</span> <span class="badge">Beta</span><small>Apple Silicon</small></a>
-              <a href="https://github.com/dozeyy/originclient/releases/latest/download/Origin-Mac-Intel.dmg"><span>Mac</span> <span class="badge">Beta</span><small>Intel</small></a>
-              <a href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-linux-x86_64.AppImage"><span>Linux AppImage</span><small>any distro</small></a>
-              <a href="https://github.com/dozeyy/originclient/releases/latest/download/origin-launcher_amd64.deb"><span>Linux .deb</span><small>Ubuntu, Debian, Mint</small></a>
-              <a href="https://github.com/dozeyy/originclient/releases/latest/download/origin-launcher.x86_64.rpm"><span>Linux .rpm</span><small>Fedora, openSUSE, Alma</small></a>
-              <a href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-linux-x64.tar.gz"><span>Linux .tar.gz</span><small>unpack and run</small></a>
-            </nav>
-          </noscript>
-          <details class="get__steps" data-mac hidden>
-            <summary>Opening it on a Mac for the first time</summary>
-            <p>The Mac version is new, so macOS doesn't know it yet and asks once before it opens.</p>
-            <ol>
-              <li>Open the download and drag <b>Origin</b> into <b>Applications</b>.</li>
-              <li>Open Origin from Applications. macOS says it can't check it: click <b>Done</b>.</li>
-              <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to Origin.</li>
-              <li>Click <b>Open Anyway</b> again and type your Mac password. From then on it opens like any other app.</li>
-            </ol>
-            <p>Older Minecraft versions (1.8.9 to 1.18.2) run through Rosetta on Apple Silicon. Origin offers to install it the first time you need it.</p>
-          </details>
-          <ul class="specs"><li data-dl hidden><b data-dl-count></b> <span data-dl-word>downloads</span></li><li>Free</li><li>Windows 10 &amp; 11</li><li data-mac hidden>Mac Beta (macOS 15+)</li><li>Linux 64-bit</li><li>Updates itself</li></ul>
+          <div class="get-body">
+            <div class="get-main">
+              <!-- site.js turns the big button into the visitor's own system (Windows, Mac or Linux)
+                   and lists every other download under it. Without JavaScript it stays the
+                   Windows installer and the <noscript> list below carries the rest. -->
+              <a class="btn btn--dark btn--xl" data-download data-get-main href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-Setup.exe">Download for Windows</a>
+              <p class="get__sub" data-get-sub hidden></p>
+              <ul class="specs"><li data-dl hidden><b data-dl-count></b> <span data-dl-word>downloads</span></li><li>Free</li><li>Windows 10 &amp; 11</li><li data-mac hidden>Mac Beta (macOS 15+)</li><li>Linux 64-bit</li><li>Updates itself</li></ul>
+              <details class="get__steps" data-mac hidden>
+                <summary>Opening it on a Mac for the first time</summary>
+                <p>The Mac version is new, so macOS doesn't know it yet and asks once before it opens.</p>
+                <ol>
+                  <li>Open the download and drag <b>Origin</b> into <b>Applications</b>.</li>
+                  <li>Open Origin from Applications. macOS says it can't check it: click <b>Done</b>.</li>
+                  <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to Origin.</li>
+                  <li>Click <b>Open Anyway</b> again and type your Mac password. From then on it opens like any other app.</li>
+                </ol>
+                <p>Older Minecraft versions (1.8.9 to 1.18.2) run through Rosetta on Apple Silicon. Origin offers to install it the first time you need it.</p>
+              </details>
+            </div>
+            <div class="others-wrap" data-others-wrap hidden>
+              <p class="others__label">Other systems</p>
+              <nav class="others" data-other-downloads hidden aria-label="Other downloads"></nav>
+            </div>
+            <noscript>
+              <nav class="others" aria-label="Other downloads">
+                <a href="https://github.com/dozeyy/originclient/releases/latest/download/Origin-Mac-AppleSilicon.dmg"><span>Mac <span class="badge">Beta</span></span><small>Apple Silicon</small></a>
+                <a href="https://github.com/dozeyy/originclient/releases/latest/download/Origin-Mac-Intel.dmg"><span>Mac <span class="badge">Beta</span></span><small>Intel</small></a>
+                <a href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-linux-x86_64.AppImage"><span>Linux AppImage</span><small>any distro</small></a>
+                <a href="https://github.com/dozeyy/originclient/releases/latest/download/origin-launcher_amd64.deb"><span>Linux .deb</span><small>Ubuntu, Debian, Mint</small></a>
+                <a href="https://github.com/dozeyy/originclient/releases/latest/download/origin-launcher.x86_64.rpm"><span>Linux .rpm</span><small>Fedora, openSUSE, Alma</small></a>
+                <a href="https://github.com/dozeyy/originclient/releases/latest/download/OriginLauncher-linux-x64.tar.gz"><span>Linux .tar.gz</span><small>unpack and run</small></a>
+              </nav>
+            </noscript>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <div class="foot__brand">
-      <a class="brand" href="#top" aria-label="Origin, back to top"><img class="brand__mark" src="assets/origin-logo-64.png" srcset="assets/origin-logo-32.png 1x, assets/origin-logo-64.png 2x, assets/origin-logo-128.png 3x" width="28" height="28" alt="Origin" decoding="async" loading="lazy"><img class="brand__word" loading="lazy" src="assets/origin-wordmark-256.png" srcset="assets/origin-wordmark-128.png 1x, assets/origin-wordmark-256.png 2x, assets/origin-wordmark.png 3x" width="97" height="20" alt="" decoding="async"></a>
-      <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft block textures © Mojang AB.</p>
+    <div class="wrap">
+      <div class="foot-row">
+        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+        <nav aria-label="Footer"><a href="store">Store</a><a href="terms">Terms</a><a href="privacy">Privacy</a><span>© <span data-year>2026</span> Origin Client</span></nav>
+      </div>
+      <p class="giant giant-foot" aria-hidden="true" data-chars><span class="giant-fit">origin</span></p>
     </div>
-    <nav aria-label="Footer"><a href="store">Store</a><a href="terms">Terms</a><a href="privacy">Privacy</a><span>© 2026 Origin Client</span></nav>
   </footer>
 
 </body>
