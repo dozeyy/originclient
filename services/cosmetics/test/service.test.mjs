@@ -574,6 +574,7 @@ test('rate limits: public routes are limited per caller IP with a 429 the page c
   env.LIMIT_STORE = fakeLimiter(2);
   env.LIMIT_LOOKUP = fakeLimiter(3);
   env.LIMIT_AUTH = fakeLimiter(1);
+  env.LIMIT_PUBLIC = fakeLimiter(3);
   routes.push(['https://api.stripe.com/v1/checkout/sessions', { body: { id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' } }]);
   const buy = ip => fromIp(ip, 'POST', '/v1/store/checkout', { uuid: UUID, name: 'Will', items: ['halo-gold'] });
   assert.equal((await buy('1.1.1.1')).status, 200);
@@ -591,6 +592,14 @@ test('rate limits: public routes are limited per caller IP with a 429 the page c
   assert.equal((await fromIp('1.1.1.1', 'POST', '/v1/auth', {})).status, 400);   // the body is checked once let through
   assert.equal((await fromIp('1.1.1.1', 'POST', '/v1/auth', {})).status, 429);
 
+  assert.equal((await fromIp('1.1.1.1', 'GET', '/v1/downloads')).status, 200);
+  assert.equal((await fromIp('1.1.1.1', 'POST', '/v1/downloads')).status, 200);
+  assert.equal((await fromIp('1.1.1.1', 'GET', '/v1/diag/keys')).status, 200);
+  for (const [m, p] of [['GET', '/v1/downloads'], ['POST', '/v1/downloads'], ['GET', '/v1/diag/keys']]) {
+    assert.equal((await fromIp('1.1.1.1', m, p)).status, 429, `${m} ${p}`);
+  }
+  for (let i = 0; i < 5; i++) assert.equal((await fromIp('1.1.1.1', 'GET', '/v1/stats/online')).status, 200);
+
   // Unlimited: the catalog, Stripe's webhook, and every route when the binding is missing or fails.
   for (let i = 0; i < 5; i++) assert.equal((await fromIp('1.1.1.1', 'GET', '/v1/store/catalog')).status, 200);
   for (let i = 0; i < 5; i++) assert.equal((await paid(['cape-orbit'], `pi_r${i}`)).status, 200);
@@ -602,15 +611,61 @@ test('rate limits: public routes are limited per caller IP with a 429 the page c
   assert.equal((await buy('1.1.1.1')).status, 200);
 });
 
-test('rate limits: wrangler.toml binds the three limiters the code reads, with the documented limits', () => {
+test('rate limits: an IPv6 caller is counted by its /64, so hopping addresses inside it changes nothing', async () => {
+  env.LIMIT_STORE = fakeLimiter(1);
+  const redeem = ip => fromIp(ip, 'POST', '/v1/store/redeem', { code: 'X' });
+  assert.notEqual((await redeem('2001:db8:aa:bb::1')).status, 429);
+  assert.equal((await redeem('2001:db8:aa:bb:9:9:9:9')).status, 429);
+  assert.notEqual((await redeem('2001:db8:aa:cc::1')).status, 429);   // the next connection along
+  assert.deepEqual([...env.LIMIT_STORE.keys.keys()], ['2001:db8:aa:bb::/64', '2001:db8:aa:cc::/64']);
+});
+
+test('rate limits: equip is limited per account, whatever network it comes from, and refuses before reading or writing', async () => {
+  await own('cape-orbit');
+  const token = await signIn();
+  env.LIMIT_EQUIP = fakeLimiter(2);
+  const wear = (body, ip, bearer = token) => handle(new Request('https://svc.test/v1/equip', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bearer}`, 'CF-Connecting-IP': ip }, body: JSON.stringify(body),
+  }), env);
+  assert.equal((await wear({ cape: null }, '1.1.1.1', 'f'.repeat(64))).status, 401);   // no account: nobody's share is used
+  assert.equal((await wear({ cape: 'cape-orbit' }, '1.1.1.1')).status, 200);
+  assert.equal((await wear({ cape: 'cape-orbit' }, '2.2.2.2')).status, 200);
+  const slow = await wear({ cape: null }, '3.3.3.3');
+  assert.equal(slow.status, 429);
+  assert.equal(slow.headers.get('Retry-After'), '60');
+  assert.match((await slow.json()).error, /Wait a minute/);
+  assert.deepEqual([...env.LIMIT_EQUIP.keys.entries()], [[UUID, 3]]);
+  assert.equal((await (await api('GET', `/v1/players/${UUID}`)).json()).equipped.cape, 'cape-orbit');   // the refused one saved nothing
+  env.LIMIT_EQUIP = { limit: async () => { throw new Error('limiter down'); } };
+  const error = console.error;
+  console.error = () => {};
+  try { assert.equal((await wear({ cape: null }, '1.1.1.1')).status, 200); } finally { console.error = error; }
+});
+
+test('equip: saving what is already saved answers the same but writes nothing', async () => {
+  await own('cape-orbit', 'halo-gold');
+  const token = await signIn();
+  const look = { cape: 'cape-orbit', head: 'halo-gold', adjust: { head: 1 } };
+  const first = await (await api('POST', '/v1/equip', look, token)).json();
+  env.DB.raw.prepare('UPDATE equipped SET at = 1').run();
+  const again = await api('POST', '/v1/equip', look, token);
+  assert.equal(again.status, 200);
+  assert.deepEqual(await again.json(), first);
+  const at = () => env.DB.raw.prepare('SELECT at FROM equipped').get().at;
+  assert.equal(at(), 1);
+  await api('POST', '/v1/equip', { adjust: { head: 1.5 } }, token);   // only a nudge: still a change
+  assert.notEqual(at(), 1);
+});
+
+test('rate limits: wrangler.toml binds the five limiters the code reads, with the documented limits', () => {
   const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   const blocks = toml.split('[[ratelimits]]').slice(1).map(b => ({
     name: b.match(/name = "(\w+)"/)?.[1], limit: Number(b.match(/limit = (\d+)/)?.[1]), period: Number(b.match(/period = (\d+)/)?.[1]),
     ns: b.match(/namespace_id = "(\d+)"/)?.[1],
   }));
   assert.deepEqual(blocks.map(b => [b.name, b.limit, b.period]),
-    [['LIMIT_STORE', 10, 60], ['LIMIT_LOOKUP', 120, 60], ['LIMIT_AUTH', 20, 60]]);
-  assert.equal(new Set(blocks.map(b => b.ns)).size, 3);   // separate counters
+    [['LIMIT_STORE', 10, 60], ['LIMIT_LOOKUP', 120, 60], ['LIMIT_AUTH', 20, 60], ['LIMIT_PUBLIC', 120, 60], ['LIMIT_EQUIP', 40, 60]]);
+  assert.equal(new Set(blocks.map(b => b.ns)).size, 5);   // separate counters
 });
 
 // wrangler runs with the Cloudflare API token: an exact version everywhere, the same one.

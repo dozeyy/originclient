@@ -237,13 +237,16 @@ across all conversations. `/v1/messages/history { with, before? }` returns up to
 
 ## Rate limits (2026-11-03)
 Signed-in calls: one DM / party line / ping / invite / friend request a second per account (`allow()`).
-The routes anyone can call without signing in are limited per caller IP by Cloudflare's own rate limiter
+The routes anyone can call without signing in are limited per caller network (IPv4 address, or IPv6 /64) by Cloudflare's own rate limiter
 (wrangler.toml `[[ratelimits]]`, services/cosmetics/src/index.js `LIMITED`), answering 429 "Too many tries
 from your network. Wait a minute and try again." with `Retry-After: 60`:
 - 10 a minute: `/v1/store/checkout`, `/v1/plus/checkout`, `/v1/store/redeem`, `/v1/admin/codes`;
 - 120 a minute: `GET /v1/players/<uuid>`, `POST /v1/players/equipped` (a game asks in batches of ≤100, cached 5 min;
   a refused batch is retried after 60 s with the old looks kept);
-- 20 a minute: `/v1/auth` (a client signs in about once a day).
+- 20 a minute: `/v1/auth` (a client signs in about once a day);
+- 120 a minute: `GET` and `POST /v1/downloads` (an open website tab asks twice a minute), `GET /v1/diag/keys`.
+`POST /v1/equip` is limited per account instead, 40 a minute, with "That was a lot of changes. Wait a minute and try
+again."; saving a look that is already saved writes nothing.
 Never limited: the Stripe webhook (a test keeps it out of `LIMITED`), `/v1/stats/online` (cached), `/v1/store/catalog`. The limiter counts per
 Cloudflare location and lets a call through if it fails, so it stops floods, not single extra calls. A limited
 call still counts as a Worker request; what it saves is D1 reads and Stripe's API limit.

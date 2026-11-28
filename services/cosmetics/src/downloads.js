@@ -9,7 +9,9 @@
 //   - one count per address per day, IPv6 by its /64 (one home gets a whole
 //     /64, so counting single v6 addresses would let one PC count millions);
 //   - at most DAILY_CAP new counts a day, so a flood can't eat the database's
-//     write budget, which Stripe and social share;
+//     write budget, which Stripe and social share. The day's tally is one row
+//     (counters 'clicks:<day>'), so checking the cap costs one read, not one per
+//     click so far; callers are also limited per network (index.js LIMITED);
 //   - the site itself counts each browser once and skips Will's own browser.
 // A click that doesn't count still answers 200 with the total; the button
 // never waits on this (site.js sends it with keepalive and moves on).
@@ -55,22 +57,25 @@ export async function countDownload(request, env, now = Date.now()) {
   const skip = async () => json({ count: await total(env), counted: false });
   if (!SITES.has(request.headers.get('Origin')) || !ip) return skip();
   const day = Math.floor(now / DAY);
-  const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM download_clicks WHERE day = ?').bind(day).first('n');
+  const tally = `clicks:${day}`;
+  const today = await env.DB.prepare('SELECT n FROM counters WHERE name = ?').bind(tally).first('n');
   if (today >= DAILY_CAP) return skip();
   const who = await sha256(`${await saltFor(env, day)}|${addressKey(ip)}`);
   // The insert is the gate: only the first click of the day for this address
   // gets a row back, and only then does the total move.
   const fresh = await env.DB.prepare('INSERT OR IGNORE INTO download_clicks (who, day) VALUES (?, ?) RETURNING who').bind(who, day).first();
   if (!fresh) return skip();
+  await env.DB.prepare('INSERT INTO counters (name, n) VALUES (?, 1) ON CONFLICT (name) DO UPDATE SET n = n + 1').bind(tally).run();
   const n = await env.DB.prepare(`UPDATE counters SET n = n + 1 WHERE name = 'downloads' RETURNING n`).first('n');
   return json({ count: n ?? 0, counted: true });
 }
 
-// Cron: earlier days' click rows and salts are no longer needed.
+// Cron: earlier days' click rows, salts and tallies are no longer needed.
 export async function downloadCleanup(env, now = Date.now()) {
   const day = Math.floor(now / DAY);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM download_clicks WHERE day < ?').bind(day),
     env.DB.prepare('DELETE FROM download_salt WHERE day < ?').bind(day),
+    env.DB.prepare(`DELETE FROM counters WHERE name LIKE 'clicks:%' AND name <> ?`).bind(`clicks:${day}`),
   ]);
 }

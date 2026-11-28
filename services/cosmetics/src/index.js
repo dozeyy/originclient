@@ -35,7 +35,7 @@ import { handleSocial, socialCleanup, presenceSweep, session, socialBudget } fro
 import { keysDiag } from './mojang.js';
 import { catalog, checkout, plusCheckout, webhook, isMember, membersAmong, PLUS_CAPE } from './stripe.js';
 import { makeCodes, redeem } from './codes.js';
-import { countDownload, downloadCount, downloadCleanup } from './downloads.js';
+import { addressKey, countDownload, downloadCount, downloadCleanup } from './downloads.js';
 
 export { normUuid, slotOf };
 
@@ -130,6 +130,8 @@ async function equip(request, env, body, now = Date.now()) {
   const me = await session(request, env, now);
   if (!me) return fail(401, 'Your Origin sign-in ran out. Signing you in again...');
   const uuid = me.uuid;
+  // Per account, and before any of the reads and the write below.
+  if (await refused(env.LIMIT_EQUIP, uuid)) return tooMany('That was a lot of changes. Wait a minute and try again.');
 
   const owned = new Set(await ownedBy(env, uuid, await isMember(env, uuid)));
   // A slot the request leaves out stays as it is (a mod from before a slot
@@ -145,6 +147,9 @@ async function equip(request, env, body, now = Date.now()) {
   }
   // Height tweaks: sent = replaced, left out = kept (mods from before them don't send it).
   const adjust = Object.hasOwn(body, 'adjust') ? cleanAdjust(body.adjust) : adjustOf(worn);
+  // Already saved like this: no database write (the free plan counts them).
+  const same = SLOTS.every(slot => want[slot] === (worn?.[slot] ?? null)) && JSON.stringify(adjust) === JSON.stringify(adjustOf(worn));
+  if (same) return json(await playerView(env, uuid));
   await env.DB.prepare(`INSERT OR REPLACE INTO equipped (uuid, ${COLS}, adjust, at) VALUES (?, ${SLOTS.map(() => '?').join(', ')}, ?, ?)`)
     .bind(uuid, ...SLOTS.map(slot => want[slot]), Object.keys(adjust).length ? JSON.stringify(adjust) : null, now).run();
   return json(await playerView(env, uuid));
@@ -157,6 +162,12 @@ async function equip(request, env, body, now = Date.now()) {
 // Cloudflare's own rate limiter (wrangler.toml [[ratelimits]], counted at each
 // Cloudflare location, no D1 writes); docs/SOCIAL.md "Rate limits". Signed-in
 // social calls have their own per-account limits (social-shared.js allow()).
+// IPv6 callers are counted by their /64, the block one connection gets, so
+// hopping between addresses inside it buys nothing (downloads.js addressKey).
+// Not limited: the price list (no database, no Stripe: refusing it saves nothing
+// and would show a shopper an empty store) and players-online (cached).
+// A refused call still counts as one of the plan's daily requests; only Cloudflare
+// itself (its firewall on a custom domain, or the paid plan) can stop that.
 // The Stripe webhook is never limited (it is not in LIMITED, and a test keeps it
 // that way), and the day's request quota keeps a reserve for the store and the
 // webhook: Friends polling slows itself down first (social.js socialBudget,
@@ -165,6 +176,9 @@ async function equip(request, env, body, now = Date.now()) {
 //   LIMIT_STORE   10 a minute: checkouts, Origin+ checkouts, code redeems, admin codes
 //   LIMIT_LOOKUP 120 a minute: who wears what (a game asks in batches, cached 5 min)
 //   LIMIT_AUTH    20 a minute: Origin sign-in (a client signs in about once a day)
+//   LIMIT_PUBLIC 120 a minute: the website's download count (an open page asks twice
+//                a minute), counting a download, and the key check after a deploy
+//   LIMIT_EQUIP   40 a minute per ACCOUNT, not per IP: changing what you wear (equip())
 const LIMITED = {
   'POST /v1/store/checkout': 'LIMIT_STORE',
   'POST /v1/plus/checkout': 'LIMIT_STORE',
@@ -173,18 +187,30 @@ const LIMITED = {
   'GET /v1/players/*': 'LIMIT_LOOKUP',
   'POST /v1/players/equipped': 'LIMIT_LOOKUP',
   'POST /v1/auth': 'LIMIT_AUTH',
+  'GET /v1/downloads': 'LIMIT_PUBLIC',
+  'POST /v1/downloads': 'LIMIT_PUBLIC',
+  'GET /v1/diag/keys': 'LIMIT_PUBLIC',
 };
-async function overLimit(request, env, parts) {
-  const route = request.method === 'GET' && parts.length === 3 && parts[0] === 'v1' && parts[1] === 'players' ? 'v1/players/*' : parts.join('/');
-  const limiter = env[LIMITED[`${request.method} /${route}`]];
+// True when `limiter` says this key has had its share. A missing binding or a
+// limiter error never refuses anyone.
+async function refused(limiter, key) {
   if (!limiter) return false;
   try {
-    const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
-    return !success;
+    return !(await limiter.limit({ key })).success;
   } catch (err) {
     console.error('origin-cosmetics: rate limiter failed, letting the call through', err);
     return false;
   }
+}
+function tooMany(sentence) {
+  const r = fail(429, sentence);
+  r.headers.set('Retry-After', '60');
+  return r;
+}
+async function overLimit(request, env, parts) {
+  const route = request.method === 'GET' && parts.length === 3 && parts[0] === 'v1' && parts[1] === 'players' ? 'v1/players/*' : parts.join('/');
+  const limiter = env[LIMITED[`${request.method} /${route}`]];
+  return refused(limiter, addressKey(request.headers.get('CF-Connecting-IP') || 'unknown'));
 }
 
 export async function handle(request, env) {
@@ -192,11 +218,7 @@ export async function handle(request, env) {
   const url = new URL(request.url);
   const parts = url.pathname.split('/').filter(Boolean);
   try {
-    if (await overLimit(request, env, parts)) {
-      const r = fail(429, 'Too many tries from your network. Wait a minute and try again.');
-      r.headers.set('Retry-After', '60');
-      return r;
-    }
+    if (await overLimit(request, env, parts)) return tooMany('Too many tries from your network. Wait a minute and try again.');
     if (request.method === 'GET' && parts[0] === 'v1' && parts[1] === 'players' && parts.length === 3) {
       const uuid = normUuid(parts[2]);
       return uuid ? json(await playerView(env, uuid)) : fail(400, 'bad uuid');

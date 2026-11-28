@@ -57,10 +57,13 @@ test('IPv6 counts per /64: one home cycling its addresses counts once', async ()
 
 test('a flood stops counting at the daily cap', async () => {
   const day = Math.floor(Date.now() / 86_400_000);
-  const ins = env.DB.raw.prepare('INSERT INTO download_clicks (who, day) VALUES (?, ?)');
-  for (let i = 0; i < 5000; i++) ins.run(`x${i}`, day);
-  assert.equal((await click('https://originclient.org', '9.9.9.9')).counted, false);
-  assert.deepEqual(await count(), { count: 0 });
+  env.DB.raw.prepare('INSERT INTO counters (name, n) VALUES (?, 4999)').run(`clicks:${day}`);
+  assert.equal((await click('https://originclient.org', '9.9.9.9')).counted, true);    // the 5000th
+  assert.equal((await click('https://originclient.org', '9.9.9.8')).counted, false);
+  assert.deepEqual(await count(), { count: 1 });
+  await downloadCleanup(env, (day + 1) * 86_400_000);                                  // a new day starts at zero
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM counters WHERE name LIKE 'clicks:%'").get().n, 0);
+  assert.deepEqual(await count(), { count: 1 });
 });
 
 test('the day salt is random and goes with the cleanup', async () => {

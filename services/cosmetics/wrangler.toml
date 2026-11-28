@@ -9,8 +9,8 @@ compatibility_date = "2025-09-01"
 [triggers]
 crons = ["* * * * *"]
 
-# Rate limits on the routes anyone can call without signing in, per caller IP
-# (src/index.js LIMITED; docs/SOCIAL.md "Rate limits"). Cloudflare's own
+# Rate limits on the routes anyone can call without signing in, per caller network
+# (src/index.js LIMITED; docs/SOCIAL.md "Rate limits"), and LIMIT_EQUIP per account. Cloudflare's own
 # limiter: counted per Cloudflare location, no database writes. A period is 10
 # or 60 seconds. namespace_id is any number unique within the account.
 [[ratelimits]]
@@ -27,6 +27,16 @@ simple = { limit = 120, period = 60 }
 name = "LIMIT_AUTH"
 namespace_id = "7103"
 simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_PUBLIC"
+namespace_id = "7104"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_EQUIP"
+namespace_id = "7105"
+simple = { limit = 40, period = 60 }
 
 [[d1_databases]]
 binding = "DB"
