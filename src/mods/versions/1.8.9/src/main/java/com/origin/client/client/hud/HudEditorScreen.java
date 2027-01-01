@@ -37,7 +37,9 @@ public class HudEditorScreen extends OriginScreen {
 	private final GuiScreen returnTo;
 	private final java.util.List<OriginDeck.Hit> hits = new java.util.ArrayList<>();
 	private float deckS = 1, deckOx, deckOy;
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
+	private long lastFrameNanos = 0;
 	// Right Shift still held from the press that opened the editor: OriginScreen turns key
 	// repeat on, so the OS auto-repeat of that same hold arrives here as new presses and used
 	// to close the editor again. Ignored until that hold is released (the mod menu's rule).
@@ -165,7 +167,10 @@ public class HudEditorScreen extends OriginScreen {
 	public void render(Gfx g, int mouseX, int mouseY, float partialTick) {
 		renderBackdrop(g);
 		Minecraft mc = Minecraft.getMinecraft();
-		float in = (float) OriginTheme.easeOut(Math.min(1.0, (System.currentTimeMillis() - openedAt) / 110.0));
+		long nanos = System.nanoTime();
+		openMs += lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
+		lastFrameNanos = nanos;
+		float in = (float) OriginTheme.easeOut(Math.min(1.0, openMs / 110.0));
 		String hovered = null;
 
 		for (int ei = 0; ei < HudElements.ALL.size(); ei++) {

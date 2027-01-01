@@ -81,6 +81,9 @@ public final class WorldHooks {
 	// and advancing it there made the passes disagree mid-ease (1.16.5 finding).
 	private static double zoomAnim = 0;
 	private static long lastZoomNanos = 0;
+	// The scroll-zoom depth as drawn: it follows OriginClientMod.zoomScrollFactor on the same curve, so a
+	// wheel notch (15%) glides like zooming in and out does instead of jumping the view in one frame.
+	private static double zoomScroll = 1.0;
 	// How far zoom pulled the world FOV in on the previous world pass (<= 0).
 	private static double lastZoomDelta = 0;
 
@@ -91,18 +94,21 @@ public final class WorldHooks {
 		double dt = lastZoomNanos == 0 ? 16.7 : Math.min(64.0, (now - lastZoomNanos) / 1_000_000.0);
 		lastZoomNanos = now;
 		if (Mods.on("zoom") && Mods.bool("zoom", "smoothZoom")) {
-			double rate = 1.0 - Math.exp(-dt / 70.0);   // ~70ms time constant, per-frame
+			double rate = com.origin.client.client.gui.Motion.rate(dt, 70.0);   // ~70ms time constant, per-frame
 			zoomAnim += (target - zoomAnim) * rate;
 			if (Math.abs(target - zoomAnim) < 0.0015) {
 				zoomAnim = target;
 			}
+			zoomScroll += (OriginClientMod.zoomScrollFactor - zoomScroll) * rate;
 		} else {
 			zoomAnim = target;
+			zoomScroll = OriginClientMod.zoomScrollFactor;
 		}
 		// The scroll-zoom depth stays until the zoom-out ease is over (it was reset on the
 		// release tick, so the FOV jumped mid-ease); a fresh zoom starts at the normal depth.
 		if (!active && zoomAnim <= 0.001) {
 			OriginClientMod.zoomScrollFactor = 1.0;
+			zoomScroll = 1.0;
 		}
 	}
 
@@ -117,7 +123,7 @@ public final class WorldHooks {
 		}
 		double delta = 0;
 		if (zoomAnim > 0.001) {
-			double tfov = Mods.num("zoom", "fov") * OriginClientMod.zoomScrollFactor;
+			double tfov = Mods.num("zoom", "fov") * zoomScroll;
 			tfov = Math.max(1.0, Math.min(vanilla, tfov));   // zoom only narrows the FOV
 			delta = (tfov - vanilla) * zoomAnim;
 		}
