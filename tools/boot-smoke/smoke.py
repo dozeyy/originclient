@@ -32,6 +32,8 @@ toolchain (found through setup-java's JAVA_HOME_N_X64), then PROVES it: once the
 is up, the Knot client process is located under /proc and its real java binary's
 `-version` is printed and checked against N. A mismatch fails the run.
 
+--task prodClient (CI, covers.py PRODUCTION versions): boot that task instead of runClient.
+
 --inworld DIR (modules with "inworld": true in src/mods/live-modules.json): after the
 title marker, keep the game running for the in-world step (OriginDevWorld.inWorldTick,
 env ORIGIN_SMOKE_WORLD=DIR): a flat test world, the HUD and the Mod Menu shot into
@@ -239,6 +241,7 @@ def run_once(module, cmd, timeout, run_java=0, perf=None, companions=None, expec
             kind = classify(line)
             if kind == "fail":
                 verdict = (False, f"failure signature: {line.strip()[:200]}", False)
+                _print_tail(proc)
                 break
             if kind == "ready":
                 verdict = (True, f"title screen reached after {time.monotonic() - start:.0f}s; "
@@ -345,6 +348,8 @@ def main():
     ap.add_argument("--attempts", type=int, default=3, help="max runs when a download flake kills the run")
     ap.add_argument("--run-java", type=int, default=0,
                     help="boot the game JVM on this Java major (Gradle stays on its own JDK) and verify it")
+    ap.add_argument("--task", default="runClient", choices=("runClient", "prodClient"),
+                    help="the Gradle task that starts the game (prodClient: covers.py's production boot)")
     ap.add_argument("--perf", action="store_true",
                     help="CI: Sodium + Iris jars were fetched into libs/ (tools/ci/perf_libs.py); require both in the "
                          "mod list and print how many Origin Sodium/Iris mixins applied")
@@ -389,7 +394,7 @@ def main():
         print(f"boot-smoke: seeded {cfg} (Borderless Fullscreen on before the first frame)", flush=True)
 
     gradlew = os.path.join(module, "gradlew.bat" if os.name == "nt" else "gradlew")
-    cmd = [gradlew, "runClient", "--no-daemon"]
+    cmd = [gradlew, args.task, "--no-daemon"]
     cmd += args.gradle_arg
     if args.world:
         cmd.append(f"-Pquickplay={args.world}")
@@ -503,6 +508,18 @@ def _thread_dump(proc, label):
         sys.stdout.flush()
     except Exception as e:
         print(f"boot-smoke: thread dump failed: {e}", flush=True)
+
+
+def _print_tail(proc, lines=500, seconds=10):
+    """The matched line is often only the exception's name; its message and stack are printed after it."""
+    stop = threading.Timer(seconds, _kill_tree, [proc])
+    stop.start()
+    try:
+        for _, line in zip(range(lines), proc.stdout):
+            sys.stdout.write(line)
+        sys.stdout.flush()
+    finally:
+        stop.cancel()
 
 
 def _kill_tree(proc):

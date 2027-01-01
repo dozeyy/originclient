@@ -38,7 +38,8 @@
 #    a bundled mod jar built for Java 21 would otherwise boot here and fail for players.
 #    1.16.5 (Java 8) is NOT pinned: with runClient on a JDK 8 launcher the game dies with
 #    "Could not find or load main class net.fabricmc.devlaunchinjector.Main"
-#    (run 39254422987); it needs a dev-classpath fix first.
+#    (run 39254422987); it needs a dev-classpath fix first. Its covers row does run on Java 8:
+#    that one is a production boot (below), with no dev launcher.
 #  - COVERED VERSIONS (input `covers`): one module jar serves several Minecraft versions
 #    (live-modules.json "versions"). A normal row boots the module's PRIMARY version from source.
 #    A covers row boots what a player on a covered version actually runs: the module's BUILT jar
@@ -48,6 +49,8 @@
 #    title reached, zero mixin-apply failures, Sodium + Iris loaded, Mod Menu + ImmediatelyFast at
 #    the catalog versions, the game JVM players use. A covers row of an "inworld" module also runs the
 #    in-world step (the world-join crash class: 1.21.2/1.21.3 on the 1.21.4 jar, v1.0.84).
+#    1.16.5 and 1.17.1 boot through Loom's production task (covers.py PRODUCTION): intermediary names, no
+#    runtime remapping. Their mods do not survive the remap to Mojang names that runClient needs.
 #  - VETTED PAIRS (input `pairs`, U5.2b): the same production-style boot with Sodium + Iris swapped for an
 #    older pair a profile may be pinned to (ManagedPins AlternatePins; covers.py --pair), and FAIL unless the
 #    mod list names exactly that pair. A pair stays on ConfigurationCatalog's allow-list only with a green row.
@@ -203,6 +206,10 @@ jobs:
               if m["module"] in RUN_JAVA:
                   row["run_java"] = RUN_JAVA[m["module"]]
               picked.append(row)
+          # A 1.16.5 covers row is a production boot (covers.py PRODUCTION), which runs on the players' Java 8.
+          for row in picked:
+              if row["cover"] and row["version"] == "1.16.5":
+                  row["run_java"] = "8"
           if not picked:
               raise SystemExit("boot-smoke: nothing to boot (modules=none and no covers)")
           print("modules=" + json.dumps(picked))
@@ -316,6 +323,8 @@ jobs:
             # Named after the Minecraft version, so --companions checks that version's catalog row.
             m="build/covers/$COVER"
             args+=(--perf --companions)
+            # 1.16.5 / 1.17.1: covers.py wrote a production task (intermediary names, like a player's launch).
+            if grep -q 'register("prodClient"' "$m/build.gradle"; then args+=(--task prodClient); fi
             if [ -n "$PAIR$PLAYER" ]; then args+=(--expect-perf "$m/pair-expect.txt"); fi
           elif ls "$m"/libs/sodium*.jar >/dev/null 2>&1 || { grep -q 'maven.modrinth:sodium' "$m/build.gradle" && grep -q 'maven.modrinth:iris' "$m/build.gradle"; }; then args+=(--perf); fi
           for a in $SMOKE_GRADLE_ARGS; do args+=("--gradle-arg=$a"); done

@@ -934,7 +934,7 @@ final class OriginDevWorld {
 						return;
 					}
 					log("[origin-smoke] in-world: 1.7 Animations hooks applied ("
-							+ com.origin.client.client.mods.OldAnimations.HOOKS.length + ")");
+							+ com.origin.client.client.mods.OldAnimations.hooks().length + ")");
 					// 1.7 Animations shots: sword + shield given on the integrated server (the
 					// inventory syncs back like a real server's), the mod switched on for the shots.
 					Mods.setOn(com.origin.client.client.mods.OldAnimations.MOD, true);
