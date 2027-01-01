@@ -1273,7 +1273,7 @@ final class OriginDevWorld {
 		}
 		boolean end = asMatch == AS_MATCH.length;
 		String[] s = end ? new String[]{"", "grass_block", "", ""} : AS_MATCH[asMatch++];
-		com.origin.client.client.hud.ArmorSlotsHud.matchBroken = s[3].equals("before");
+		com.origin.client.client.hud.ArmorSlotsHud.matchOff = s[3].equals("before");
 		asMidSwing = s[3].equals("swing");
 		mc.options.mainHand().set(s[3].equals("left") ? net.minecraft.world.entity.HumanoidArm.LEFT
 				: net.minecraft.world.entity.HumanoidArm.RIGHT);
@@ -1296,7 +1296,7 @@ final class OriginDevWorld {
 	}
 
 	/** The strip handled in Edit HUD with Cooldowns showing; GUI 3 is 640 wide, GUI 4 only 480. */
-	private static final String[] AS_MOVES = {"clicked_then_narrower", "nudged_cooldowns_above", "nudged_then_narrower", "dragged_back_down"};
+	private static final String[] AS_MOVES = {"clicked_then_narrower", "nudged_cooldowns_above", "nudged_then_narrower", "dragged_back_down", "biggest"};
 	private static int asMove;
 
 	/** One step of those: even steps open Edit HUD, odd ones use the mouse in it; false when done. */
@@ -1315,6 +1315,8 @@ final class OriginDevWorld {
 			case 1 -> {
 				asDrag(mc, 41, 20, 0, 0);
 				asStored("click without moving", id);
+				asDrag(mc, 41, 20, 1, 1);
+				asStored("1 px jitter", id);
 				mc.setScreen(null);
 				asGui(mc, 4);
 			}
@@ -1363,7 +1365,21 @@ final class OriginDevWorld {
 				}
 				editor.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_R, 0, 0);
 				asStored("R", id);
+				// from the default spot, the handle pulled as far as it goes: the strip must not reach the hotbar
+				at = asBox(mc);
+				editor.mouseClicked(at[0] + at[2] + 2, at[1] - 2, 0);
+				editor.mouseDragged(at[0] + at[2] + 302, at[1] - 202, 0, 300, -200);
+				editor.mouseReleased(at[0] + at[2] + 302, at[1] - 202, 0);
+				asStored("biggest by handle at " + editor.width + " wide, box " + java.util.Arrays.toString(asBox(mc)), id);
+				com.origin.client.client.mods.ModsConfigAccess.resetHud(id);
+				for (int i = 0; i < 60; i++) {
+					editor.mouseScrolled(at[0], at[1], 0, 1);   // hoveredId is still the strip
+				}
+				asStored("biggest by wheel, box " + java.util.Arrays.toString(asBox(mc)), id);
 				mc.setScreen(null);
+			}
+			case 9 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[4] + "_1920x1080.png");
 				com.origin.client.client.mods.ModsConfigAccess.resetHud(id);
 				cooldowns.removeCooldown(net.minecraft.world.item.Items.ENDER_PEARL);
 				cooldowns.removeCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT);

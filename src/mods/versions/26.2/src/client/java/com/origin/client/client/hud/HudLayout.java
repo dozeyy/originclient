@@ -256,6 +256,27 @@ public final class HudLayout {
 		return col == 0 ? 0 : col == 1 ? (screenW - w) / 2.0 : screenW - w;
 	}
 
+	/** True for a piece that keeps its left edge and grows to the right at this anchor. */
+	public static boolean growsRight(String id, int anchor) {
+		return anchor % 3 == 1 && id != null && GROWS_RIGHT.contains(id);
+	}
+
+	/** The x that stays put while a piece is resized from its free corner: the edge (or middle) it grows from. */
+	public static double pivotX(String id, int anchor, double x, double w) {
+		int col = anchor % 3;
+		return col == 0 || growsRight(id, anchor) ? x : col == 1 ? x + w / 2.0 : x + w;
+	}
+
+	/** The widest a piece may get before the edge it grows towards leaves the screen (a centred piece grows both
+	 *  ways, so twice the nearer side). Past it, a GROWS_RIGHT piece slid left, the armor strip over the hotbar. */
+	public static double roomX(String id, int anchor, double pivotX, int screenW) {
+		int col = anchor % 3;
+		if (col == 1 && !growsRight(id, anchor)) {
+			return 2 * Math.min(pivotX, screenW - pivotX);
+		}
+		return col == 2 ? pivotX : screenW - pivotX;
+	}
+
 	// The armor strip lines up with the hotbar, which vanilla centres on a whole pixel (screenW / 2 rounded down).
 	private static double growsFrom(String id, int screenW) {
 		return id.equals(ARMOR_SLOTS) ? screenW / 2 : screenW / 2.0;

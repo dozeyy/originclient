@@ -58,8 +58,11 @@ public final class ArmorSlotsHud {
 	// (0 to 2), or -1 = the pack left a hole in the cell; worked out once per resource pack
 	private static SpriteContents insetOf;
 	private static final int[] INSET = new int[4];
-	/** Latched after a failure: the cells then simply show what is behind them (dev shots set it for a "before"). */
-	public static boolean matchBroken;
+	// Latched after a failure, until the hotbar's sprite changes (a pack reload): the cells then simply show
+	// what is behind them.
+	private static boolean matchBroken;
+	/** Dev shots only: the "before" picture. */
+	public static boolean matchOff;
 
 	private ArmorSlotsHud() {
 	}
@@ -145,15 +148,15 @@ public final class ArmorSlotsHud {
 	 * strip's cells, so both are the same see-through grey over the same thing, in any light and with any
 	 * shader pack (the world and its effects are finished by now). The middle cells, because the main hand, the
 	 * offhand and a shield all stay clear of them. Uses where the strip was drawn in the frame before, which is
-	 * only ever set while it really shows. First person only (nothing is in front of the world otherwise), and
-	 * only on the hotbar's level: elsewhere there is no hotbar beside it to match.
+	 * only ever set while it really shows. First person only (nothing is in front of the world otherwise), not
+	 * in spectator (no hotbar), and only on the hotbar's level: elsewhere there is no hotbar beside it to match.
 	 */
 	public static void matchHotbar(Minecraft mc) {
 		if (!drawn) {
 			return;
 		}
 		drawn = false;
-		if (matchBroken || !mc.options.getCameraType().isFirstPerson()) {
+		if (matchOff || !mc.options.getCameraType().isFirstPerson() || mc.player == null || mc.player.isSpectator()) {
 			return;
 		}
 		try {
@@ -164,6 +167,9 @@ public final class ArmorSlotsHud {
 				return;
 			}
 			readSprite(mc);
+			if (matchBroken) {
+				return;
+			}
 			double gs = mc.getWindow().getGuiScale();
 			RenderTarget main = mc.getMainRenderTarget();
 			RenderSystem.disableScissor();   // the one thing that would clip a copy; off here in vanilla too
@@ -178,6 +184,9 @@ public final class ArmorSlotsHud {
 						to, drawnY + in * drawnScale, to + size * drawnScale, drawnY + (in + size) * drawnScale);
 			}
 		} catch (Throwable t) {
+			if (matchBroken) {
+				return;
+			}
 			matchBroken = true;
 			OriginClient.LOGGER.warn("Origin: the armor slots can't match the hotbar's colour; they show what is behind them", t);
 		}
@@ -201,6 +210,8 @@ public final class ArmorSlotsHud {
 		if (c == insetOf) {
 			return;
 		}
+		insetOf = c;   // first: a sprite that can't be read fails once, not every frame
+		matchBroken = false;
 		int k = Math.max(1, c.width() / HOTBAR_W);   // a pack's sprite may be 2x, 4x, ... the size
 		for (int i = 0; i < 4; i++) {
 			INSET[i] = -1;
@@ -208,12 +219,11 @@ public final class ArmorSlotsHud {
 				INSET[i] = inset;
 			}
 		}
-		insetOf = c;
 	}
 
 	private static boolean solid(SpriteContents c, int k, int x0, int y0, int size) {
-		if (c.width() < HOTBAR_W || c.height() < H) {
-			return false;
+		if (c.width() < HOTBAR_W || c.height() < H * k) {
+			return false;   // too small, or wide but not as tall: reading on would leave the image
 		}
 		for (int y = y0 * k; y < (y0 + size) * k; y++) {
 			for (int x = x0 * k; x < (x0 + size) * k; x++) {

@@ -339,6 +339,26 @@ public final class HudLayoutTests {
 		num("armorslots: dropped at 640 wide, beside the hotbar at 480", 240 + 98, HudLayout.left("armorslots", 6 + col, dropped, 480, 82));
 		num("other pieces still go to the nearest column", 2, HudLayout.column("cooldowns", 459, 2, 640));
 		num("armorslots: off the bottom row it does too", 2, HudLayout.column("armorslots", 459, 1, 640));
+		// Resized in Edit HUD as far as it goes (the editor caps the scale at 2.5 and at roomX / width), a piece that
+		// grows right keeps its left edge; capped from its middle, the strip slid left over the hotbar
+		for (int sw : new int[]{427, 455, 480, 640, 960}) {
+			for (String id : new String[]{"armorslots", "cooldowns"}) {
+				double dx = HudLayout.spot(id)[1], w = id.equals("armorslots") ? 82 : 48, x = HudLayout.left(id, 7, dx, sw, w);
+				double scale = Math.min(2.5, HudLayout.roomX(id, 7, HudLayout.pivotX(id, 7, x, w), sw) / w);
+				if (Math.abs(HudLayout.left(id, 7, dx, sw, w * scale) - x) > 1e-9) {
+					fail(id + " at its biggest (" + scale + "x) on a " + sw + " wide screen starts at "
+							+ HudLayout.left(id, 7, dx, sw, w * scale) + ", not " + x);
+				}
+			}
+		}
+		// every other piece resizes as before: from its anchored edge, or from its middle both ways
+		num("resize pivot, left", 10, HudLayout.pivotX("fps", 0, 10, 40));
+		num("resize pivot, centre", 30, HudLayout.pivotX("clock", 1, 10, 40));
+		num("resize pivot, right", 50, HudLayout.pivotX("ping", 8, 10, 40));
+		num("resize pivot, strip off the centre column", 92, HudLayout.pivotX("armorslots", 5, 10, 82));
+		num("resize room, left", 470, HudLayout.roomX("fps", 0, 10, 480));
+		num("resize room, centre", 400, HudLayout.roomX("clock", 1, 200, 480));
+		num("resize room, right", 300, HudLayout.roomX("ping", 8, 300, 480));
 		eq("cooldowns: the old right-of-hotbar default moves", cdNew, HudLayout.resolve("cooldowns", new double[]{7, 119, -4, 1.0, 0}, cd));
 	}
 
