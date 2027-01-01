@@ -104,6 +104,7 @@
 		"SodiumShadowWalkDevMixin",
 		"SodiumSectionShadowMapMixin",
 		"SodiumRegionShadowMapMixin",
+		"SodiumEmptyDrawMixin",
 		"DebugScreenShaderSpeedupsMixin",
 		"OldAnimationsHandMixin",
 		"OldAnimationsCameraMixin",
