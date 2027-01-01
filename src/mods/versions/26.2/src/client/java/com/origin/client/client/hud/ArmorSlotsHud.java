@@ -213,10 +213,13 @@ public final class ArmorSlotsHud {
 	/** The picture behind the strip's cells. One instance, aimed again each frame: nothing is allocated. */
 	private static final class Behind implements GuiElementRenderState {
 		private static final Matrix3x2f POSE = new Matrix3x2f();   // plain GUI px
-		private TextureTarget copy;      // the 4 x 1 cells behind the hotbar, in real pixels
+		// The picture's corner up to and with the hotbar's 4 cells, in real pixels. Not just the cells: on OpenGL the
+		// game's copyTextureToTexture hands (x, y, width, height) to a blit that wants two corners, so a copy is only
+		// right when every offset is 0 (bytecode of 26.1.2, 26.2 and 26.3; Vulkan's copy is right either way).
+		private TextureTarget copy;
 		private TextureSetup texture;
 		private RenderTarget main;       // what to copy from when the vertices are built; null = taken
-		private int srcX, srcY, color;
+		private int srcX, srcY, cellPx, color;
 		private boolean taken;
 		private double x, y, scale;
 		private ScreenRectangle bounds;
@@ -233,11 +236,13 @@ public final class ArmorSlotsHud {
 			if (srcX < 0 || srcY < 0 || srcX + w > main.width || srcY + h > main.height) {
 				return false;   // a window too small for its own hotbar
 			}
-			if (copy == null || copy.width != w || copy.height != h) {
+			cellPx = CELL * gs;
+			int cw = srcX + w, ch = srcY + h;
+			if (copy == null || copy.width != cw || copy.height != ch) {
 				if (copy != null) {
 					copy.destroyBuffers();
 				}
-				copy = new TextureTarget("origin_armor_slots", w, h, false, GpuFormat.RGBA8_UNORM);
+				copy = new TextureTarget("origin_armor_slots", cw, ch, false, GpuFormat.RGBA8_UNORM);
 				GpuTextureView view = copy.getColorTextureView();
 				texture = TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 			}
@@ -259,7 +264,7 @@ public final class ArmorSlotsHud {
 			if (main != null) {
 				try {
 					RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(main.getColorTexture(),
-							copy.getColorTexture(), 0, 0, 0, srcX, srcY, copy.width, copy.height);
+							copy.getColorTexture(), 0, 0, 0, 0, 0, copy.width, copy.height);
 					taken = true;
 				} catch (Throwable t) {
 					matchFailed(t);
@@ -272,8 +277,9 @@ public final class ArmorSlotsHud {
 				int in = show ? INSET[i] : 0, size = show ? CELL - 2 * in : 0;
 				float x0 = (float) (x + (1 + i * CELL + in) * scale), x1 = (float) (x0 + size * scale);
 				float y0 = (float) (y + (1 + in) * scale), y1 = (float) (y0 + size * scale);
-				float u0 = (i * CELL + in) / (4f * CELL), u1 = u0 + size / (4f * CELL);
-				float v0 = 1f - in / (float) CELL, v1 = v0 - size / (float) CELL;   // bottom up, like the picture
+				float px = cellPx / (float) CELL, cw = Math.max(1, copy.width), ch = Math.max(1, copy.height);
+				float u0 = (srcX + (i * CELL + in) * px) / cw, u1 = u0 + size * px / cw;
+				float v0 = (srcY + cellPx - in * px) / ch, v1 = v0 - size * px / ch;   // bottom up, like the picture
 				vc.addVertexWith2DPose(POSE, x0, y0).setColor(color).setUv(u0, v0);
 				vc.addVertexWith2DPose(POSE, x0, y1).setColor(color).setUv(u0, v1);
 				vc.addVertexWith2DPose(POSE, x1, y1).setColor(color).setUv(u1, v1);
