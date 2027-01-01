@@ -48,7 +48,8 @@ public abstract class OriginWindow extends Screen {
 
 	protected final Screen returnTo;
 	protected final List<OriginDeck.Hit> hits = new ArrayList<>();
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
 	private long lastFrameNanos = 0;
 	/** This frame's length (ms, capped), for a window's own eased lists (Motion.scroll). */
 	protected double frameMs = 16.7;
@@ -101,7 +102,7 @@ public abstract class OriginWindow extends Screen {
 		lastFrameNanos = nanos;
 		scroll = Motion.scroll(scroll, scrollTarget, frameMs);
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += frameMs) / OPEN_MS));
 
 		com.mojang.blaze3d.platform.Window win = Minecraft.getInstance().getWindow();
 		float s = OriginDeck.scale(win.getWidth(), win.getHeight(), W, H);

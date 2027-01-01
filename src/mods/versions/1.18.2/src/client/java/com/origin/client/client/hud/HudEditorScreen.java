@@ -32,7 +32,9 @@ public class HudEditorScreen extends Screen {
 	private final Screen returnTo;
 	private final java.util.List<OriginDeck.Hit> hits = new java.util.ArrayList<>();
 	private float deckS = 1, deckOx, deckOy;
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
+	private long lastFrameNanos = 0;
 
 	private String draggingId = null;
 	private double dragOffX, dragOffY, dragX, dragY;
@@ -164,7 +166,10 @@ public class HudEditorScreen extends Screen {
 		renderBackground(poseStack);
 		Gfx g = new Gfx(poseStack);
 		Minecraft mc = Minecraft.getInstance();
-		float in = (float) OriginTheme.easeOut(Math.min(1.0, (System.currentTimeMillis() - openedAt) / 110.0));
+		long nanos = System.nanoTime();
+		openMs += lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
+		lastFrameNanos = nanos;
+		float in = (float) OriginTheme.easeOut(Math.min(1.0, openMs / 110.0));
 		String hovered = null;
 
 		for (HudElements.Element e : HudElements.ALL) {
