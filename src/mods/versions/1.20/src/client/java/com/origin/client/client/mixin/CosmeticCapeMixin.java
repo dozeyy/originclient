@@ -40,6 +40,15 @@ public abstract class CosmeticCapeMixin {
 		}
 	}
 
+	@Unique
+	private boolean origin$capeLoading() {
+		try {
+			return CapeTextures.loading(CosmeticsService.lookOf(((AbstractClientPlayer) (Object) this).getUUID()).cape());
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
 	@Inject(method = "isCapeLoaded", at = @At("RETURN"), cancellable = true)
 	private void origin$capeLoaded(CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ() && origin$cape() != null) {
@@ -50,7 +59,8 @@ public abstract class CosmeticCapeMixin {
 	@Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true)
 	private void origin$cosmeticCape(CallbackInfoReturnable<ResourceLocation> cir) {
 		ResourceLocation cape = origin$cape();
-		if (cape != null) {
+		// still loading: no cape for a frame or two, never a flash of the account's own cape
+		if (cape != null || origin$capeLoading()) {
 			cir.setReturnValue(cape);
 		}
 	}

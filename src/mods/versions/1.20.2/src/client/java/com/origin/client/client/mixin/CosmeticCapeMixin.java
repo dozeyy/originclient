@@ -33,9 +33,10 @@ public abstract class CosmeticCapeMixin {
 			}
 			String id = CosmeticsService.lookOf(((AbstractClientPlayer) (Object) this).getUUID()).cape();
 			ResourceLocation cape = id != null ? CapeTextures.current(id) : null;
-			if (cape == null) {
+			if (cape == null && !CapeTextures.loading(id)) {
 				return;
 			}
+			// still loading: no cape for a frame or two, never a flash of the account's own cape
 			ResourceLocation elytra = skin.elytraTexture() != null ? skin.elytraTexture() : ORIGIN$ELYTRA;
 			cir.setReturnValue(new PlayerSkin(skin.texture(), skin.textureUrl(), cape, elytra, skin.model(), skin.secure()));
 		} catch (Throwable t) {

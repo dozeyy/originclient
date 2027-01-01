@@ -18,7 +18,9 @@ import java.io.File;
  * the game's own screens -- Select World -> "Create New World" -> "Create New
  * World" -- by pressing the buttons by their translated label (the same keys
  * on every version), waits for the world to draw, then captures it with Color
- * Saturation off and on, then your player in third person wearing head, face
+ * Saturation off and on, then the in-world features (DevFeatureShots: every HUD
+ * readout, Hitbox, Rain and Snow, Nametags in F5), Armor Status' hotbar slots and
+ * Broken Shield Tint (armorShieldStep), then your player in third person wearing head, face
  * and back items from every side (with and without the skin's outer layer:
  * the cosmetics fit over it), the pause menu, the Cosmetics window and a demo
  * party (Party HUD, markers, a ping), and quits. With a shader pack active it
@@ -43,6 +45,14 @@ final class OriginDevWorld {
 			mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 			mc.player.setPos(mc.player.getX() + hrDx, hrY, mc.player.getZ() + hrDz);
 		}
+		if (asSwinging && mc.player != null) {
+			mc.player.resetAttackStrengthTicker();   // holds the attack indicator on screen for its shot
+		}
+		if (asMidSwing && mc.player != null) {
+			mc.player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
+			mc.player.swinging = true;
+			mc.player.swingTime = 2;   // holds the arm half way through its swing
+		}
 		if (now < nextAt) {
 			return;
 		}
@@ -51,6 +61,35 @@ final class OriginDevWorld {
 			if (phase == 0) {
 				// Title is up (OriginDevShots waited for it): open Select World.
 				mc.getWindow().setWindowed(1920, 1080);
+				phase = 80;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 80) {
+				grab(mc, dir, "title_1920x1080.png");
+				mc.setScreen(new net.minecraft.client.gui.screens.OptionsScreen(new TitleScreen(), mc.options));
+				phase = 81;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 81) {
+				grab(mc, dir, "title_options_1920x1080.png");
+				// More pack presets than the row holds: arrows page through them
+				for (String name : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+					com.origin.client.client.packs.PackHub.index().savePreset(name, java.util.List.of());
+				}
+				// opened from Minecraft's own pack list, as a player does: presets only show when it is attached
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(
+						new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), r -> {
+						}, mc.getResourcePackDirectory(), net.minecraft.network.chat.Component.translatable("resourcePack.title")))
+						.devTab("installed"));
+				phase = 82;
+				nextAt = now + 2500;
+				return;
+			}
+			if (phase == 82) {
+				grab(mc, dir, "packs_presets_1920x1080.png");
 				mc.setScreen(new SelectWorldScreen(new TitleScreen()));
 				phase = 1;
 				return;
@@ -71,6 +110,7 @@ final class OriginDevWorld {
 				}
 				if (loadedAt == 0) {
 					loadedAt = now;
+					featureScene(mc);   // the feature shots' stage goes up now, so it is built and drawn in time
 					return;
 				}
 				if (now - loadedAt < 20000) {
@@ -97,12 +137,27 @@ final class OriginDevWorld {
 			if (phase == 3) {
 				grab(mc, dir, "world_bright_1920x1080.png");
 				Mods.setOn("colorsaturation", false);
-				// With a shader pack on (dev-shots shaderpack=true), measure Limit Far Shadows first.
-				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 30;
+				// The Origin features that only show in a world (DevFeatureShots), then the rest.
+				phase = 20;
+				return;
+			}
+			if (phase == 20) {
+				if (featureStep(mc, dir)) {
+					return;
+				}
+				// With a shader pack on (dev-shots shaderpack=true), measure the shader speed-ups first.
+				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 70;
 				return;
 			}
 			if (phase >= 40 && phase < 70) {
 				if (phase < 45 ? shadowLimitStep(mc, dir) : smartTerrainStep(mc, dir)) {
+					return;
+				}
+				phase = 70;
+				return;
+			}
+			if (phase == 70) {
+				if (armorShieldStep(mc, dir)) {
 					return;
 				}
 				phase = 30;
@@ -140,6 +195,25 @@ final class OriginDevWorld {
 					mc.setScreen(null);
 				}
 				grab(mc, dir, "party_world_1920x1080.png");
+				// A big server's player list: 70 players with long ranked names must stay inside the screen
+				var listed = mc.getConnection().getListedOnlinePlayers();
+				for (int i = listed.size(); i < 70; i++) {
+					var p = new net.minecraft.client.multiplayer.PlayerInfo(new com.mojang.authlib.GameProfile(
+							java.util.UUID.nameUUIDFromBytes(("dev" + i).getBytes()), "LongPlayerName" + (10 + i)), false);
+					p.setTabListDisplayName(net.minecraft.network.chat.Component.literal(i % 3 == 0 ? "[MVP++] " : "")
+							.withStyle(net.minecraft.ChatFormatting.GOLD).append(p.getProfile().getName()));
+					listed.add(p);
+				}
+				showTabList = true;
+				phase = 91;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 91) {
+				if (mc.screen instanceof PauseScreen) {
+					mc.setScreen(null);
+				}
+				grab(mc, dir, "tablist_70_1920x1080.png");
 				com.origin.client.OriginClient.LOGGER.info("[dev-shots] done — world set in {}", dir);
 				phase = 7;
 				mc.stop();
@@ -164,6 +238,8 @@ final class OriginDevWorld {
 	//   [origin-smoke] in-world: PASS      or      [origin-smoke] in-world: FAIL <reason>
 	// A throw or a missed deadline is a FAIL, never a hang. It always ends with onEnd + mc.stop().
 	static final String SMOKE_WORLD = "origin-smoke";
+	/** The world set's player-list shot holds the list open, as if the key were down. */
+	static boolean showTabList;
 	private static final long IW_LOAD_MS = 240_000, IW_QUIT_MS = 90_000;
 	private static int iw = 0;
 	private static long iwAt = 0, iwFrom = 0, iwHudFrom = -1, iwHudAt = 0;
@@ -997,6 +1073,436 @@ final class OriginDevWorld {
 		return String.format(java.util.Locale.ROOT,
 				"frames=%d entities/frame asked=%.1f skipped=%.1f drawn=%.1f | block entities/frame asked=%.1f skipped=%.1f drawn=%.1f",
 				f, seenE, skipE, seenE - skipE, seenBE, skipBE, seenBE - skipBE);
+	}
+
+	// ---- Origin features in a real world (DevFeatureShots: HUD readouts, Hitbox, Weather, Nametags) ----
+	private static int featIdx = -1;
+
+	/** Builds the feature shots' stage and scene (DevFeatureShots.sceneCommands) around the player. */
+	private static void featureScene(Minecraft mc) {
+		float yaw = mc.player.getYRot();
+		double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
+		featServer(mc, server -> DevFeatureShots.sceneCommands(px, py, pz, yaw, DevFeatureShots.Dialect.JSON_NAMES));
+	}
+
+	/** One step of the feature shots (per shot: switch on + wait, grab); false once all are taken. */
+	private static boolean featureStep(Minecraft mc, String dir) {
+		if (mc.screen instanceof PauseScreen) {
+			mc.setScreen(null);
+		}
+		DevFeatureShots.Shot[] shots = DevFeatureShots.Shot.values();
+		if (featIdx == -1) {
+			mc.player.setXRot(10f);   // a little down: the mobs 6 blocks ahead sit mid-frame, sky still in view
+		} else {
+			grab(mc, dir, shots[featIdx].file);
+		}
+		featIdx++;
+		if (featIdx >= shots.length) {
+			DevFeatureShots.restore();
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			mc.player.setXRot(0f);
+			featServer(mc, server -> DevFeatureShots.cleanupCommands(DevFeatureShots.Dialect.JSON_NAMES));
+			log("[dev-shots] feature shots done");
+			return false;
+		}
+		DevFeatureShots.Shot s = shots[featIdx];
+		DevFeatureShots.apply(s);
+		mc.options.setCameraType(s.thirdPerson ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+				: net.minecraft.client.CameraType.FIRST_PERSON);
+		nextAt = System.currentTimeMillis() + s.settleMs;
+		return true;
+	}
+
+	/** Runs the commands the function builds on the integrated server's thread (feedback suppressed). */
+	private static void featServer(Minecraft mc,
+			java.util.function.Function<net.minecraft.server.MinecraftServer, java.util.List<String>> build) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) {
+			return;
+		}
+		server.execute(() -> {
+			var src = server.createCommandSourceStack().withSuppressedOutput();
+			for (String c : build.apply(server)) {
+				server.getCommands().performPrefixedCommand(src, c);
+			}
+		});
+	}
+
+	// ---- Armor Status -> Hotbar Slots, and Broken Shield Tint ----
+	/** Each shot's name; armorShieldStep sets a shot up, waits, then grabs it on its next call. */
+	private static final String[] AS_SHOTS = {"armorslots_gui4", "armorslots_gui2", "armorslots_cooldowns",
+			"armorslots_indicator", "armorslots_lefthanded", "armorslots_one_missing_percent", "armorslots_edit_hud",
+			"armorslots_page", "shieldtint_page", "shieldtint_own_first_person", "shieldtint_own_f5",
+			"shieldtint_own_back_to_normal", "shieldtint_others", "shieldtint_others_raised_again"};
+	private static int asStep = 0;
+	private static boolean asSwinging;
+	private static int asGuiScale;
+	private static boolean asArmorOn, asLimit;
+	private static AsPlayer asBroken, asFine;
+
+	/** One step of these shots; false once every one is taken and everything they changed is put back. */
+	private static boolean armorShieldStep(Minecraft mc, String dir) {
+		if (mc.screen instanceof PauseScreen) {
+			mc.setScreen(null);
+		}
+		if (mc.getOverlay() != null) {
+			return true;   // resource packs are reloading: ask again in a second
+		}
+		if (asStep > 0 && asStep <= AS_SHOTS.length) {
+			grab(mc, dir, AS_SHOTS[asStep - 1] + "_1920x1080.png");
+		}
+		int step = asStep++;
+		long wait = 2500;
+		var cooldowns = mc.player.getCooldowns();
+		switch (step) {
+			case 0 -> {
+				asGuiScale = mc.options.guiScale().get();
+				asArmorOn = Mods.on("armorhud");
+				asLimit = Mods.bool(Mods.PERFORMANCE_ID, "limitUnfocusedFps");
+				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", false);   // no focused window on Xvfb: the HUD would skip itself
+				Mods.setOn("armorhud", true);
+				Mods.set("armorhud", "hotbarSlots", true);
+				Mods.setOn("shieldtint", true);
+				featServer(mc, server -> java.util.List.of(
+						"item replace entity @a armor.head with minecraft:diamond_helmet{Damage:70}",
+						"item replace entity @a armor.chest with minecraft:diamond_chestplate{Damage:150}",
+						"item replace entity @a armor.legs with minecraft:diamond_leggings{Damage:330}",
+						"item replace entity @a armor.feet with minecraft:diamond_boots{Damage:390}"));
+				asGui(mc, 4);
+			}
+			case 1 -> asGui(mc, 2);
+			case 2 -> {
+				asGui(mc, 4);
+				cooldowns.addCooldown(net.minecraft.world.item.Items.ENDER_PEARL, 400);
+				cooldowns.addCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT, 300);
+			}
+			case 3 -> {
+				mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.HOTBAR);
+				asSwinging = true;
+			}
+			case 4 -> {
+				asSwinging = false;
+				mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.CROSSHAIR);
+				mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.LEFT);
+				mc.options.broadcastOptions();
+				oldAnimItems(mc, true, true);
+			}
+			case 5 -> {
+				mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.RIGHT);
+				mc.options.broadcastOptions();
+				oldAnimItems(mc, false, false);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.ENDER_PEARL);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT);
+				Mods.set("armorhud", "damageDisplay", "Percent");
+				featServer(mc, server -> java.util.List.of("item replace entity @a armor.chest with minecraft:air",
+						"item replace entity @a armor.head with minecraft:diamond_helmet"));   // unworn: 100%, no bar
+			}
+			case 6 -> {
+				Mods.set("armorhud", "damageDisplay", "Value");
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 7 -> mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "armorhud"));
+			case 8 -> {
+				mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "shieldtint"));
+				// flat open ground for the shield shots: at some spawns a hill hid the other players
+				featServer(mc, server -> java.util.List.of("execute at @p run fill ~-9 ~ ~-9 ~9 ~20 ~9 minecraft:air",
+						"execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block"));
+			}
+			case 9 -> {
+				mc.setScreen(null);
+				featServer(mc, server -> java.util.List.of("item replace entity @a weapon.mainhand with minecraft:shield",
+						"item replace entity @a weapon.offhand with minecraft:shield{BlockEntityTag:{Base:11,"
+								+ "Patterns:[{Pattern:\"cre\",Color:0}]},Enchantments:[{}]}"));
+				asBreakOwn(mc);
+			}
+			case 10 -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+				asBreakOwn(mc);
+			}
+			case 11 -> wait = 9000;   // longer than the 100 ticks a shield is out for
+			case 12 -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				var patterned = mc.player.getOffhandItem().copy();
+				oldAnimItems(mc, false, false);
+				asBroken = asPlayer(mc, -7101, "Knocked", -1.2, patterned);
+				asFine = asPlayer(mc, -7102, "Working", 1.2, patterned.copy());
+				asBroken.handleEntityEvent((byte) 30);
+			}
+			case 13 -> {
+				// past the settle time by now: a raised shield means it works again
+				asBroken.raise();
+				log("[dev-shots] raised again " + asBroken.tickCount + " ticks in, using " + asBroken.isUsingItem());
+				wait = 1000;
+			}
+			default -> {
+				if (asMatch == 0) {
+					mc.level.removeEntity(asBroken.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+					mc.level.removeEntity(asFine.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+					asBroken = asFine = null;
+				}
+				if (asMatch <= AS_MATCH.length && armorMatchStep(mc, dir)) {
+					return true;
+				}
+				asMatch = AS_MATCH.length + 1;
+				if (armorMoveStep(mc, dir)) {
+					return true;
+				}
+				featServer(mc, server -> java.util.List.of("clear @a"));
+				Mods.setOn("shieldtint", false);
+				Mods.set("armorhud", "hotbarSlots", false);
+				Mods.setOn("armorhud", asArmorOn);
+				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", asLimit);
+				asGui(mc, asGuiScale);
+				log("[dev-shots] armor slots + shield tint shots done");
+				return false;
+			}
+		}
+		nextAt = System.currentTimeMillis() + wait;
+		return true;
+	}
+
+	/** The strip against the hotbar: {shot, ground, sword in hand, what else}. "before" = the match switched off. */
+	private static final String[][] AS_MATCH = {
+			{"grass_hand_before", "grass_block", "", "before"}, {"grass_hand", "grass_block", "", ""},
+			{"grass_sword_before", "grass_block", "sword", "before"}, {"grass_sword", "grass_block", "sword", ""},
+			{"snow_hand_before", "snow_block", "", "before"}, {"snow_hand", "snow_block", "", ""},
+			{"snow_sword_before", "snow_block", "sword", "before"}, {"snow_sword", "snow_block", "sword", ""},
+			{"snow_sword_midswing", "snow_block", "sword", "swing"}, {"snow_lefthanded", "snow_block", "sword", "left"},
+			{"snow_f5", "snow_block", "sword", "f5"}, {"snow_clear_pack", "snow_block", "", "pack"},
+			{"dark_hand_before", "deepslate", "", "before"}, {"dark_hand", "deepslate", "", ""},
+			{"dark_sword_before", "deepslate", "sword", "before"}, {"dark_sword", "deepslate", "sword", ""}};
+	private static final String CLEAR_PACK = "file/origin-dev-clear-hotbar";
+	private static int asMatch;
+	private static boolean asMidSwing;
+
+	/** One step of the colour shots: only a helmet worn, so three of the strip's cells are empty. False when done. */
+	private static boolean armorMatchStep(Minecraft mc, String dir) {
+		if (asMatch > 0) {
+			grab(mc, dir, "armorslots_match_" + AS_MATCH[asMatch - 1][0] + "_1920x1080.png");
+			if (AS_MATCH[asMatch - 1][3].equals("pack")) {
+				mc.getResourcePackRepository().removePack(CLEAR_PACK);
+				mc.reloadResourcePacks();
+			}
+		}
+		boolean end = asMatch == AS_MATCH.length;
+		String[] s = end ? new String[]{"", "grass_block", "", ""} : AS_MATCH[asMatch++];
+		com.origin.client.client.hud.ArmorSlotsHud.matchOff = s[3].equals("before");
+		asMidSwing = s[3].equals("swing");
+		mc.options.mainHand().set(s[3].equals("left") ? net.minecraft.world.entity.HumanoidArm.LEFT
+				: net.minecraft.world.entity.HumanoidArm.RIGHT);
+		mc.options.broadcastOptions();
+		mc.options.setCameraType(s[3].equals("f5") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+				: net.minecraft.client.CameraType.FIRST_PERSON);
+		mc.player.setXRot(end ? 0f : 30f);   // flat ground behind the whole bottom row
+		oldAnimItems(mc, s[2].equals("sword"), false);
+		boolean dark = s[1].equals("deepslate");   // a closed room with no light in it
+		featServer(mc, server -> java.util.List.of(
+				"item replace entity @a armor.chest with minecraft:air", "item replace entity @a armor.legs with minecraft:air",
+				"item replace entity @a armor.feet with minecraft:air",
+				"execute at @p run fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air",
+				"execute at @p run fill ~-9 ~-1 ~-9 ~9 " + (dark ? "~6 ~9 minecraft:deepslate hollow" : "~-1 ~9 minecraft:" + s[1])));
+		if (s[3].equals("pack")) {
+			clearHotbarPack(mc);
+		}
+		nextAt = System.currentTimeMillis() + 2000;
+		return !end;
+	}
+
+	/** The strip handled in Edit HUD with Cooldowns showing; GUI 3 is 640 wide, GUI 4 only 480. */
+	private static final String[] AS_MOVES = {"clicked_then_narrower", "nudged_cooldowns_above", "nudged_then_narrower", "dragged_back_down", "biggest"};
+	private static int asMove;
+
+	/** One step of those: even steps open Edit HUD, odd ones use the mouse in it; false when done. */
+	private static boolean armorMoveStep(Minecraft mc, String dir) {
+		String id = com.origin.client.client.hud.ArmorSlotsHud.ID;
+		var cooldowns = mc.player.getCooldowns();
+		switch (asMove++) {
+			case 0 -> {
+				featServer(mc, server -> java.util.List.of("item replace entity @a armor.chest with minecraft:diamond_chestplate{Damage:150}",
+						"item replace entity @a armor.legs with minecraft:diamond_leggings{Damage:330}"));
+				cooldowns.addCooldown(net.minecraft.world.item.Items.ENDER_PEARL, 1200);
+				cooldowns.addCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT, 1200);
+				asGui(mc, 3);
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 1 -> {
+				asDrag(mc, 41, 20, 0, 0);
+				asStored("click without moving", id);
+				asDrag(mc, 41, 20, 1, 1);
+				asStored("1 px jitter", id);
+				mc.setScreen(null);
+				asGui(mc, 4);
+			}
+			case 2 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[0] + "_1920x1080.png");
+				asGui(mc, 3);
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 3 -> {
+				asDrag(mc, 41, 20, 12, -9);
+				asStored("nudged 12 right, 9 up", id);
+				mc.setScreen(null);
+			}
+			case 4 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[1] + "_1920x1080.png");
+				asGui(mc, 4);
+			}
+			case 5 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[2] + "_1920x1080.png");
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 6 -> {
+				asDrag(mc, 41, 20, 0, 60);
+				asStored("dragged to the bottom edge", id);
+				mc.setScreen(null);
+			}
+			case 7 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[3] + "_1920x1080.png");
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 8 -> {
+				// Esc with the resize handle (top right corner) held keeps the size; R resets the spot
+				var editor = mc.screen;
+				double[] at = asBox(mc);
+				editor.mouseClicked(at[0] + at[2] + 2, at[1] - 2, 0);
+				editor.mouseDragged(at[0] + at[2] + 32, at[1] - 22, 0, 30, -20);
+				editor.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+				asStored("Esc while resizing", id);
+				mc.setScreen(editor);
+				try {
+					var hovered = editor.getClass().getDeclaredField("hoveredId");   // the mouse isn't ours to move
+					hovered.setAccessible(true);
+					hovered.set(editor, id);
+				} catch (ReflectiveOperationException e) {
+					log("[dev-shots] hoveredId: " + e);
+				}
+				editor.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_R, 0, 0);
+				asStored("R", id);
+				// from the default spot, the handle pulled as far as it goes: the strip must not reach the hotbar
+				at = asBox(mc);
+				editor.mouseClicked(at[0] + at[2] + 2, at[1] - 2, 0);
+				editor.mouseDragged(at[0] + at[2] + 302, at[1] - 202, 0, 300, -200);
+				editor.mouseReleased(at[0] + at[2] + 302, at[1] - 202, 0);
+				asStored("biggest by handle at " + editor.width + " wide, box " + java.util.Arrays.toString(asBox(mc)), id);
+				com.origin.client.client.mods.ModsConfigAccess.resetHud(id);
+				for (int i = 0; i < 60; i++) {
+					editor.mouseScrolled(at[0], at[1], 0, 1);   // hoveredId is still the strip
+				}
+				asStored("biggest by wheel, box " + java.util.Arrays.toString(asBox(mc)), id);
+				mc.setScreen(null);
+			}
+			case 9 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[4] + "_1920x1080.png");
+				com.origin.client.client.mods.ModsConfigAccess.resetHud(id);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.ENDER_PEARL);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT);
+				return false;
+			}
+			default -> {
+				return false;
+			}
+		}
+		nextAt = System.currentTimeMillis() + 2000;
+		return true;
+	}
+
+	/** The strip's box now: x, y, w, h in GUI px. */
+	private static double[] asBox(Minecraft mc) {
+		for (var e : com.origin.client.client.hud.HudElements.ALL) {
+			if (e.id().equals(com.origin.client.client.hud.ArmorSlotsHud.ID)) {
+				var pos = e.pos();
+				int[] size = e.measure().apply(mc);
+				double w = size[0] * pos.scale, h = size[1] * pos.scale;
+				return new double[]{pos.x(mc.screen.width, w), pos.y(mc.screen.height, h), w, h};
+			}
+		}
+		throw new IllegalStateException("no armor strip");
+	}
+
+	/** Presses the left button on the strip (px, py from its corner), moves by dx, dy if not 0, and lets go. */
+	private static void asDrag(Minecraft mc, double px, double py, double dx, double dy) {
+		double[] at = asBox(mc);
+		double x = at[0] + px, y = at[1] + py;
+		mc.screen.mouseClicked(x, y, 0);
+		if (dx != 0 || dy != 0) {
+			mc.screen.mouseDragged(x + dx, y + dy, 0, dx, dy);
+		}
+		mc.screen.mouseReleased(x + dx, y + dy, 0);
+	}
+
+	/** Logs the strip's stored spot, in memory and in the settings file. */
+	private static void asStored(String after, String id) {
+		String file;
+		try {
+			var json = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance()
+					.getConfigDir().resolve("originclient-mods.json"))).getAsJsonObject();
+			file = json.has("hud") && json.getAsJsonObject("hud").has(id) ? json.getAsJsonObject("hud").get(id).toString() : "none";
+		} catch (Exception e) {
+			file = e.toString();
+		}
+		log("[dev-shots] strip after " + after + ": memory "
+				+ java.util.Arrays.toString(com.origin.client.client.mods.ModsConfigAccess.hud(id)) + ", file " + file);
+	}
+
+	/** Switches on a pack whose hotbar has nothing at all in its first two cells: no copied square may show there. */
+	private static void clearHotbarPack(Minecraft mc) {
+		try (var img = new com.mojang.blaze3d.platform.NativeImage(182, 22, true)) {
+			for (int x = 41; x < 182; x++) {
+				for (int y = 0; y < 22; y++) {
+					img.setPixelRGBA(x, y, (x - 1) % 20 == 0 || y == 0 || y == 21 ? 0xFFFFFFFF : 0xBA201010);
+				}
+			}
+			var root = mc.getResourcePackDirectory().resolve("origin-dev-clear-hotbar");
+			var art = root.resolve("assets/minecraft/textures/gui/sprites/hud");
+			java.nio.file.Files.createDirectories(art);
+			java.nio.file.Files.writeString(root.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":18,\"description\":\"dev\"}}");
+			img.writeToFile(art.resolve("hotbar.png"));
+			mc.getResourcePackRepository().reload();
+			log("[dev-shots] clear hotbar pack on: " + mc.getResourcePackRepository().addPack(CLEAR_PACK));
+			mc.reloadResourcePacks();
+		} catch (java.io.IOException e) {
+			log("[dev-shots] clear hotbar pack failed: " + e);
+		}
+	}
+
+	private static void asGui(Minecraft mc, int scale) {
+		mc.options.guiScale().set(scale);
+		mc.resizeDisplay();
+	}
+
+	/** Breaks the real player's shield the way an axe hit does, on the server. */
+	private static void asBreakOwn(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		java.util.UUID id = mc.player.getUUID();
+		server.execute(() -> server.getPlayerList().getPlayer(id).disableShield(true));   // true = an axe at a run: always knocks it out
+	}
+
+	private static final class AsPlayer extends net.minecraft.client.player.RemotePlayer {
+		AsPlayer(net.minecraft.client.multiplayer.ClientLevel level, com.mojang.authlib.GameProfile profile) {
+			super(level, profile);
+		}
+
+		/** The synced "using an item" flag, as the server sends it when a player raises a shield. */
+		void raise() {
+			setLivingEntityFlag(1, true);
+		}
+	}
+
+	/** Another player, client side only, 3 blocks ahead, the front of the shield in its right hand to the camera. */
+	private static AsPlayer asPlayer(Minecraft mc, int entityId, String name, double side,
+			net.minecraft.world.item.ItemStack shield) {
+		var p = new AsPlayer(mc.level,
+				new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
+		double yaw = Math.toRadians(mc.player.getYRot());
+		double fx = -Math.sin(yaw), fz = Math.cos(yaw);
+		float face = mc.player.getYRot() + 90f;
+		p.setId(entityId);
+		p.moveTo(mc.player.getX() + fx * 3 - fz * side, mc.player.getY(), mc.player.getZ() + fz * 3 + fx * side, face, 0f);
+		p.setYHeadRot(face);
+		p.setYBodyRot(face);
+		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, shield);
+		mc.level.addEntity(p);
+		return p;
 	}
 
 	// ---- cosmetics on your own player, orbited by the freelook camera (toggle mode keeps it latched) ----
