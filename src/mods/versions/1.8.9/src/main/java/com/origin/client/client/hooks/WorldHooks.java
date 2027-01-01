@@ -533,7 +533,13 @@ public final class WorldHooks {
 		}
 		try {
 			// after the grade: the armor slots copy the finished picture from behind the hotbar
+			if (com.origin.client.client.BenchProf.ON) {
+				com.origin.client.client.BenchProf.begin(com.origin.client.client.BenchProf.S_ARMOR_MATCH);
+			}
 			com.origin.client.client.hud.ArmorSlotsHud.matchHotbar(Minecraft.getMinecraft());
+			if (com.origin.client.client.BenchProf.ON) {
+				com.origin.client.client.BenchProf.end(com.origin.client.client.BenchProf.S_ARMOR_MATCH);
+			}
 		} catch (Throwable ignored) {
 			// the slots then show what is behind them
 		}
