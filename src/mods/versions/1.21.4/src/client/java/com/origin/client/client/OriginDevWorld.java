@@ -1148,7 +1148,10 @@ final class OriginDevWorld {
 			case 8 -> mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "shieldtint"));
 			case 9 -> {
 				mc.setScreen(null);
-				featServer(mc, server -> java.util.List.of("item replace entity @a weapon.mainhand with minecraft:shield",
+				// the two swords: does this runner draw any enchantment shine? (the shield's shows on 1.21.1's shots only)
+				featServer(mc, server -> java.util.List.of("item replace entity @a hotbar.6 with minecraft:iron_sword",
+						"item replace entity @a hotbar.7 with minecraft:iron_sword[minecraft:enchantment_glint_override=true]",
+						"item replace entity @a weapon.mainhand with minecraft:shield",
 						"item replace entity @a weapon.offhand with minecraft:shield[minecraft:base_color=\"blue\","
 								+ "minecraft:banner_patterns=[{pattern:\"minecraft:creeper\",color:\"white\"}],minecraft:enchantment_glint_override=true]"));
 				asBreakOwn(mc);
