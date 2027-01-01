@@ -18,7 +18,9 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.WorldSettings;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -176,14 +178,24 @@ public final class OriginTabList {
 
 		int pingW = hidePing ? 0 : (pingNum ? font.getStringWidth("999ms") : 11);
 		int healthW = showHealth ? font.getStringWidth("20") + 4 : 0; // widest number + a hair of gap
-		int cellW = headW + badgeW + maxName + 6 + healthW + scoreW + pingW;
-
 		// columns: <=20 per column, then widen
 		int rows = n, cols = 1;
 		while (rows > 20) {
 			cols++;
 			rows = (n + cols - 1) / cols;
 		}
+		// Like vanilla, all columns together fit the screen (TabColumns); a name too long for its share is cut.
+		int others = headW + badgeW + 6 + healthW + pingW;
+		if (hearts && !TabColumns.heartsFit(screenWidth, cols, maxName, others + scoreW)) {
+			hearts = false;   // ten hearts a row leave no room for names: show the number instead
+			scoreW = 0;
+			for (int s : scores) {
+				scoreW = Math.max(scoreW, font.getStringWidth(Integer.toString(s)));
+			}
+			scoreW += 8;
+		}
+		int cellW = TabColumns.cellWidth(screenWidth, cols, others + maxName + scoreW);
+		int nameW = TabColumns.nameRoom(screenWidth, cols, maxName, others + scoreW);
 		int gap = 5;
 		int totalW = cols * cellW + (cols - 1) * gap;
 		int cx = screenWidth / 2;
@@ -229,13 +241,14 @@ public final class OriginTabList {
 			boolean fighting = combatOn && id != null && CombatTracker.lastHit(id, combatMs) > 0L;
 			int nameCol = fighting ? combatCol
 					: (isSelf && highlightSelf) ? Mods.color("tablist", "selfColor") : 0xFFFFFFFF;
+			String name = maxName > nameW && font.getStringWidth(names[i]) > nameW ? shorten(font, names[i], nameW) : names[i];
 			// like vanilla: names with a shadow; spectators in italics at vanilla's dimmed alpha
 			if (info.getGameType() == WorldSettings.GameType.SPECTATOR) {
 				Gfx.defaultBlend();
-				g.drawString(font, "\u00a7o" + names[i], px, ry, (nameCol & 0x00FFFFFF) | 0x90000000, true);
+				g.drawString(font, "\u00a7o" + name, px, ry, (nameCol & 0x00FFFFFF) | 0x90000000, true);
 				GlStateManager.disableBlend();
 			} else {
-				g.drawString(font, names[i], px, ry, nameCol, true);
+				g.drawString(font, name, px, ry, nameCol, true);
 			}
 
 			// Live health readout, packed tight against the objective/ping column.
@@ -269,6 +282,35 @@ public final class OriginTabList {
 			int fy = listTop + rows * ROW_H + 1;
 			drawCentered(g, font, footer, cx, fy, footerCol, screenWidth);
 		}
+	}
+
+	// Cut names, kept while the list is open (80 of them would be cut again every frame). The key is the whole
+	// name with its colour codes, so a new rank is a new entry; emptied when the list closes, when the room
+	// changes and when names keep changing (an animated server list).
+	private static final int MAX_CUT = 256;
+	private static final Map<String, String> CUT = new HashMap<>();
+	private static int cutWidth = -1;
+
+	/** The list is not on screen (HudHooks.onOverlayPostAll, every frame): forget the cut names. */
+	public static void closed() {
+		if (!CUT.isEmpty()) {
+			CUT.clear();
+		}
+	}
+
+	/** The start of a name that is too wide for its column, its colours kept, ending in "...". */
+	private static String shorten(FontRenderer font, String name, int width) {
+		if (width != cutWidth || CUT.size() >= MAX_CUT) {
+			CUT.clear();
+			cutWidth = width;
+		}
+		String made = CUT.get(name);
+		if (made == null) {
+			// trimStringToWidth keeps the \u00a7 colour codes and counts them as no width
+			made = font.trimStringToWidth(name, Math.max(0, width - font.getStringWidth("..."))) + "\u00a7r...";
+			CUT.put(name, made);
+		}
+		return made;
 	}
 
 	/** Vanilla's row name (display name, else the team-formatted name) + the Hypixel decoration. */
