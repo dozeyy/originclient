@@ -42,8 +42,8 @@ public final class MotionBlur {
 	private static double liveAmount = 0;
 	private static long lastNanos = 0L;
 	private static boolean feedBroken = false;
-	/** One std140 float block (16 bytes), reused every frame. */
-	private static final ByteBuffer BLOCK = ByteBuffer.allocateDirect(16).order(ByteOrder.nativeOrder());
+	/** Blend, the block's one float (vanilla makes that buffer exactly 4 bytes), reused every frame. */
+	private static final ByteBuffer BLOCK = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder());
 
 	// Dev shots only: the frame time and the Blend it gave, twice a second into run.log.
 	private static final boolean DEV_LOG = System.getenv("ORIGIN_SHOTS_SET") != null;
