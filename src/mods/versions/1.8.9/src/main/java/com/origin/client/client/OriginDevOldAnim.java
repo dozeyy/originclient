@@ -15,7 +15,6 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.DamageSource;
-import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 import net.minecraftforge.common.MinecraftForge;
@@ -164,6 +163,10 @@ final class OriginDevOldAnim {
 				if (k == 2) use(mc, true);
 				if (k == 3) use(mc, false);
 			});
+			// switching slots: the hand still goes down and up
+			add("switch_item", on, new ItemStack(Items.diamond_sword), ticks(1, 10), (mc, k) -> {
+				if (k == 2) mc.thePlayer.inventory.currentItem = 1;
+			});
 			// a server handing over one more of what is held (a generator, a pickup)
 			add("count_up", on, apple, ticks(1, 12), (mc, k) -> {
 				if (k == 2) server(mc, sp -> sp.inventory.getStackInSlot(0).stackSize++);
@@ -210,7 +213,6 @@ final class OriginDevOldAnim {
 			mc.gameSettings.pauseOnLostFocus = false;
 			mc.gameSettings.guiScale = 2;
 			mc.gameSettings.renderDistanceChunks = 2;
-			mc.gameSettings.difficulty = EnumDifficulty.PEACEFUL;
 			Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", false);
 			OriginDevShots.resizeWindow(mc, W, H);
 			MinecraftForge.EVENT_BUS.register(new Frames());
@@ -252,7 +254,9 @@ final class OriginDevOldAnim {
 		}
 		if (t == -5) {
 			lagMs = s.lagMs;
+			mc.thePlayer.rotationYaw = 0F;
 			mc.thePlayer.rotationPitch = s.pitch;
+			mc.gameSettings.fovSetting = s.view == 0 ? 70F : 30F;   // third person: closer to the player
 			mc.gameSettings.thirdPersonView = s.view;
 		}
 		if (t > -5) {
@@ -310,11 +314,13 @@ final class OriginDevOldAnim {
 		mc.thePlayer.inventory.currentItem = 0;
 		server(mc, sp -> {
 			sp.mcServer.getCommandManager().executeCommand(sp.mcServer, "time set 6000");
+			sp.mcServer.getCommandManager().executeCommand(sp.mcServer, "difficulty peaceful");   // no slimes in the shot
 			sp.clearItemInUse();
 			sp.clearActivePotions();
 			sp.inventory.clear();
 			sp.inventory.setInventorySlotContents(0, s.held.copy());
 			sp.inventory.setInventorySlotContents(20, new ItemStack(Items.arrow, 64));
+			sp.inventory.setInventorySlotContents(1, new ItemStack(Items.iron_sword));
 			if (s.armor) {
 				sp.inventory.armorInventory[3] = new ItemStack(Items.iron_helmet);
 				sp.inventory.armorInventory[2] = new ItemStack(Items.iron_chestplate);

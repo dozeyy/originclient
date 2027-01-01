@@ -363,6 +363,8 @@ public final class OriginBench {
 				WorldSettings ws = new WorldSettings(SEED, WorldSettings.GameType.CREATIVE, true, false, WorldType.DEFAULT);
 				ws.enableCommands();
 				String folder = "OriginBench-" + System.currentTimeMillis();
+				// the only CI run with the real OptiFine, which replaces ItemRenderer: did every hook still land?
+				log("1.7 Animations hooks missing: '" + com.origin.client.client.mods.OldAnimations.missingHooks() + "'");
 				log("creating world " + folder + " (seed " + SEED + "), output " + outDir);
 				phase = Phase.WAIT_WORLD;
 				mc.launchIntegratedServer(folder, "Origin Bench", ws);
