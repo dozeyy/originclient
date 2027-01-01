@@ -79,7 +79,11 @@ final class OriginDevWorld {
 						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
 					com.origin.client.client.packs.PackHub.index().savePreset(name, java.util.List.of());
 				}
-				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				// opened from Minecraft's own pack list, as a player does: presets only show when it is attached
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(
+						new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), r -> {
+						}, mc.getResourcePackDirectory(), net.minecraft.network.chat.Component.translatable("resourcePack.title")))
+						.devTab("installed"));
 				phase = 82;
 				nextAt = now + 2500;
 				return;
@@ -106,6 +110,7 @@ final class OriginDevWorld {
 				}
 				if (loadedAt == 0) {
 					loadedAt = now;
+					featureScene(mc);   // the feature shots' stage goes up now, so it is built and drawn in time
 					return;
 				}
 				if (now - loadedAt < 20000) {
