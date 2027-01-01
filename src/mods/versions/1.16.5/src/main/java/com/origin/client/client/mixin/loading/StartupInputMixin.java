@@ -8,12 +8,15 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.TitleScreen;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 // The title takes the mouse while the startup loading screen dissolves into it
-// (ported from 1.21.1). Target: MouseHandler's Minecraft.getOverlay() checks,
-// which drop all mouse input while any overlay is up. The startup reveal
+// (ported from 1.21.1). Target: MouseHandler's overlay checks, which drop all
+// mouse input while any overlay is up. On 1.16.5 they read the field
+// Minecraft.overlay directly (javap: onPress twice, onScroll and onMove once each);
+// the getOverlay() call other versions make is not there, so hooking it binds nothing. The startup reveal
 // (LoadingOverlayRevealMixin) keeps the overlay for its whole REVEAL_MS dissolve
 // although the title is loaded and drawn beneath it, so the menu only answered
 // ~0.6 s after it appeared (1.21.1 boot-time CI, 2026-10-19). During that
@@ -27,8 +30,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(MouseHandler.class)
 public abstract class StartupInputMixin {
 	@WrapOperation(method = {"onPress", "onScroll", "onMove"},
-			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/client/Minecraft;getOverlay()Lnet/minecraft/client/gui/screens/Overlay;"))
+			at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
+					target = "Lnet/minecraft/client/Minecraft;overlay:Lnet/minecraft/client/gui/screens/Overlay;"))
 	private Overlay originclient$titleInputThroughReveal(Minecraft mc, Operation<Overlay> original) {
 		Overlay overlay = original.call(mc);
 		if (overlay instanceof LoadingOverlay && mc.screen instanceof TitleScreen

@@ -132,7 +132,20 @@ jobs:
             echo "$dead"
             exit 1
           fi
-          echo "No dead mixin targets."
+          echo "No dead mixin targets in the remap output."
+          # Loom's line only covers names that are gone. A hook on a call or field that still exists but that
+          # the hooked method never uses prints nothing (1.16.5's StartupInputMixin hooked getOverlay() in
+          # MouseHandler, which reads the overlay field there), so the bytecode check runs here too.
+          # Left out, each for a reason:
+          #   1.21.4, 1.21.6, 1.21.8: GameRendererPostShadersMixin (and NametagStyleMixin on the last two)
+          #     spell one call in several candidate shapes on purpose; one binds, the others are reported.
+          #   1.8.9: Forge toolchain; the check finds jars in Fabric Loom's caches only.
+          case "${{ matrix.module }}" in
+            1.21.4|1.21.6|1.21.8|1.8.9)
+              echo "Unused call targets are not checked on ${{ matrix.module }} (see the comment in this step)." ;;
+            *)
+              python3 ../../../../tools/ci/check_mixin_targets.py . ;;
+          esac
 
       # JEI modules: every `sig jei` row (originclient.compat-gates.txt) must exist, with that exact descriptor,
       # in the JEI jar this build just resolved. A pin bump that moved a class or changed a descriptor would
