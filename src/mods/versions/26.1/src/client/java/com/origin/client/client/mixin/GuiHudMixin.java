@@ -39,6 +39,9 @@ public class GuiHudMixin {
 		} catch (Throwable t) {
 			// never take the frame down over a colour grade
 		}
+		// Armor Status -> Hotbar Slots: goes over the graded world and under all of the HUD, so it is added right
+		// here. If it stops applying, the strip's cells show the player's hand and look lighter than the hotbar.
+		com.origin.client.client.hud.ArmorSlotsHud.matchHotbar(guiGraphics, net.minecraft.client.Minecraft.getInstance());
 	}
 
 	@Inject(method = "extractRenderState", at = @At("RETURN"), order = 2000)
