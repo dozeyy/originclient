@@ -20,6 +20,12 @@ if (runJava) {
 					languageVersion = JavaLanguageVersion.of(runJava as int)
 				})
 			}
+			// covers.py's production boot is not a JavaExec; same property, same JDK.
+			tasks.matching { it.name == 'prodClient' }.configureEach {
+				javaLauncher.set(project.javaToolchains.launcherFor {
+					languageVersion = JavaLanguageVersion.of(runJava as int)
+				})
+			}
 		}
 	}
 }

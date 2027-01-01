@@ -1089,6 +1089,20 @@ class CoversBoot(unittest.TestCase):
         with self.assertRaises(covers.CoverError):
             covers.catalog_mods(nosha, "9.9")
 
+    def test_old_versions_boot_in_production(self):
+        # 1.16.5 / 1.17.1: runClient's remap to Mojang names breaks their mods (Lithium 0.7.5, run 53093690729)
+        for v in covers.PRODUCTION:
+            src = _read(os.path.join(ROOT, "src", "mods", "versions", v, "build.gradle"))
+            g = covers.build_gradle(src, ["iris"], production=True)
+            self.assertIn('register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask)', g)
+            self.assertIn('mods.setFrom(fileTree("mods")', g)
+            self.assertIn("-Dfabric.debug.disableModIds=iris", g.split("prodClient")[1])
+            self.assertNotIn("prodClient", covers.build_gradle(src))
+        # the workflow picks the task by this text, and gives 1.16.5 the players' Java 8
+        wf = _read(os.path.join(ROOT, ".github", "workflows", "boot-smoke.yml"))
+        self.assertIn("""grep -q 'register("prodClient"' "$m/build.gradle"; then args+=(--task prodClient)""", wf)
+        self.assertIn('row["run_java"] = "8"', wf)
+
     def test_generated_project_follows_the_module_era(self):
         for mod, mapped, cfg in (("1.21.4", True, "modImplementation"), ("1.20", True, "modImplementation"),
                                  ("26.1", False, "implementation")):

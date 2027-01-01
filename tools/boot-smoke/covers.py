@@ -20,6 +20,11 @@ loader pin, so it runs on the same Gradle + Loom as the module. tools/boot-smoke
 like any module (same READY marker, same failure patterns, --perf, --companions, --run-java); name the out
 folder after the Minecraft version so smoke.py's catalog lookups (--companions) use the covered version's row.
 
+1.16.5 and 1.17.1 boot through the prodClient task instead (PRODUCTION below): the real production game, intermediary
+names and no runtime remapping, which is the launch players get. Their mods do not survive the dev-namespace remap:
+Lithium 0.7.5 (1.17.1) has a class with both getSize() and method_12197(), which the Mojang names merge into one, so
+Fabric Loader's RuntimeModRemapper stops with "Unfixable conflicts" before the title (run 53093690729).
+
 Every download is checked: catalog jars against the catalog's own SHA-512 (what the launcher checks), Fabric
 API against Modrinth's SHA-512; only https://cdn.modrinth.com is accepted.
 
@@ -70,6 +75,8 @@ UA = "originclient-ci/1.0 (github.com/dozeyy/originclient)"
 HOST = "cdn.modrinth.com"
 # new PerfMod("<version>", "<url>", "<file>", "<sha512>") -- the SHA is optional in the record, required here.
 PERF_MOD = re.compile(r'new PerfMod\("[^"]*", "([^"]+)", "([^"/\\]+\.jar)"(?:, "([0-9a-fA-F]{128})")?\)')
+# Minecraft versions whose catalog mods only run under intermediary names: boot them with Loom's production task.
+PRODUCTION = ("1.16.5", "1.17.1")
 SAFE_FILE = re.compile(r"^[A-Za-z0-9._+\-]+\.jar$")
 
 
@@ -188,7 +195,7 @@ def _strip_comments(gradle_text):
     return re.sub(r"/\*.*?\*/|//[^\n]*", "", gradle_text, flags=re.S)
 
 
-def build_gradle(module_gradle_text, disable_ids=None):
+def build_gradle(module_gradle_text, disable_ids=None, production=False):
     """The cover project's build.gradle, derived from the covering module's: same plugins block, same mappings
     line (none on unobfuscated 26.x), same configuration for fabric-loader. No sources, no Origin dependency:
     every mod (Origin included) comes in through fabric.addMods as a production jar."""
@@ -217,6 +224,25 @@ def build_gradle(module_gradle_text, disable_ids=None):
         '\t\t\tproperty "fabric.addMods", file("mods").absolutePath\n'
         + (f'\t\t\tproperty "fabric.debug.disableModIds", "{",".join(disable_ids)}"\n' if disable_ids else "")
         + "\t\t}\n\t}\n}\n"
+        + (_prod_client(disable_ids) if production else "")
+    )
+
+
+def _prod_client(disable_ids=None):
+    """The prodClient task: vanilla's obfuscated jar + Fabric Loader + intermediary, mods/ as they ship.
+    setFrom, not from: Loom's default adds this project's own (empty) jar as a mod. java.library.path: these
+    versions keep their LWJGL natives in separate jars that a launcher extracts first. smoke.py already runs
+    inside xvfb-run."""
+    return (
+        '\ntasks.register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {\n'
+        '\tmods.setFrom(fileTree("mods") { include "*.jar" })\n'
+        '\trunDir = file("run")\n'
+        "\tuseXVFB = false\n"
+        '\tdef natives = tasks.named("extractNatives")\n'
+        "\tdependsOn natives\n"
+        '\tjvmArgs.add(natives.map { "-Djava.library.path=" + it.destinationDir.absolutePath })\n'
+        + (f'\tjvmArgs.add("-Dfabric.debug.disableModIds={",".join(disable_ids)}")\n' if disable_ids else "")
+        + "}\n"
     )
 
 
@@ -335,7 +361,7 @@ def prepare(module_dir, mc_version, out, run_java=0, pair=None, player=None):
     with open(os.path.join(out, "gradle.properties"), "w", encoding="utf-8", newline="\n") as f:
         f.write(props)
     with open(os.path.join(module_dir, "build.gradle"), encoding="utf-8") as f:
-        gradle = build_gradle(f.read(), disable)
+        gradle = build_gradle(f.read(), disable, mc_version in PRODUCTION)
     with open(os.path.join(out, "build.gradle"), "w", encoding="utf-8", newline="\n") as f:
         f.write(gradle)
 
