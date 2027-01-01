@@ -102,6 +102,7 @@ public final class OriginAssets {
 			public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager,
 												  ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler,
 												  Executor background, Executor game) {
+				com.origin.client.client.hud.ArmorSlotsHud.packsChanged();   // its hotbar art may differ now
 				return CompletableFuture.runAsync(OriginAssets::prefetch, background)
 						.exceptionally(t -> null)
 						.thenCompose(v -> barrier.wait(null));

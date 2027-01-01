@@ -44,6 +44,7 @@ final class OriginDevWorld {
 			mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 			mc.player.setPos(mc.player.getX() + hrDx, hrY, mc.player.getZ() + hrDz);
 		}
+		DevArmorShots.tick(mc);
 		if (now < nextAt) {
 			return;
 		}
@@ -99,11 +100,21 @@ final class OriginDevWorld {
 				grab(mc, dir, "world_bright_1920x1080.png");
 				Mods.setOn("colorsaturation", false);
 				// With a shader pack on (dev-shots shaderpack=true), measure the shader speed-ups first.
-				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 30;
+				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 70;
 				return;
 			}
 			if (phase >= 40 && phase < 70) {
 				if (phase < 45 ? shadowLimitStep(mc, dir) : smartTerrainStep(mc, dir)) {
+					return;
+				}
+				phase = 70;
+				return;
+			}
+			if (phase == 70) {
+				// Armor Status' hotbar slots and Broken Shield Tint
+				long wait = DevArmorShots.step(mc, dir);
+				if (wait >= 0) {
+					nextAt = System.currentTimeMillis() + wait;
 					return;
 				}
 				phase = 30;
@@ -933,7 +944,7 @@ final class OriginDevWorld {
 	}
 
 	/** Sword in the main hand and a shield in the off hand (each or both cleared), set on the integrated server. */
-	private static void oldAnimItems(Minecraft mc, final boolean sword, final boolean shield) {
+	static void oldAnimItems(Minecraft mc, final boolean sword, final boolean shield) {
 		final net.minecraft.client.server.IntegratedServer server = mc.getSingleplayerServer();
 		if (server == null || mc.player == null) {
 			return;
@@ -972,13 +983,13 @@ final class OriginDevWorld {
 		}
 	}
 
-	private static void grab(Minecraft mc, String dir, String name) {
+	static void grab(Minecraft mc, String dir, String name) {
 		Screenshot.grab(new File(dir), name, mc.getMainRenderTarget(), c -> {
 		});
 		com.origin.client.OriginClient.LOGGER.info("[dev-shots] captured {}", name);
 	}
 
-	private static void log(String msg) {
+	static void log(String msg) {
 		com.origin.client.OriginClient.LOGGER.info(msg);
 	}
 }

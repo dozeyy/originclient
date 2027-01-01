@@ -227,7 +227,7 @@ public class OriginModMenuScreen extends Screen {
 		}
 		for (String id : new String[]{"zoom", "fullbright", "blockoverlay", "crosshair", "chunkborders", "hitboxes",
 				"nametags", "itemsize", "weather", "timechanger", "motionblur", "colorsaturation", "particles",
-				"hurtcam", "hitcolor", "oldanimations", "glintcolorizer", "menublur", "shinypots", "tntcountdown", "itemphysics",
+				"hurtcam", "hitcolor", "shieldtint", "oldanimations", "glintcolorizer", "menublur", "shinypots", "tntcountdown", "itemphysics",
 				"worldeditcui"}) {
 			CATS.put(id, Cat.VISUAL);
 		}
@@ -244,7 +244,7 @@ public class OriginModMenuScreen extends Screen {
 
 	// The NEW filter + badge: this release's additions. The badge clears once the
 	// player has opened that mod's page (meta "seen:<id>").
-	private static final Set<String> NEW_IDS = Set.of("portalcalc", "fpscoach", "hypixelbedwars", "friends", "oldanimations");
+	private static final Set<String> NEW_IDS = Set.of("portalcalc", "fpscoach", "hypixelbedwars", "friends", "oldanimations", "shieldtint");
 
 	private static Cat catOf(Mods.Mod m) {
 		return CATS.getOrDefault(m.id(), Cat.GAMEPLAY);
@@ -1046,7 +1046,7 @@ public class OriginModMenuScreen extends Screen {
 				cur = new Section(o.label, new ArrayList<>());
 				continue;
 			}
-			if (o.dependsOn != null && !vBool(id, o.dependsOn)) {
+			if (o.dependsOn != null && !vBool(id, o.dependsOn) || o.hiddenBy != null && vBool(id, o.hiddenBy)) {
 				continue;
 			}
 			if (!q.isEmpty() && !o.label.toLowerCase(Locale.ROOT).contains(q)) {
