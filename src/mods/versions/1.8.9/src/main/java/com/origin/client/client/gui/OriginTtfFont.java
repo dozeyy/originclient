@@ -122,7 +122,7 @@ public final class OriginTtfFont {
 	private static final LinkedHashMap<String, Strike> STRIKES = new LinkedHashMap<>(16, 0.75f, true);
 	private static final List<Page> FREE = new ArrayList<>();
 	private static int pagesMade = 0;
-	private static boolean loaded = false;
+	private static volatile boolean loaded = false;
 
 	private OriginTtfFont() {
 	}
@@ -437,12 +437,19 @@ public final class OriginTtfFont {
 	// ---- loading ----
 
 	private static void ensureLoaded() {
+		if (!loaded) {
+			loadFaces();
+		}
+	}
+
+	/** Off the main thread when MenuArt gets here first; a caller that comes meanwhile waits for it. */
+	private static synchronized void loadFaces() {
 		if (loaded) {
 			return;
 		}
-		loaded = true;
 		loadFace(REGULAR);
 		loadFace(BOLD);
+		loaded = true;
 	}
 
 	private static void loadFace(Face f) {

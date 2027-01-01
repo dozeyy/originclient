@@ -38,6 +38,13 @@ public class OriginClient {
 		} catch (Throwable t) {
 			// informational only; the launcher falls back on its own
 		}
+		try {
+			if (!com.origin.client.client.OriginBench.probeOnly()) {
+				com.origin.client.client.render.MenuArt.decode();
+			}
+		} catch (Throwable t) {
+			LOGGER.warn("Origin menu art: no early load; the menus load it when they open", t);
+		}
 	}
 
 	@Mod.EventHandler

@@ -32,6 +32,7 @@ public final class ModIcons {
 	private static final Map<String, int[]> CELLS = new HashMap<>();
 	private static int cell = 192, atlasW = 1152, atlasH = 1344;
 	private static volatile boolean loaded = false;
+	private static boolean decoded = false;
 	private static boolean ok = false;
 
 	private ModIcons() {
@@ -182,7 +183,8 @@ public final class ModIcons {
 	// look jagged", Will's 2026-10-20 playtest) and a mip chain washed them out
 	// (see ensureLoaded). Small fixed-size icons are instead area-averaged on the
 	// CPU to their exact device-pixel size, once, and drawn 1:1.
-	private static java.awt.image.BufferedImage atlasImg;
+	private static byte[] atlasAlpha;   // the atlas's coverage, one byte a pixel: all the bakes read
+	private static java.awt.image.BufferedImage atlasImg;   // only between decode and upload
 	// Baked crisp icons per id, indexed by physical size (an array: a frame's lookup allocates nothing).
 	private static final int CRISP_MAX_PX = 256;
 	private static final java.util.Map<String, ResourceLocation[]> CRISP = new java.util.HashMap<>();
@@ -219,7 +221,7 @@ public final class ModIcons {
 				}
 			ensureLoaded();
 			int[] c = ok ? CELLS.get(id) : null;
-			if (c == null || atlasImg == null) {
+			if (c == null || atlasAlpha == null) {
 				return;
 			}
 			px = Math.max(1, px);
@@ -235,19 +237,7 @@ public final class ModIcons {
 			ResourceLocation rl = sizes[px];
 			if (rl == null) {
 				java.awt.image.BufferedImage out = new java.awt.image.BufferedImage(px, px, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-				// The whole cell's alpha in one bulk read (the mod menu bakes dozens of icons on
-				// its first open; a getRGB per sample made that open hitch).
 				int cw = Math.min(cell, atlasW - c[0]), ch = Math.min(cell, atlasH - c[1]);
-				int[] al0 = new int[cw * ch];
-				java.awt.image.BufferedImage src = atlasImg;
-				if (src.getAlphaRaster() != null) {
-					src.getAlphaRaster().getPixels(c[0], c[1], cw, ch, al0);
-				} else {
-					src.getRGB(c[0], c[1], cw, ch, al0, 0, cw);
-					for (int i = 0; i < al0.length; i++) {
-						al0[i] = al0[i] >>> 24;
-					}
-				}
 				double step = cell / (double) px;
 				for (int oy = 0; oy < px; oy++) {
 					for (int ox = 0; ox < px; ox++) {
@@ -255,10 +245,10 @@ public final class ModIcons {
 						double sum = 0, wsum = 0;
 						for (int sy = (int) Math.floor(y0); sy < y1; sy++) {
 							double wy = Math.min(sy + 1, y1) - Math.max(sy, y0);
-							int row = Math.min(sy, ch - 1) * cw;
+							int row = (c[1] + Math.min(sy, ch - 1)) * atlasW + c[0];
 							for (int sx = (int) Math.floor(x0); sx < x1; sx++) {
 								double w = wy * (Math.min(sx + 1, x1) - Math.max(sx, x0));
-								sum += w * al0[row + Math.min(sx, cw - 1)];
+								sum += w * (atlasAlpha[row + Math.min(sx, cw - 1)] & 0xFF);
 								wsum += w;
 							}
 						}
@@ -283,44 +273,87 @@ public final class ModIcons {
 	}
 
 	private static void ensureLoaded() {
+		if (!loaded) {
+			load();
+		}
+	}
+
+	/** The atlas on the graphics card, during the loading screen (MenuArt). */
+	public static void preload() {
+		ensureLoaded();
+		ensurePx();
+	}
+
+	private static synchronized void load() {
 		if (loaded) {
 			return;
 		}
-		synchronized (ModIcons.class) {
-			if (loaded) {
-				return;
-			}
-			loaded = true;
+		decode();
+		if (ok) {
 			try {
-				JsonObject j;
-				try (InputStream in = ModIcons.class.getResourceAsStream("/assets/originclient/textures/ui/mod_icons.json")) {
-					j = GSON.fromJson(new String(com.origin.client.client.IoCompat.readAllBytes(in), java.nio.charset.StandardCharsets.UTF_8), JsonObject.class);
-				}
-				cell = j.get("cell").getAsInt();
-				JsonObject icons = j.getAsJsonObject("icons");
-				// Gson 2.2.4 (1.8.9) has no JsonObject.keySet(): iterate the entries.
-				for (java.util.Map.Entry<String, com.google.gson.JsonElement> e : icons.entrySet()) {
-					String k = e.getKey();
-					JsonObject o = e.getValue().getAsJsonObject();
-					CELLS.put(k, new int[]{o.get("x").getAsInt(), o.get("y").getAsInt()});
-				}
-				// Friends & Party has no glyph of its own yet: its card borrows the user mark.
-				if (!CELLS.containsKey("friends") && CELLS.containsKey("@user")) {
-					CELLS.put("friends", CELLS.get("@user"));
-				}
-				java.awt.image.BufferedImage img = Gfx.readImage("/assets/originclient/textures/ui/mod_icons.png");
-				atlasImg = img;
-				atlasW = img.getWidth();
-				atlasH = img.getHeight();
 				// 1.8.9: no icon SDF shader, so the mask atlas is the one GPU atlas, sampled
 				// GL_LINEAR without mipmaps exactly like 1.16.5 (tex.setFilter(true, false)).
 				// A mip chain averaged the 2 px strokes of 14-28 px icons into faint grey
 				// (dev shots 2026-10-13: close/grid/list icons washed out next to 1.16.5's).
-				ok = Gfx.registerTexture(ATLAS, img, true, false) != null;
+				Gfx.registerStatic(ATLAS, atlasImg);
 			} catch (Throwable t) {
 				ok = false;
-				com.origin.client.OriginClient.LOGGER.warn("Origin mod icons failed to load; cards draw without icons", t);
+				com.origin.client.OriginClient.LOGGER.warn("Origin mod icons failed to upload; cards draw without icons", t);
 			}
 		}
+		atlasImg = null;
+		loaded = true;
+	}
+
+	/** Everything but the upload; any thread (MenuArt calls it off the main one). Runs once. */
+	public static synchronized void decode() {
+		if (decoded) {
+			return;
+		}
+		decoded = true;
+		try {
+			JsonObject j;
+			try (InputStream in = ModIcons.class.getResourceAsStream("/assets/originclient/textures/ui/mod_icons.json")) {
+				j = GSON.fromJson(new String(com.origin.client.client.IoCompat.readAllBytes(in), java.nio.charset.StandardCharsets.UTF_8), JsonObject.class);
+			}
+			cell = j.get("cell").getAsInt();
+			JsonObject icons = j.getAsJsonObject("icons");
+			// Gson 2.2.4 (1.8.9) has no JsonObject.keySet(): iterate the entries.
+			for (java.util.Map.Entry<String, com.google.gson.JsonElement> e : icons.entrySet()) {
+				String k = e.getKey();
+				JsonObject o = e.getValue().getAsJsonObject();
+				CELLS.put(k, new int[]{o.get("x").getAsInt(), o.get("y").getAsInt()});
+			}
+			// Friends & Party has no glyph of its own yet: its card borrows the user mark.
+			if (!CELLS.containsKey("friends") && CELLS.containsKey("@user")) {
+				CELLS.put("friends", CELLS.get("@user"));
+			}
+			java.awt.image.BufferedImage img = com.origin.client.client.render.MenuArt.read("/assets/originclient/textures/ui/mod_icons.png");
+			atlasW = img.getWidth();
+			atlasH = img.getHeight();
+			atlasAlpha = alpha(img);
+			atlasImg = img;
+			ok = true;
+		} catch (Throwable t) {
+			ok = false;
+			com.origin.client.OriginClient.LOGGER.warn("Origin mod icons failed to load; cards draw without icons", t);
+		}
+	}
+
+	private static byte[] alpha(java.awt.image.BufferedImage img) {
+		byte[] out = new byte[atlasW * atlasH];
+		int[] row = new int[atlasW];
+		java.awt.image.WritableRaster r = img.getAlphaRaster();
+		for (int y = 0; y < atlasH; y++) {
+			if (r != null) {
+				r.getPixels(0, y, atlasW, 1, row);
+			} else {
+				img.getRGB(0, y, atlasW, 1, row, 0, atlasW);
+			}
+			for (int x = 0; x < atlasW; x++) {
+				out[y * atlasW + x] = (byte) (r != null ? row[x] : row[x] >>> 24);
+			}
+		}
+		return out;
 	}
 }
