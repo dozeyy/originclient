@@ -1,0 +1,20 @@
+tab switch, UI thread ms per click (switch + layout), median / worst of 11
+  Home      median 1.47  worst 7.55
+  Mods      median 1.19  worst 1.63
+  Profiles  median 1.26  worst 1.45
+  Settings  median 2.37  worst 3.07
+tab switch plus its deferred refresh, median / worst of 11
+  Home      median 4.04  worst 8.01
+  Mods      median 3.80  worst 4.15
+  Profiles  median 5.41  worst 7.36
+  Settings  median 2.92  worst 3.91
+picker open (Show + layout): first 11.73  median of rest 0.47
+window with the picker up, one full render (CPU rasteriser): median 142.11  best 141.36
+full CPU render, shadow on the sheet (old): median 109.87
+cards bobbing, shadow on the sheet (old): 8.9 fps, frame median 125.00 ms, worst 218.75 ms
+full CPU render, shadow own layer (new)  : median 143.23
+cards bobbing, shadow own layer (new)  : 13.8 fps, frame median 62.50 ms, worst 140.63 ms
+full CPU render, shadow on the sheet (old): median 109.71
+cards bobbing, shadow on the sheet (old): 9.3 fps, frame median 171.88 ms, worst 203.13 ms
+full CPU render, shadow own layer (new)  : median 143.28
+cards bobbing, shadow own layer (new)  : 13.9 fps, frame median 78.13 ms, worst 140.63 ms

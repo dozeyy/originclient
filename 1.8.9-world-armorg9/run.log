@@ -1,0 +1,899 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dmixin.debug.verbose=true
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Essential Loom: 1.3.12
+Could not find Forge run template with name 'client'
+
+> Task :compileJava
+Picked up JAVA_TOOL_OPTIONS:  -Dmixin.debug.verbose=true
+/home/runner/work/originclient/originclient/src/mods/versions/1.8.9/src/main/java/com/origin/client/client/OriginDevShots.java:351: warning: Unsafe is internal proprietary API and may be removed in a future release
+			sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+			        ^
+/home/runner/work/originclient/originclient/src/mods/versions/1.8.9/src/main/java/com/origin/client/client/OriginDevShots.java:351: warning: Unsafe is internal proprietary API and may be removed in a future release
+			sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+			                             ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 warnings
+
+> Task :processResources
+> Task :classes
+> Task :generateDLIConfig
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :configureLaunch
+> Task :downloadAssets UP-TO-DATE
+> Task :extractNatives
+> Task :configureClientLaunch
+
+> Task :runClient
+Picked up JAVA_TOOL_OPTIONS:  -Dmixin.debug.verbose=true
+[03:14:27] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Loading tweak class name org.spongepowered.asm.launch.MixinTweaker
+[03:14:27] [main/INFO] (mixin) SpongePowered MIXIN Subsystem Version=0.7.11 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.7.11-SNAPSHOT/7a670207bdb97db418118ad1e9bb42424ff3776d/mixin-0.7.11-SNAPSHOT.jar Service=LaunchWrapper Env=CLIENT
+/*************************************************************************************************************************************************************************************************************************/
+/*                                                                                    SpongePowered MIXIN (Verbose debugging enabled)                                                                                    */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                         Code source : file:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.7.11-SNAPSHOT/7a670207bdb97db418118ad1e9bb42424ff3776d/mixin-0.7.11-SNAPSHOT.jar */
+/*                                    Internal Version : 0.7.11                                                                                                                                                          */
+/*                                    Java 8 Supported : true                                                                                                                                                            */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                        Service Name : LaunchWrapper                                                                                                                                                   */
+/*                                       Service Class : org.spongepowered.asm.service.mojang.MixinServiceLaunchWrapper                                                                                                  */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                         mixin.debug : <false>                                                                                                                                                         */
+/*                                  mixin.debug.export : - <false>                                                                                                                                                       */
+/*                           mixin.debug.export.filter : - - <null>                                                                                                                                                      */
+/*                        mixin.debug.export.decompile : - - <false>                                                                                                                                                     */
+/*                  mixin.debug.export.decompile.async : - - - <false>                                                                                                                                                   */
+/* mixin.debug.export.decompile.mergeGenericSignatures : - - - <false>                                                                                                                                                   */
+/*                                  mixin.debug.verify : - <false>                                                                                                                                                       */
+/*                                 mixin.debug.verbose : - <true>                                                                                                                                                        */
+/*                         mixin.debug.countInjections : - <false>                                                                                                                                                       */
+/*                                  mixin.debug.strict : - <false>                                                                                                                                                       */
+/*                           mixin.debug.strict.unique : - - <false>                                                                                                                                                     */
+/*                          mixin.debug.strict.targets : - - <false>                                                                                                                                                     */
+/*                                mixin.debug.profiler : - <false>                                                                                                                                                       */
+/*                           mixin.dumpTargetOnFailure : <false>                                                                                                                                                         */
+/*                                        mixin.checks : <false>                                                                                                                                                         */
+/*                             mixin.checks.interfaces : - <false>                                                                                                                                                       */
+/*                      mixin.checks.interfaces.strict : - - <false>                                                                                                                                                     */
+/*                             mixin.ignoreConstraints : <false>                                                                                                                                                         */
+/*                                       mixin.hotSwap : <false>                                                                                                                                                         */
+/*                                           mixin.env : <false>                                                                                                                                                         */
+/*                                       mixin.env.obf : - <false>                                                                                                                                                       */
+/*                             mixin.env.disableRefMap : - <false>                                                                                                                                                       */
+/*                               mixin.env.remapRefMap : - <true>                                                                                                                                                        */
+/*                       mixin.env.refMapRemappingFile : - <>                                                                                                                                                            */
+/*                        mixin.env.refMapRemappingEnv : - <searge>                                                                                                                                                      */
+/*                      mixin.env.allowPermissiveMatch : - <false>                                                                                                                                                       */
+/*                            mixin.env.ignoreRequired : - <false>                                                                                                                                                       */
+/*                               mixin.env.compatLevel : - <false>                                                                                                                                                       */
+/*                          mixin.env.shiftByViolation : - <warn>                                                                                                                                                        */
+/*                      mixin.initialiserInjectionMode : <default>                                                                                                                                                       */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                       Detected Side : CLIENT                                                                                                                                                          */
+/*************************************************************************************************************************************************************************************************************************/
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[03:14:27] [main/INFO] (FML) Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[03:14:27] [main/INFO] (FML) Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.0.0-1024-azure, installed at /home/runner/.gradle/jdks/temurin-8-amd64-linux/jdk8u514-b01/jre
+[03:14:27] [main/INFO] (FML) Managed to load a deobfuscated Minecraft name- we are in a deobfuscated environment. Skipping runtime deobfuscation
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class org.spongepowered.asm.launch.MixinTweaker
+[03:14:27] [main/INFO] (mixin) Compatibility level set to JAVA_8
+[03:14:27] [main/INFO] (mixin) Preparing mixins for MixinEnvironment[PREINIT]
+[03:14:27] [main/INFO] (mixin) Initialised Mixin FML Remapper Adapter with net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper@311bf055
+[03:14:27] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Loading tweak class name org.spongepowered.asm.mixin.EnvironmentStateTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[03:14:27] [main/ERROR] (FML) The binary patch set is missing. Either you are in a development environment, or things are not going to work!
+[03:14:27] [main/ERROR] (FML) FML appears to be missing any signature data. This is not a good thing
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class org.spongepowered.asm.mixin.EnvironmentStateTweaker
+[03:14:27] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[03:14:27] [main/INFO] (mixin) Preparing mixins for MixinEnvironment[INIT]
+[03:14:28] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[03:14:28] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[03:14:28] [main/INFO] (mixin) Preparing mixins for MixinEnvironment[DEFAULT]
+[03:14:28] [main/INFO] (mixin) Selecting config originclient.core.mixins.json
+[03:14:28] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[03:14:28] [main/INFO] (mixin) Selecting config originclient.menus.mixins.json
+[03:14:28] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[03:14:28] [main/INFO] (mixin) Selecting config originclient.hud.mixins.json
+[03:14:28] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[03:14:28] [main/INFO] (mixin) Selecting config originclient.world.mixins.json
+[03:14:28] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[03:14:28] [main/INFO] (mixin) Selecting config originclient.social.mixins.json
+[03:14:28] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[03:14:28] [main/INFO] (mixin) Selecting config originclient.server.mixins.json
+[03:14:28] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[03:14:28] [main/INFO] (mixin) Preparing originclient.core.mixins.json (7)
+[03:14:28] [main/INFO] (mixin) Preparing originclient.menus.mixins.json (22)
+[03:14:28] [main/INFO] (mixin) Preparing originclient.hud.mixins.json (4)
+[03:14:28] [main/INFO] (mixin) Preparing originclient.world.mixins.json (35)
+[03:14:28] [main/INFO] (mixin) Preparing originclient.social.mixins.json (3)
+[03:14:28] [main/INFO] (mixin) Preparing originclient.server.mixins.json (6)
+[03:14:28] [main/INFO] (mixin) Prepared 77 mixins in 0.522 sec (6.8ms avg) (95ms load, 273ms transform, 0ms plugin)
+[03:14:28] [main/INFO] (LaunchWrapper) Launching wrapped minecraft {net.minecraft.client.main.Main}
+[03:14:28] [main/INFO] (mixin) Mixing MinecraftResizeInvoker from originclient.menus.mixins.json into net.minecraft.client.Minecraft
+[03:14:28] [main/INFO] (mixin) Mixing MinecraftSplashScreenMixin from originclient.menus.mixins.json into net.minecraft.client.Minecraft
+[03:14:28] [main/INFO] (mixin) Mixing MinecraftWorldLoadMixin from originclient.menus.mixins.json into net.minecraft.client.Minecraft
+[03:14:28] [main/INFO] (mixin) Mixing ScreenBenchMixin from originclient.world.mixins.json into net.minecraft.client.Minecraft
+[03:14:28] [main/INFO] (mixin) Mixing OldAnimationsKeysMixin from originclient.world.mixins.json into net.minecraft.client.Minecraft
+[03:14:28] [main/INFO] (mixin) Mixing MinecraftFramerateMixin from originclient.world.mixins.json into net.minecraft.client.Minecraft
+[03:14:28] [main/INFO] (mixin) Mixing EntityLivingBaseLookMixin from originclient.core.mixins.json into net.minecraft.entity.EntityLivingBase
+[03:14:28] [main/INFO] (mixin) Mixing FreelookTurnMixin from originclient.world.mixins.json into net.minecraft.entity.Entity
+[03:14:29] [main/INFO] (mixin) Mixing CosmeticCapeMixin from originclient.social.mixins.json into net.minecraft.client.entity.AbstractClientPlayer
+[03:14:29] [main/INFO] (mixin) Mixing GuiScreenAccessor from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreen
+[03:14:29] [main/INFO] (mixin) Mixing GuiScreenBackgroundMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreen
+[03:14:29] [main/INFO] (mixin) Mixing WorldTimeMixin from originclient.world.mixins.json into net.minecraft.world.World
+[03:14:29] [main/INFO] (mixin) Mixing WorldWeatherMixin from originclient.world.mixins.json into net.minecraft.world.World
+[03:14:29] [main/INFO] (mixin) Mixing GuiIngameTitleAccessor from originclient.hud.mixins.json into net.minecraft.client.gui.GuiIngame
+[03:14:29] [main/INFO] (mixin) Mixing HypixelBedwarsGuiMixin from originclient.server.mixins.json into net.minecraft.client.gui.GuiIngame
+[03:14:29] [main/INFO] (mixin) Mixing GuiIngameScoreboardMixin from originclient.hud.mixins.json into net.minecraft.client.gui.GuiIngame
+[03:14:29] [main/INFO] (mixin) Mixing GuiIngameForgeTitlesMixin from originclient.hud.mixins.json into net.minecraftforge.client.GuiIngameForge
+[03:14:29] [main/INFO] (mixin) Mixing InventoryEffectRendererMixin from originclient.menus.mixins.json into net.minecraft.client.renderer.InventoryEffectRenderer
+[03:14:29] [main/INFO] (STDOUT) [net.minecraft.client.main.Main:main:57]: Completely ignored arguments: [originclient.hud.mixins.json, originclient.social.mixins.json, originclient.menus.mixins.json, , --mixin, originclient.server.mixins.json, originclient.core.mixins.json, ]
+[03:14:29] [main/INFO] (mixin) Mixing MinecraftServerProgressMixin from originclient.menus.mixins.json into net.minecraft.server.MinecraftServer
+[03:14:29] [main/INFO] (Minecraft) Setting user: Player415
+[03:14:29] [main/INFO] (mixin) Mixing IntegratedServerShutdownMixin from originclient.core.mixins.json into net.minecraft.server.integrated.IntegratedServer
+[03:14:29] [main/INFO] (mixin) Mixing IntegratedServerLanMixin from originclient.social.mixins.json into net.minecraft.server.integrated.IntegratedServer
+[03:14:29] [main/WARN] (FML) =============================================================
+[03:14:29] [main/WARN] (FML) MOD HAS DIRECT REFERENCE System.exit() THIS IS NOT ALLOWED REROUTING TO FML!
+[03:14:29] [main/WARN] (FML) Offendor: com/twelvemonkeys/imageio/ImageReaderBase.main([Ljava/lang/String;)V
+[03:14:29] [main/WARN] (FML) Use FMLCommonHandler.exitJava instead
+[03:14:29] [main/WARN] (FML) =============================================================
+[03:14:31] [main/INFO] (mixin) Mixing GameSettingsZoomMixin from originclient.world.mixins.json into net.minecraft.client.settings.GameSettings
+[03:14:31] [main/INFO] (mixin) Mixing KeyBindingMixin from originclient.core.mixins.json into net.minecraft.client.settings.KeyBinding
+[03:14:31] [main/INFO] (mixin) Mixing OldAnimationsKeyBindingMixin from originclient.world.mixins.json into net.minecraft.client.settings.KeyBinding
+[03:14:31] [main/INFO] (Minecraft) LWJGL Version: 2.9.4
+[03:14:32] [main/INFO] (mixin) Mixing SplashProgressMixin from originclient.menus.mixins.json into net.minecraftforge.fml.client.SplashProgress
+[03:14:32] [main/INFO] (mixin) Mixing ReloadProgressMixin from originclient.menus.mixins.json into net.minecraft.client.resources.SimpleReloadableResourceManager
+[03:14:32] [main/INFO] (mixin) Mixing ReloadPumpMixin from originclient.menus.mixins.json into net.minecraftforge.fml.common.ProgressManager$ProgressBar
+[03:14:32] [main/INFO] (mixin) Mixing ForgeLoadingPumpMixin from originclient.menus.mixins.json into net.minecraftforge.fml.client.FMLClientHandler
+[03:14:32] [main/INFO] (mixin) Mixing PackIconMixin from originclient.world.mixins.json into net.minecraft.client.resources.AbstractResourcePack
+[03:14:32] [main/INFO] (FML) Could not load splash.properties, will create a default one
+[03:14:32] [main/INFO] (originclient) Origin startup loading screen is up (FML splash off)
+[03:14:32] [main/INFO] (FML) MinecraftForge v11.15.1.2318 Initialized
+[03:14:32] [main/INFO] (FML) Replaced 229 ore recipies
+[03:14:33] [main/INFO] (FML) Found 0 mods from the command line. Injecting into mod discoverer
+[03:14:33] [main/INFO] (FML) Searching /home/runner/work/originclient/originclient/src/mods/versions/1.8.9/run/mods for mods
+[03:14:33] [main/INFO] (FML) Forge Mod Loader has identified 4 mods to load
+[03:14:34] [main/INFO] (FML) Attempting connection with missing mods [mcp, FML, Forge, originclient] at CLIENT
+[03:14:34] [main/INFO] (FML) Attempting connection with missing mods [mcp, FML, Forge, originclient] at SERVER
+[03:14:34] [main/INFO] (Minecraft) Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:Origin Client
+[03:14:34] [main/INFO] (FML) Processing ObjectHolder annotations
+[03:14:34] [main/INFO] (FML) Found 384 ObjectHolder annotations
+[03:14:34] [main/INFO] (FML) Identifying ItemStackHolder annotations
+[03:14:34] [main/INFO] (FML) Found 0 ItemStackHolder annotations
+[03:14:34] [main/INFO] (FML) Configured a dormant chunk cache size of 0
+[03:14:34] [Forge Version Check/INFO] (ForgeVersionCheck) [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[03:14:34] [main/INFO] (FML) Applying holder lookups
+[03:14:34] [main/INFO] (FML) Holder lookups applied
+[03:14:34] [main/INFO] (FML) Injecting itemstacks
+[03:14:34] [main/INFO] (FML) Itemstack injection complete
+[03:14:34] [main/INFO] (mixin) Mixing TextureManagerDarkWidgetsMixin from originclient.menus.mixins.json into net.minecraft.client.renderer.texture.TextureManager
+[03:14:34] [main/INFO] (STDOUT) [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[03:14:34] [main/ERROR] (Minecraft) Couldn't initialize twitch stream
+[03:14:34] [main/INFO] (mixin) Mixing SoundChangerMixin from originclient.world.mixins.json into net.minecraft.client.audio.SoundManager
+[03:14:34] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:14:34] [main/INFO] (mixin) Mixing FontShadowMixin from originclient.world.mixins.json into net.minecraft.client.gui.FontRenderer
+[03:14:34] [main/INFO] (mixin) Mixing NickHiderTextMixin from originclient.server.mixins.json into net.minecraft.client.gui.FontRenderer
+[03:14:34] [Thread-5/INFO] (Minecraft) Initializing LWJGL OpenAL
+[03:14:34] [Thread-5/INFO] (Minecraft) (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[03:14:34] [main/INFO] (mixin) Mixing MouseHelperRawMixin from originclient.core.mixins.json into net.minecraft.util.MouseHelper
+[03:14:34] [main/INFO] (mixin) Mixing MouseHelperUngrabMixin from originclient.core.mixins.json into net.minecraft.util.MouseHelper
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+[03:14:34] [Thread-5/ERROR] (Minecraft) Error in class 'LibraryLWJGLOpenAL'
+[03:14:34] [Thread-5/ERROR] (Minecraft) Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[03:14:34] [Thread-5/WARN] (Minecraft) ERROR MESSAGE:
+[03:14:34] [Thread-5/INFO] (Minecraft) Could not locate OpenAL library.
+[03:14:34] [Thread-5/WARN] (Minecraft) STACK TRACE:
+[03:14:34] [Thread-5/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:156)
+[03:14:34] [Thread-5/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:102)
+[03:14:34] [Thread-5/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:206)
+[03:14:34] [Thread-5/INFO] (Minecraft) paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[03:14:34] [Thread-5/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[03:14:34] [Thread-5/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[03:14:34] [Thread-5/INFO] (Minecraft) paulscode.sound.CommandThread.run(CommandThread.java:121)
+[03:14:35] [Sound Library Loader/WARN] (Minecraft) ERROR MESSAGE:
+[03:14:35] [Sound Library Loader/INFO] (Minecraft) Could not locate OpenAL library.
+[03:14:35] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:14:35] [Thread-7/INFO] (Minecraft) Switching to No Sound
+[03:14:35] [Thread-7/INFO] (Minecraft) (Silent Mode)
+[03:14:35] [Sound Library Loader/INFO] (Minecraft) Sound engine started
+[03:14:36] [main/INFO] (FML) Max texture size: 16384
+[03:14:36] [main/INFO] (Minecraft) Created: 16x16 textures-atlas
+[03:14:36] [main/INFO] (mixin) Mixing GlintColorizerMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderItem
+[03:14:36] [main/INFO] (mixin) Mixing RenderItemInvoker from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderItem
+[03:14:36] [main/INFO] (mixin) Mixing ShinyPotsMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderItem
+[03:14:36] [main/INFO] (mixin) Mixing RenderManagerMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderManager
+[03:14:36] [main/INFO] (mixin) Mixing NametagLabelMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.Render
+[03:14:36] [main/INFO] (mixin) Mixing HitColorMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RendererLivingEntity
+[03:14:36] [main/INFO] (mixin) Mixing LivingNametagMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RendererLivingEntity
+[03:14:36] [main/INFO] (mixin) Mixing OldAnimationsHandLayerMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.layers.LayerHeldItem
+[03:14:36] [main/INFO] (mixin) Mixing ArmorGlintMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.layers.LayerArmorBase
+[03:14:36] [main/INFO] (mixin) Mixing RenderEntityItemMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderEntityItem
+[03:14:36] [main/INFO] (mixin) Mixing TntCountdownMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderTNTPrimed
+[03:14:36] [main/INFO] (mixin) Mixing CapePhysicsMixin from originclient.social.mixins.json into net.minecraft.client.renderer.entity.layers.LayerCape
+[03:14:36] [main/INFO] (mixin) Mixing OldAnimationsHandMixin from originclient.world.mixins.json into net.minecraft.client.renderer.ItemRenderer
+[03:14:36] [main/INFO] (mixin) Mixing FreelookCameraMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[03:14:36] [main/INFO] (mixin) Mixing FullbrightMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[03:14:36] [main/INFO] (mixin) Mixing HurtCamMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[03:14:36] [main/INFO] (mixin) Mixing WeatherRenderMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[03:14:36] [main/INFO] (mixin) Mixing ZoomFovMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[03:14:36] [main/INFO] (mixin) Mixing FreelookTerrainMixin from originclient.world.mixins.json into net.minecraft.client.renderer.RenderGlobal
+[03:14:36] [main/INFO] (mixin) Mixing GuiAchievementAccessor from originclient.menus.mixins.json into net.minecraft.client.gui.achievement.GuiAchievement
+[03:14:36] [main/INFO] (mixin) Mixing GuiAchievementMixin from originclient.menus.mixins.json into net.minecraft.client.gui.achievement.GuiAchievement
+[03:14:36] [main/INFO] (mixin) Mixing ParticleSpawnMixin from originclient.world.mixins.json into net.minecraft.client.particle.EffectRenderer
+[03:14:36] [main/INFO] (mixin) Mixing ParticleScaleMixin from originclient.world.mixins.json into net.minecraft.client.particle.EntityFX
+[03:14:36] [main/INFO] (originclient) Origin Client initializing
+[03:14:36] [main/INFO] (mixin) Mixing GuiScreenResourcePacksAccessor from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreenResourcePacks
+[03:14:36] [main/INFO] (mixin) Mixing GuiScreenWorkingMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreenWorking
+[03:14:36] [main/INFO] (mixin) Mixing GuiDownloadTerrainMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiDownloadTerrain
+[03:14:36] [main/INFO] (mixin) Mixing GuiButtonMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiButton
+[03:14:36] [main/INFO] (originclient) Origin hooks registered: MenuHooks
+[03:14:36] [main/INFO] (originclient) Origin hooks registered: ModMenuHooks
+[03:14:36] [main/INFO] (originclient) Origin hooks registered: HudHooks
+[03:14:36] [main/INFO] (originclient) Origin hooks registered: WorldHooks
+[03:14:36] [main/INFO] (mixin) Mixing GuiConnectingMixin from originclient.menus.mixins.json into net.minecraft.client.multiplayer.GuiConnecting
+[03:14:37] [main/INFO] (originclient) Origin hooks registered: SocialHooks
+[03:14:37] [main/INFO] (originclient) Origin hooks registered: ServerHooks
+[03:14:37] [main/INFO] (FML) Injecting itemstacks
+[03:14:37] [main/INFO] (FML) Itemstack injection complete
+[03:14:37] [main/INFO] (mixin) Mixing BiomeSnowMixin from originclient.world.mixins.json into net.minecraft.world.biome.BiomeGenBase
+[03:14:37] [Origin Cosmetics/INFO] (mixin) Mixing NickHiderLobbyMixin from originclient.server.mixins.json into net.minecraft.scoreboard.ScorePlayerTeam
+[03:14:37] [main/INFO] (FML) Forge Mod Loader has successfully loaded 4 mods
+[03:14:37] [main/INFO] (Minecraft) Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:Origin Client
+[03:14:37] [main/INFO] (Minecraft) SoundSystem shutting down...
+[03:14:37] [main/WARN] (Minecraft) Author: Paul Lamb, www.paulscode.com
+[03:14:37] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:14:37] [Thread-9/INFO] (Minecraft) Initializing LWJGL OpenAL
+[03:14:37] [Thread-9/INFO] (Minecraft) (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+[03:14:37] [Thread-9/ERROR] (Minecraft) Error in class 'LibraryLWJGLOpenAL'
+[03:14:37] [Thread-9/ERROR] (Minecraft) Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[03:14:37] [Thread-9/WARN] (Minecraft) ERROR MESSAGE:
+[03:14:37] [Thread-9/INFO] (Minecraft) Could not locate OpenAL library.
+[03:14:37] [Thread-9/WARN] (Minecraft) STACK TRACE:
+[03:14:37] [Thread-9/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:156)
+[03:14:37] [Thread-9/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:102)
+[03:14:37] [Thread-9/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:206)
+[03:14:37] [Thread-9/INFO] (Minecraft) paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[03:14:37] [Thread-9/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[03:14:37] [Thread-9/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[03:14:37] [Thread-9/INFO] (Minecraft) paulscode.sound.CommandThread.run(CommandThread.java:121)
+[03:14:38] [Sound Library Loader/WARN] (Minecraft) ERROR MESSAGE:
+[03:14:38] [Sound Library Loader/INFO] (Minecraft) Could not locate OpenAL library.
+[03:14:38] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:14:38] [main/INFO] (FML) Max texture size: 16384
+[03:14:38] [Thread-11/INFO] (Minecraft) Switching to No Sound
+[03:14:38] [Thread-11/INFO] (Minecraft) (Silent Mode)
+[03:14:38] [main/INFO] (Minecraft) Created: 512x512 textures-atlas
+[03:14:38] [Sound Library Loader/INFO] (Minecraft) Sound engine started
+[03:14:38] [main/INFO] (mixin) Mixing GuiNewChatAccessor from originclient.core.mixins.json into net.minecraft.client.gui.GuiNewChat
+[03:14:38] [main/INFO] (mixin) Mixing GuiNewChatMixin from originclient.core.mixins.json into net.minecraft.client.gui.GuiNewChat
+[03:14:38] [main/INFO] (mixin) Mixing ChatTimestampMixin from originclient.server.mixins.json into net.minecraft.client.gui.GuiNewChat
+[03:14:38] [main/INFO] (mixin) Mixing GuiPlayerTabOverlayAccessor from originclient.hud.mixins.json into net.minecraft.client.gui.GuiPlayerTabOverlay
+[03:14:38] [main/INFO] (originclient) Seeded new instance from bundled default-mods-config.json
+[03:14:39] [main/INFO] (mixin) Mixing ShaderGroupAccessor from originclient.world.mixins.json into net.minecraft.client.shader.ShaderGroup
+[03:14:39] [main/INFO] (originclient) Origin dark widgets: GuiButton box hook active
+[03:14:39] [main/INFO] (originclient) Origin: window title "Origin 1.8.9 - Player415"
+[03:14:39] [main/INFO] (originclient) Origin: Discord presence started (always on)
+[03:14:39] [main/INFO] (originclient) [OriginAutosave] unsaved options left out: 4 of 96
+[03:14:41] [main/INFO] (originclient) [dev-shots] creating world OriginDevWorld-1798773281066
+[03:14:41] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.8.9
+[03:14:41] [Server thread/INFO] (Minecraft) Generating keypair
+[03:14:41] [Server thread/INFO] (Minecraft) Converting map!
+[03:14:41] [Server thread/INFO] (Minecraft) Scanning folders...
+[03:14:41] [Server thread/INFO] (Minecraft) Total conversion count is 0
+[03:14:41] [Server thread/INFO] (FML) Injecting existing block and item data into this server instance
+[03:14:41] [Server thread/INFO] (FML) Applying holder lookups
+[03:14:41] [Server thread/INFO] (FML) Holder lookups applied
+[03:14:41] [Server thread/INFO] (FML) Loading dimension 0 (Origin Dev World) (net.minecraft.server.integrated.IntegratedServer@1d5ee962)
+[03:14:41] [Server thread/INFO] (FML) Loading dimension 1 (Origin Dev World) (net.minecraft.server.integrated.IntegratedServer@1d5ee962)
+[03:14:41] [Server thread/INFO] (FML) Loading dimension -1 (Origin Dev World) (net.minecraft.server.integrated.IntegratedServer@1d5ee962)
+[03:14:41] [Server thread/INFO] (Minecraft) Preparing start region for level 0
+[03:14:42] [Server thread/INFO] (Minecraft) Preparing spawn area: 10%
+[03:14:43] [Server thread/INFO] (Minecraft) Preparing spawn area: 26%
+[03:14:44] [Server thread/INFO] (Minecraft) Preparing spawn area: 47%
+[03:14:45] [Server thread/INFO] (Minecraft) Preparing spawn area: 73%
+[03:14:46] [Server thread/INFO] (Minecraft) Preparing spawn area: 95%
+[03:14:47] [Server thread/INFO] (Minecraft) Changing view distance to 12, from 10
+[03:14:47] [Netty Local Client IO #0/INFO] (FML) Server protocol version 2
+[03:14:47] [Netty Server IO #1/INFO] (FML) Client protocol version 2
+[03:14:47] [Netty Server IO #1/INFO] (FML) Client attempting to join with 4 mods : originclient@1.8.9,FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[03:14:47] [Netty Local Client IO #0/INFO] (FML) [Netty Local Client IO #0] Client side modded connection established
+[03:14:47] [Server thread/INFO] (FML) [Server thread] Server side modded connection established
+[03:14:47] [Server thread/INFO] (Minecraft) Player415[local:E:b63b3a7b] logged in with entity id 233 at (-171.5, 64.0, 206.5)
+[03:14:47] [Server thread/INFO] (Minecraft) Player415 joined the game
+[03:14:47] [main/INFO] (originclient) Origin: window title "Origin 1.8.9 - Player415 - Singleplayer"
+[03:14:47] [main/INFO] (mixin) Mixing ActiveRenderInfoMixin from originclient.world.mixins.json into net.minecraft.client.renderer.ActiveRenderInfo
+[03:14:48] [main/INFO] (mixin) Mixing NickHiderSkinMixin from originclient.server.mixins.json into net.minecraft.client.network.NetworkPlayerInfo
+[03:14:48] [main/INFO] (mixin) Mixing TileEntityDistanceMixin from originclient.world.mixins.json into net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher
+[03:14:49] [Server thread/WARN] (Minecraft) Can't keep up! Did the system time change, or is the server overloaded? Running 2063ms behind, skipping 41 tick(s)
+[03:14:49] [Server thread/INFO] (Minecraft) 1682 blocks filled
+[03:14:49] [Server thread/INFO] (Minecraft) 361 blocks filled
+[03:14:49] [Server thread/INFO] (Minecraft) 361 blocks filled
+[03:14:49] [Server thread/INFO] (Minecraft) Replaced slot 103 with 1 * [Diamond Helmet]
+[03:14:49] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * [Diamond Chestplate]
+[03:14:49] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * [Diamond Leggings]
+[03:14:49] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * [Diamond Boots]
+[03:14:49] [Server thread/INFO] (Minecraft) Given Resistance (ID 11) * 0 to Player415 for 600 seconds
+[03:14:49] [Server thread/INFO] (Minecraft) Given Fire Resistance (ID 12) * 0 to Player415 for 600 seconds
+[03:14:49] [Server thread/INFO] (Minecraft) Object successfully summoned
+[03:14:49] [Server thread/INFO] (Minecraft) Object successfully summoned
+[03:14:49] [Server thread/INFO] (Minecraft) Object successfully summoned
+[03:15:09] [main/INFO] (mixin) Mixing ScreenshotKeyMixin from originclient.server.mixins.json into net.minecraft.util.ScreenShotHelper
+[03:15:09] [main/INFO] (originclient) [dev-shots] captured world_off_1920x1080.png
+[03:15:12] [main/INFO] (originclient) [dev-shots] captured world_sat_1920x1080.png
+[03:15:14] [main/INFO] (originclient) [dev-shots] captured world_bright_1920x1080.png
+[03:15:21] [main/INFO] (originclient) [dev-shots] captured hud_readouts_1920x1080.png
+[03:15:21] [main/INFO] (originclient) [OriginFrame] hitch 166 ms (avg 53 ms) cause=other
+[03:15:23] [main/INFO] (originclient) [dev-shots] captured hitboxes_1920x1080.png
+[03:15:23] [main/INFO] (originclient) [OriginFrame] hitch 173 ms (avg 53 ms) cause=other
+[03:15:27] [main/INFO] (originclient) [dev-shots] captured weather_rain_1920x1080.png
+[03:15:27] [main/INFO] (originclient) [OriginFrame] hitch 191 ms (avg 54 ms) cause=other
+[03:15:31] [main/INFO] (originclient) [dev-shots] captured weather_snow_1920x1080.png
+[03:15:31] [main/INFO] (originclient) [OriginFrame] hitch 190 ms (avg 51 ms) cause=other
+[03:15:35] [main/INFO] (originclient) [dev-shots] captured motion_blur_1920x1080.png
+[03:15:35] [main/INFO] (originclient) [OriginFrame] hitch 200 ms (avg 73 ms) cause=other (+1 more since last line)
+[03:15:38] [main/INFO] (originclient) [dev-shots] captured nametags_f5_1920x1080.png
+[03:15:38] [main/INFO] (originclient) [dev-shots] feature shots done
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Bessie
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Cow
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Origin Tester
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Killed Pig
+[03:15:38] [Server thread/INFO] (Minecraft) Cleared the inventory of Player415, removing 4 items
+[03:15:38] [Server thread/INFO] (Minecraft) Took all effects from Player415
+[03:15:39] [Server thread/INFO] (Minecraft) Replaced slot 103 with 1 * [Diamond Helmet]
+[03:15:39] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * [Diamond Chestplate]
+[03:15:39] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * [Diamond Leggings]
+[03:15:39] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * [Diamond Boots]
+[03:15:41] [main/INFO] (originclient) [dev-shots] captured armorslots_gui4_1920x1080.png
+[03:15:41] [main/INFO] (originclient) [OriginFrame] hitch 177 ms (avg 68 ms) cause=other (+1 more since last line)
+[03:15:44] [main/INFO] (originclient) [dev-shots] captured armorslots_gui2_1920x1080.png
+[03:15:44] [main/INFO] (originclient) [OriginFrame] hitch 189 ms (avg 60 ms) cause=other
+[03:15:44] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:15:44] [Server thread/INFO] (Minecraft) Replaced slot 103 with 1 * [Diamond Helmet]
+[03:15:47] [main/INFO] (originclient) [dev-shots] captured armorslots_one_missing_percent_1920x1080.png
+[03:15:47] [main/INFO] (originclient) [OriginFrame] hitch 178 ms (avg 60 ms) cause=screen-open HudEditorScreen
+[03:15:49] [main/INFO] (originclient) [dev-shots] captured armorslots_edit_hud_1920x1080.png
+[03:15:49] [main/INFO] (originclient) [OriginFrame] hitch 183 ms (avg 59 ms) cause=screen-open OriginModMenuScreen
+[03:15:52] [main/INFO] (originclient) [dev-shots] captured armorslots_page_1920x1080.png
+[03:15:52] [main/INFO] (originclient) [OriginFrame] hitch 204 ms (avg 67 ms) cause=other (+1 more since last line)
+[03:15:52] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:15:52] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:15:52] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:15:52] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:15:52] [Server thread/INFO] (Minecraft) [Player415: 18 blocks filled]
+[03:15:52] [Server thread/INFO] (Minecraft) 18 blocks filled
+[03:15:52] [Server thread/INFO] (Minecraft) [Player415: 9 blocks filled]
+[03:15:52] [Server thread/INFO] (Minecraft) 9 blocks filled
+[03:15:54] [main/INFO] (originclient) [dev-shots] captured armorslots_match_grass_hand_before_1920x1080.png
+[03:15:54] [main/INFO] (originclient) [OriginFrame] hitch 229 ms (avg 32 ms) cause=other
+[03:15:54] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:15:54] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:15:54] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:15:54] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:15:54] [Server thread/INFO] (Minecraft) No blocks filled
+[03:15:54] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:15:54] [Server thread/INFO] (Minecraft) No blocks filled
+[03:15:54] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass' as Player415
+[03:15:56] [main/INFO] (originclient) [dev-shots] captured armorslots_match_grass_hand_1920x1080.png
+[03:15:56] [main/INFO] (originclient) [OriginFrame] hitch 229 ms (avg 33 ms) cause=other
+[03:15:56] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:15:56] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:15:56] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:15:56] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:15:56] [Server thread/INFO] (Minecraft) No blocks filled
+[03:15:56] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:15:56] [Server thread/INFO] (Minecraft) No blocks filled
+[03:15:56] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass' as Player415
+[03:15:59] [main/INFO] (originclient) [dev-shots] captured armorslots_match_grass_sword_before_1920x1080.png
+[03:15:59] [main/INFO] (originclient) [OriginFrame] hitch 196 ms (avg 30 ms) cause=other
+[03:15:59] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:15:59] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:15:59] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:15:59] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:15:59] [Server thread/INFO] (Minecraft) No blocks filled
+[03:15:59] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:15:59] [Server thread/INFO] (Minecraft) No blocks filled
+[03:15:59] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass' as Player415
+[03:16:01] [main/INFO] (originclient) [dev-shots] captured armorslots_match_grass_sword_1920x1080.png
+[03:16:01] [main/INFO] (originclient) [OriginFrame] hitch 195 ms (avg 28 ms) cause=other
+[03:16:01] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:01] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:01] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:01] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:16:01] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:01] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:01] [Server thread/INFO] (Minecraft) [Player415: 361 blocks filled]
+[03:16:01] [Server thread/INFO] (Minecraft) 361 blocks filled
+[03:16:03] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_hand_before_1920x1080.png
+[03:16:03] [main/INFO] (originclient) [OriginFrame] hitch 182 ms (avg 27 ms) cause=other
+[03:16:03] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:03] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:03] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:03] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:16:03] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:03] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:03] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:03] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow' as Player415
+[03:16:05] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_hand_1920x1080.png
+[03:16:05] [main/INFO] (originclient) [OriginFrame] hitch 183 ms (avg 27 ms) cause=other
+[03:16:05] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:05] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:05] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:05] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:16:05] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:05] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:05] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:05] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow' as Player415
+[03:16:07] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_sword_before_1920x1080.png
+[03:16:07] [main/INFO] (originclient) [OriginFrame] hitch 184 ms (avg 26 ms) cause=other
+[03:16:07] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:07] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:07] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:07] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:16:07] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:07] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:07] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:07] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow' as Player415
+[03:16:10] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_sword_1920x1080.png
+[03:16:10] [main/INFO] (originclient) [OriginFrame] hitch 182 ms (avg 26 ms) cause=other
+[03:16:10] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:10] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:10] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:10] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:16:10] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:10] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:10] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:10] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow' as Player415
+[03:16:12] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_sword_midswing_1920x1080.png
+[03:16:12] [main/INFO] (originclient) [OriginFrame] hitch 187 ms (avg 26 ms) cause=other
+[03:16:12] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:12] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:12] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:12] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:16:12] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:12] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:12] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:12] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow' as Player415
+[03:16:14] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_f5_1920x1080.png
+[03:16:14] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:14] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:14] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:14] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:16:14] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:14] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:14] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:14] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow' as Player415
+[03:16:14] [main/INFO] (originclient) [dev-shots] clear hotbar pack on: true
+[03:16:14] [main/INFO] (Minecraft) Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:Origin Client, origin-dev-clear-hotbar
+[03:16:14] [main/INFO] (Minecraft) SoundSystem shutting down...
+[03:16:14] [main/WARN] (Minecraft) Author: Paul Lamb, www.paulscode.com
+[03:16:14] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:16:15] [Thread-15/INFO] (Minecraft) Initializing LWJGL OpenAL
+[03:16:15] [Thread-15/INFO] (Minecraft) (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+[03:16:15] [Thread-15/ERROR] (Minecraft) Error in class 'LibraryLWJGLOpenAL'
+[03:16:15] [Thread-15/ERROR] (Minecraft) Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[03:16:15] [Thread-15/WARN] (Minecraft) ERROR MESSAGE:
+[03:16:15] [Thread-15/INFO] (Minecraft) Could not locate OpenAL library.
+[03:16:15] [Thread-15/WARN] (Minecraft) STACK TRACE:
+[03:16:15] [Thread-15/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:156)
+[03:16:15] [Thread-15/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:102)
+[03:16:15] [Thread-15/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:206)
+[03:16:15] [Thread-15/INFO] (Minecraft) paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[03:16:15] [Thread-15/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[03:16:15] [Thread-15/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[03:16:15] [Thread-15/INFO] (Minecraft) paulscode.sound.CommandThread.run(CommandThread.java:121)
+[03:16:15] [Sound Library Loader/WARN] (Minecraft) ERROR MESSAGE:
+[03:16:15] [Sound Library Loader/INFO] (Minecraft) Could not locate OpenAL library.
+[03:16:15] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:16:15] [Thread-17/INFO] (Minecraft) Switching to No Sound
+[03:16:15] [Thread-17/INFO] (Minecraft) (Silent Mode)
+[03:16:16] [main/INFO] (FML) Max texture size: 16384
+[03:16:16] [Sound Library Loader/INFO] (Minecraft) Sound engine started
+[03:16:16] [main/INFO] (Minecraft) Created: 512x512 textures-atlas
+[03:16:18] [main/INFO] (originclient) [dev-shots] captured armorslots_match_snow_clear_pack_1920x1080.png
+[03:16:18] [main/INFO] (Minecraft) Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:Origin Client
+[03:16:18] [main/INFO] (Minecraft) SoundSystem shutting down...
+[03:16:19] [main/WARN] (Minecraft) Author: Paul Lamb, www.paulscode.com
+[03:16:19] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:16:19] [Thread-19/INFO] (Minecraft) Initializing LWJGL OpenAL
+[03:16:19] [Thread-19/INFO] (Minecraft) (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+[03:16:19] [Thread-19/ERROR] (Minecraft) Error in class 'LibraryLWJGLOpenAL'
+[03:16:19] [Thread-19/ERROR] (Minecraft) Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[03:16:19] [Thread-19/WARN] (Minecraft) ERROR MESSAGE:
+[03:16:19] [Thread-19/INFO] (Minecraft) Could not locate OpenAL library.
+[03:16:19] [Thread-19/WARN] (Minecraft) STACK TRACE:
+[03:16:19] [Thread-19/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:156)
+[03:16:19] [Thread-19/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:102)
+[03:16:19] [Thread-19/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:206)
+[03:16:19] [Thread-19/INFO] (Minecraft) paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[03:16:19] [Thread-19/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[03:16:19] [Thread-19/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[03:16:19] [Thread-19/INFO] (Minecraft) paulscode.sound.CommandThread.run(CommandThread.java:121)
+[03:16:19] [Sound Library Loader/WARN] (Minecraft) ERROR MESSAGE:
+[03:16:19] [Sound Library Loader/INFO] (Minecraft) Could not locate OpenAL library.
+[03:16:19] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[03:16:20] [Thread-21/INFO] (Minecraft) Switching to No Sound
+[03:16:20] [Thread-21/INFO] (Minecraft) (Silent Mode)
+[03:16:20] [main/INFO] (FML) Max texture size: 16384
+[03:16:20] [Sound Library Loader/INFO] (Minecraft) Sound engine started
+[03:16:20] [main/INFO] (Minecraft) Created: 512x512 textures-atlas
+[03:16:20] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:20] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:20] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:20] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:16:20] [Server thread/INFO] (Minecraft) No blocks filled
+[03:16:20] [Server thread/INFO] (Minecraft) Failed to execute 'fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air' as Player415
+[03:16:21] [Server thread/INFO] (Minecraft) [Player415: 1154 blocks filled]
+[03:16:21] [Server thread/INFO] (Minecraft) 1154 blocks filled
+[03:16:22] [main/INFO] (originclient) [dev-shots] captured armorslots_match_dark_hand_before_1920x1080.png
+[03:16:22] [main/INFO] (originclient) [OriginFrame] hitch 203 ms (avg 29 ms) cause=other
+[03:16:22] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:22] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:22] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:22] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:16:23] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:23] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:23] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:23] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:25] [main/INFO] (originclient) [dev-shots] captured armorslots_match_dark_hand_1920x1080.png
+[03:16:25] [main/INFO] (originclient) [OriginFrame] hitch 232 ms (avg 28 ms) cause=other
+[03:16:25] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:25] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:25] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:25] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:16:25] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:25] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:25] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:25] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:27] [main/INFO] (originclient) [dev-shots] captured armorslots_match_dark_sword_before_1920x1080.png
+[03:16:27] [main/INFO] (originclient) [OriginFrame] hitch 270 ms (avg 36 ms) cause=other
+[03:16:27] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:27] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:27] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:27] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * [Diamond Sword]
+[03:16:27] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:27] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:27] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:27] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:29] [main/INFO] (originclient) [dev-shots] captured armorslots_match_dark_sword_1920x1080.png
+[03:16:29] [main/INFO] (originclient) [OriginFrame] hitch 286 ms (avg 32 ms) cause=screen-open HudEditorScreen
+[03:16:29] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * Air
+[03:16:29] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * Air
+[03:16:29] [Server thread/INFO] (Minecraft) Replaced slot 100 with 1 * Air
+[03:16:29] [Server thread/INFO] (Minecraft) Could not replace slot 99 with 1 * Air
+[03:16:29] [Server thread/INFO] (Minecraft) [Player415: 793 blocks filled]
+[03:16:29] [Server thread/INFO] (Minecraft) 793 blocks filled
+[03:16:29] [Server thread/INFO] (Minecraft) [Player415: 361 blocks filled]
+[03:16:29] [Server thread/INFO] (Minecraft) 361 blocks filled
+[03:16:29] [Server thread/INFO] (Minecraft) Replaced slot 102 with 1 * [Diamond Chestplate]
+[03:16:29] [Server thread/INFO] (Minecraft) Replaced slot 101 with 1 * [Diamond Leggings]
+[03:16:31] [main/INFO] (originclient) [dev-shots] strip after click without moving: memory null, file none
+[03:16:31] [main/INFO] (originclient) [dev-shots] strip after 1 px jitter: memory null, file none
+[03:16:33] [main/INFO] (originclient) [dev-shots] captured armorslots_clicked_then_narrower_1920x1080.png
+[03:16:33] [main/INFO] (originclient) [OriginFrame] hitch 259 ms (avg 56 ms) cause=screen-open HudEditorScreen
+[03:16:36] [main/INFO] (originclient) [dev-shots] strip after nudged 12 right, 9 up: memory [7.0, 108.39999999999998, -7.800000000000011, 1.0, 0.0], file [7.0,108.39999999999998,-7.800000000000011,1.0,0.0]
+[03:16:38] [main/INFO] (originclient) [dev-shots] captured armorslots_nudged_1920x1080.png
+[03:16:38] [main/INFO] (originclient) [OriginFrame] hitch 266 ms (avg 62 ms) cause=other
+[03:16:40] [main/INFO] (originclient) [dev-shots] captured armorslots_nudged_then_narrower_1920x1080.png
+[03:16:40] [main/INFO] (originclient) [OriginFrame] hitch 287 ms (avg 65 ms) cause=screen-open HudEditorScreen
+[03:16:42] [main/INFO] (originclient) [dev-shots] strip after dragged to the bottom edge: memory [7.0, 108.39999999999998, 0.0, 1.0, 0.0], file [7.0,108.39999999999998,0.0,1.0,0.0]
+[03:16:44] [main/INFO] (originclient) [dev-shots] captured armorslots_dragged_back_down_1920x1080.png
+[03:16:44] [main/INFO] (originclient) [OriginFrame] hitch 294 ms (avg 68 ms) cause=screen-open HudEditorScreen
+[03:16:46] [main/INFO] (originclient) [dev-shots] strip after Esc while resizing: memory [7.0, 108.39999999999998, 0.0, 1.3919957673315226, 0.0], file [7.0,108.39999999999998,0.0,1.3919957673315226,0.0]
+[03:16:46] [main/INFO] (originclient) [dev-shots] strip after R: memory null, file none
+[03:16:46] [main/INFO] (originclient) [dev-shots] strip after biggest by handle at 480 wide, box [338.0, 214.58536585365854, 142.0, 55.41463414634146]: memory [7.0, 98.0, 0.0, 1.7317073170731707, 0.0], file [7.0,98.0,0.0,1.7317073170731707,0.0]
+[03:16:46] [main/INFO] (originclient) [dev-shots] strip after biggest by wheel, box [338.0, 214.58536585365854, 142.0, 55.41463414634146]: memory [7.0, 98.0, 0.0, 1.7317073170731707, 0.0], file [7.0,98.0,0.0,1.7317073170731707,0.0]
+[03:16:49] [main/INFO] (originclient) [dev-shots] captured armorslots_biggest_1920x1080.png
+[03:16:49] [main/INFO] (originclient) [dev-shots] armor slots shots done
+[03:16:49] [Server thread/INFO] (Minecraft) Cleared the inventory of Player415, removing 3 items
+[03:16:51] [main/INFO] (originclient) [dev-shots] captured fit_hat-headband_back_1920x1080.png
+[03:16:53] [main/INFO] (originclient) [dev-shots] captured fit_hat-headband_side90_1920x1080.png
+[03:16:54] [main/INFO] (originclient) [dev-shots] captured fit_hat-headband_side270_1920x1080.png
+[03:16:56] [main/INFO] (originclient) [dev-shots] captured fit_hat-headband_front_1920x1080.png
+[03:16:58] [main/INFO] (originclient) [dev-shots] captured fit_hat-headband_back35_1920x1080.png
+[03:16:59] [main/INFO] (originclient) [dev-shots] captured fit_hat-visor_back_1920x1080.png
+[03:17:01] [main/INFO] (originclient) [dev-shots] captured fit_hat-visor_side90_1920x1080.png
+[03:17:03] [main/INFO] (originclient) [dev-shots] captured fit_hat-visor_side270_1920x1080.png
+[03:17:04] [main/INFO] (originclient) [dev-shots] captured fit_hat-visor_front_1920x1080.png
+[03:17:06] [main/INFO] (originclient) [dev-shots] captured fit_hat-visor_back35_1920x1080.png
+[03:17:09] [main/INFO] (originclient) [dev-shots] captured fit_hat-headband_side90-nolayer_1920x1080.png
+[03:17:09] [main/INFO] (originclient) [dev-shots] fit shots done
+[03:17:09] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[03:17:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Dev World'/Overworld
+[03:17:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Dev World'/Nether
+[03:17:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Dev World'/The End
+[03:17:11] [main/INFO] (originclient) [dev-shots] captured pause_1920x1080.png
+[03:17:11] [main/INFO] (originclient) [dev-shots] leave prompt: disconnect click opened GuiYesNo
+[03:17:12] [main/INFO] (originclient) [dev-shots] captured leave_prompt_1920x1080.png
+[03:17:13] [main/INFO] (originclient) [dev-shots] leave prompt: Esc went to GuiIngameMenu (want GuiIngameMenu)
+[03:17:13] [main/INFO] (mixin) Mixing GuiTextFieldMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiTextField
+[03:17:15] [main/INFO] (originclient) [dev-shots] captured inventory_1920x1080.png
+[03:17:17] [main/INFO] (originclient) [dev-shots] captured cosmetics_world_1920x1080.png
+[03:17:20] [main/INFO] (originclient) [dev-shots] captured party_world_1920x1080.png
+[03:17:20] [main/INFO] (originclient) [dev-shots] done — world set in /home/runner/work/_temp/shots
+[03:17:20] [main/INFO] (Minecraft) Stopping!
+[03:17:20] [Server thread/INFO] (Minecraft) Stopping server
+[03:17:20] [Server thread/INFO] (Minecraft) Saving players
+[03:17:20] [Server thread/INFO] (Minecraft) Saving worlds
+[03:17:20] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Dev World'/Overworld
+[03:17:20] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Dev World'/Nether
+[03:17:20] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Dev World'/The End
+[03:17:21] [Server thread/INFO] (FML) Unloading dimension 0
+[03:17:21] [Server thread/INFO] (FML) Unloading dimension -1
+[03:17:21] [Server thread/INFO] (FML) Unloading dimension 1
+[03:17:21] [Server thread/INFO] (FML) Applying holder lookups
+[03:17:21] [Server thread/INFO] (FML) Holder lookups applied
+[03:17:21] [main/INFO] (Minecraft) SoundSystem shutting down...
+[03:17:21] [main/WARN] (Minecraft) Author: Paul Lamb, www.paulscode.com
+
+BUILD SUCCESSFUL in 3m 13s
+8 actionable tasks: 7 executed, 1 up-to-date

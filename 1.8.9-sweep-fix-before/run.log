@@ -1,0 +1,799 @@
+Picked up JAVA_TOOL_OPTIONS:  -Dmixin.debug.verbose=true -Dorigin.handoff=0123456789abcdef0123456789abcdef
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Essential Loom: 1.3.12
+Could not find Forge run template with name 'client'
+
+> Task :compileJava
+Picked up JAVA_TOOL_OPTIONS:  -Dmixin.debug.verbose=true -Dorigin.handoff=0123456789abcdef0123456789abcdef
+/home/runner/work/originclient/originclient/src/mods/versions/1.8.9/src/main/java/com/origin/client/client/OriginDevShots.java:351: warning: Unsafe is internal proprietary API and may be removed in a future release
+			sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+			        ^
+/home/runner/work/originclient/originclient/src/mods/versions/1.8.9/src/main/java/com/origin/client/client/OriginDevShots.java:351: warning: Unsafe is internal proprietary API and may be removed in a future release
+			sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+			                             ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 warnings
+
+> Task :processResources
+> Task :classes
+> Task :generateDLIConfig
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :configureLaunch
+> Task :downloadAssets UP-TO-DATE
+> Task :extractNatives
+> Task :configureClientLaunch
+
+> Task :runClient
+Picked up JAVA_TOOL_OPTIONS:  -Dmixin.debug.verbose=true -Dorigin.handoff=0123456789abcdef0123456789abcdef
+[02:00:19] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Loading tweak class name org.spongepowered.asm.launch.MixinTweaker
+[02:00:19] [main/INFO] (mixin) SpongePowered MIXIN Subsystem Version=0.7.11 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.7.11-SNAPSHOT/7a670207bdb97db418118ad1e9bb42424ff3776d/mixin-0.7.11-SNAPSHOT.jar Service=LaunchWrapper Env=CLIENT
+/*************************************************************************************************************************************************************************************************************************/
+/*                                                                                    SpongePowered MIXIN (Verbose debugging enabled)                                                                                    */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                         Code source : file:/home/runner/.gradle/caches/modules-2/files-2.1/org.spongepowered/mixin/0.7.11-SNAPSHOT/7a670207bdb97db418118ad1e9bb42424ff3776d/mixin-0.7.11-SNAPSHOT.jar */
+/*                                    Internal Version : 0.7.11                                                                                                                                                          */
+/*                                    Java 8 Supported : true                                                                                                                                                            */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                        Service Name : LaunchWrapper                                                                                                                                                   */
+/*                                       Service Class : org.spongepowered.asm.service.mojang.MixinServiceLaunchWrapper                                                                                                  */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                         mixin.debug : <false>                                                                                                                                                         */
+/*                                  mixin.debug.export : - <false>                                                                                                                                                       */
+/*                           mixin.debug.export.filter : - - <null>                                                                                                                                                      */
+/*                        mixin.debug.export.decompile : - - <false>                                                                                                                                                     */
+/*                  mixin.debug.export.decompile.async : - - - <false>                                                                                                                                                   */
+/* mixin.debug.export.decompile.mergeGenericSignatures : - - - <false>                                                                                                                                                   */
+/*                                  mixin.debug.verify : - <false>                                                                                                                                                       */
+/*                                 mixin.debug.verbose : - <true>                                                                                                                                                        */
+/*                         mixin.debug.countInjections : - <false>                                                                                                                                                       */
+/*                                  mixin.debug.strict : - <false>                                                                                                                                                       */
+/*                           mixin.debug.strict.unique : - - <false>                                                                                                                                                     */
+/*                          mixin.debug.strict.targets : - - <false>                                                                                                                                                     */
+/*                                mixin.debug.profiler : - <false>                                                                                                                                                       */
+/*                           mixin.dumpTargetOnFailure : <false>                                                                                                                                                         */
+/*                                        mixin.checks : <false>                                                                                                                                                         */
+/*                             mixin.checks.interfaces : - <false>                                                                                                                                                       */
+/*                      mixin.checks.interfaces.strict : - - <false>                                                                                                                                                     */
+/*                             mixin.ignoreConstraints : <false>                                                                                                                                                         */
+/*                                       mixin.hotSwap : <false>                                                                                                                                                         */
+/*                                           mixin.env : <false>                                                                                                                                                         */
+/*                                       mixin.env.obf : - <false>                                                                                                                                                       */
+/*                             mixin.env.disableRefMap : - <false>                                                                                                                                                       */
+/*                               mixin.env.remapRefMap : - <true>                                                                                                                                                        */
+/*                       mixin.env.refMapRemappingFile : - <>                                                                                                                                                            */
+/*                        mixin.env.refMapRemappingEnv : - <searge>                                                                                                                                                      */
+/*                      mixin.env.allowPermissiveMatch : - <false>                                                                                                                                                       */
+/*                            mixin.env.ignoreRequired : - <false>                                                                                                                                                       */
+/*                               mixin.env.compatLevel : - <false>                                                                                                                                                       */
+/*                          mixin.env.shiftByViolation : - <warn>                                                                                                                                                        */
+/*                      mixin.initialiserInjectionMode : <default>                                                                                                                                                       */
+/*************************************************************************************************************************************************************************************************************************/
+/*                                       Detected Side : CLIENT                                                                                                                                                          */
+/*************************************************************************************************************************************************************************************************************************/
+[02:00:19] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[02:00:19] [main/INFO] (FML) Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[02:00:19] [main/INFO] (FML) Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.0.0-1024-azure, installed at /home/runner/.gradle/jdks/temurin-8-amd64-linux/jdk8u514-b01/jre
+[02:00:19] [main/INFO] (FML) Managed to load a deobfuscated Minecraft name- we are in a deobfuscated environment. Skipping runtime deobfuscation
+[02:00:19] [main/INFO] (LaunchWrapper) Calling tweak class org.spongepowered.asm.launch.MixinTweaker
+[02:00:19] [main/INFO] (mixin) Compatibility level set to JAVA_8
+[02:00:19] [main/INFO] (mixin) Preparing mixins for MixinEnvironment[PREINIT]
+[02:00:19] [main/INFO] (mixin) Initialised Mixin FML Remapper Adapter with net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper@311bf055
+[02:00:19] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Loading tweak class name org.spongepowered.asm.mixin.EnvironmentStateTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[02:00:19] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[02:00:20] [main/ERROR] (FML) The binary patch set is missing. Either you are in a development environment, or things are not going to work!
+[02:00:20] [main/ERROR] (FML) FML appears to be missing any signature data. This is not a good thing
+[02:00:20] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[02:00:20] [main/INFO] (LaunchWrapper) Calling tweak class org.spongepowered.asm.mixin.EnvironmentStateTweaker
+[02:00:20] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[02:00:20] [main/INFO] (mixin) Preparing mixins for MixinEnvironment[INIT]
+[02:00:20] [main/INFO] (LaunchWrapper) Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[02:00:20] [main/INFO] (LaunchWrapper) Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[02:00:20] [main/INFO] (mixin) Preparing mixins for MixinEnvironment[DEFAULT]
+[02:00:20] [main/INFO] (mixin) Selecting config originclient.core.mixins.json
+[02:00:20] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[02:00:20] [main/INFO] (mixin) Selecting config originclient.menus.mixins.json
+[02:00:20] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[02:00:20] [main/INFO] (mixin) Selecting config originclient.hud.mixins.json
+[02:00:20] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[02:00:20] [main/INFO] (mixin) Selecting config originclient.world.mixins.json
+[02:00:20] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[02:00:20] [main/INFO] (mixin) Selecting config originclient.social.mixins.json
+[02:00:20] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[02:00:20] [main/INFO] (mixin) Selecting config originclient.server.mixins.json
+[02:00:20] [main/INFO] (mixin) Remapping refMap mixins.originclient.refmap.json using /home/runner/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/mappings-srg-named.srg
+[02:00:20] [main/INFO] (mixin) Preparing originclient.core.mixins.json (7)
+[02:00:21] [main/INFO] (mixin) Preparing originclient.menus.mixins.json (22)
+[02:00:21] [main/INFO] (mixin) Preparing originclient.hud.mixins.json (4)
+[02:00:21] [main/INFO] (mixin) Preparing originclient.world.mixins.json (35)
+[02:00:21] [main/INFO] (mixin) Preparing originclient.social.mixins.json (3)
+[02:00:21] [main/INFO] (mixin) Preparing originclient.server.mixins.json (6)
+[02:00:21] [main/INFO] (mixin) Prepared 77 mixins in 0.830 sec (10.8ms avg) (40ms load, 544ms transform, 0ms plugin)
+[02:00:21] [main/INFO] (LaunchWrapper) Launching wrapped minecraft {net.minecraft.client.main.Main}
+[02:00:21] [main/INFO] (mixin) Mixing MinecraftResizeInvoker from originclient.menus.mixins.json into net.minecraft.client.Minecraft
+[02:00:21] [main/INFO] (mixin) Mixing MinecraftSplashScreenMixin from originclient.menus.mixins.json into net.minecraft.client.Minecraft
+[02:00:21] [main/INFO] (mixin) Mixing MinecraftWorldLoadMixin from originclient.menus.mixins.json into net.minecraft.client.Minecraft
+[02:00:21] [main/INFO] (mixin) Mixing ScreenBenchMixin from originclient.world.mixins.json into net.minecraft.client.Minecraft
+[02:00:21] [main/INFO] (mixin) Mixing OldAnimationsKeysMixin from originclient.world.mixins.json into net.minecraft.client.Minecraft
+[02:00:21] [main/INFO] (mixin) Mixing MinecraftFramerateMixin from originclient.world.mixins.json into net.minecraft.client.Minecraft
+[02:00:22] [main/INFO] (mixin) Mixing WorldTimeMixin from originclient.world.mixins.json into net.minecraft.world.World
+[02:00:22] [main/INFO] (mixin) Mixing WorldWeatherMixin from originclient.world.mixins.json into net.minecraft.world.World
+[02:00:22] [main/INFO] (mixin) Mixing GuiIngameTitleAccessor from originclient.hud.mixins.json into net.minecraft.client.gui.GuiIngame
+[02:00:22] [main/INFO] (mixin) Mixing HypixelBedwarsGuiMixin from originclient.server.mixins.json into net.minecraft.client.gui.GuiIngame
+[02:00:22] [main/INFO] (mixin) Mixing GuiIngameScoreboardMixin from originclient.hud.mixins.json into net.minecraft.client.gui.GuiIngame
+[02:00:22] [main/INFO] (mixin) Mixing GuiIngameForgeTitlesMixin from originclient.hud.mixins.json into net.minecraftforge.client.GuiIngameForge
+[02:00:22] [main/INFO] (mixin) Mixing GuiScreenAccessor from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreen
+[02:00:22] [main/INFO] (mixin) Mixing GuiScreenBackgroundMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreen
+[02:00:22] [main/INFO] (mixin) Mixing EntityLivingBaseLookMixin from originclient.core.mixins.json into net.minecraft.entity.EntityLivingBase
+[02:00:22] [main/INFO] (mixin) Mixing FreelookTurnMixin from originclient.world.mixins.json into net.minecraft.entity.Entity
+[02:00:22] [main/INFO] (mixin) Mixing CosmeticCapeMixin from originclient.social.mixins.json into net.minecraft.client.entity.AbstractClientPlayer
+[02:00:22] [main/INFO] (mixin) Mixing InventoryEffectRendererMixin from originclient.menus.mixins.json into net.minecraft.client.renderer.InventoryEffectRenderer
+[02:00:23] [main/INFO] (STDOUT) [net.minecraft.client.main.Main:main:57]: Completely ignored arguments: [originclient.hud.mixins.json, originclient.social.mixins.json, originclient.menus.mixins.json, , --mixin, originclient.server.mixins.json, originclient.core.mixins.json, ]
+[02:00:23] [main/INFO] (mixin) Mixing MinecraftServerProgressMixin from originclient.menus.mixins.json into net.minecraft.server.MinecraftServer
+[02:00:23] [main/INFO] (Minecraft) Setting user: Player318
+[02:00:23] [main/INFO] (mixin) Mixing IntegratedServerShutdownMixin from originclient.core.mixins.json into net.minecraft.server.integrated.IntegratedServer
+[02:00:23] [main/INFO] (mixin) Mixing IntegratedServerLanMixin from originclient.social.mixins.json into net.minecraft.server.integrated.IntegratedServer
+[02:00:23] [main/WARN] (FML) =============================================================
+[02:00:23] [main/WARN] (FML) MOD HAS DIRECT REFERENCE System.exit() THIS IS NOT ALLOWED REROUTING TO FML!
+[02:00:23] [main/WARN] (FML) Offendor: com/twelvemonkeys/imageio/ImageReaderBase.main([Ljava/lang/String;)V
+[02:00:23] [main/WARN] (FML) Use FMLCommonHandler.exitJava instead
+[02:00:23] [main/WARN] (FML) =============================================================
+[02:00:25] [main/INFO] (mixin) Mixing GameSettingsZoomMixin from originclient.world.mixins.json into net.minecraft.client.settings.GameSettings
+[02:00:25] [main/INFO] (mixin) Mixing KeyBindingMixin from originclient.core.mixins.json into net.minecraft.client.settings.KeyBinding
+[02:00:25] [main/INFO] (mixin) Mixing OldAnimationsKeyBindingMixin from originclient.world.mixins.json into net.minecraft.client.settings.KeyBinding
+[02:00:25] [main/INFO] (Minecraft) LWJGL Version: 2.9.4
+[02:00:28] [main/INFO] (mixin) Mixing SplashProgressMixin from originclient.menus.mixins.json into net.minecraftforge.fml.client.SplashProgress
+[02:00:28] [main/INFO] (mixin) Mixing ReloadProgressMixin from originclient.menus.mixins.json into net.minecraft.client.resources.SimpleReloadableResourceManager
+[02:00:28] [main/INFO] (mixin) Mixing ReloadPumpMixin from originclient.menus.mixins.json into net.minecraftforge.fml.common.ProgressManager$ProgressBar
+[02:00:28] [main/INFO] (mixin) Mixing ForgeLoadingPumpMixin from originclient.menus.mixins.json into net.minecraftforge.fml.client.FMLClientHandler
+[02:00:28] [main/INFO] (mixin) Mixing PackIconMixin from originclient.world.mixins.json into net.minecraft.client.resources.AbstractResourcePack
+[02:00:28] [main/INFO] (FML) Could not load splash.properties, will create a default one
+[02:00:29] [main/INFO] (originclient) Origin startup loading screen is up (FML splash off)
+[02:00:29] [main/INFO] (FML) MinecraftForge v11.15.1.2318 Initialized
+[02:00:29] [main/INFO] (FML) Replaced 229 ore recipies
+[02:00:29] [main/INFO] (FML) Found 0 mods from the command line. Injecting into mod discoverer
+[02:00:29] [main/INFO] (FML) Searching /home/runner/work/originclient/originclient/src/mods/versions/1.8.9/run/mods for mods
+[02:00:31] [main/INFO] (FML) Forge Mod Loader has identified 4 mods to load
+[02:00:31] [main/INFO] (FML) Attempting connection with missing mods [mcp, FML, Forge, originclient] at CLIENT
+[02:00:31] [main/INFO] (FML) Attempting connection with missing mods [mcp, FML, Forge, originclient] at SERVER
+[02:00:32] [main/INFO] (originclient) origin-handoff 0123456789abcdef0123456789abcdef hello
+[02:00:32] [main/INFO] (originclient) origin-handoff 0123456789abcdef0123456789abcdef loading
+[02:00:32] [main/INFO] (Minecraft) Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:Origin Client
+[02:00:32] [main/INFO] (FML) Processing ObjectHolder annotations
+[02:00:32] [main/INFO] (FML) Found 384 ObjectHolder annotations
+[02:00:32] [main/INFO] (FML) Identifying ItemStackHolder annotations
+[02:00:32] [main/INFO] (FML) Found 0 ItemStackHolder annotations
+[02:00:32] [main/INFO] (FML) Configured a dormant chunk cache size of 0
+[02:00:32] [Forge Version Check/INFO] (ForgeVersionCheck) [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[02:00:32] [main/INFO] (FML) Applying holder lookups
+[02:00:32] [main/INFO] (FML) Holder lookups applied
+[02:00:32] [main/INFO] (FML) Injecting itemstacks
+[02:00:32] [main/INFO] (FML) Itemstack injection complete
+[02:00:32] [main/INFO] (mixin) Mixing TextureManagerDarkWidgetsMixin from originclient.menus.mixins.json into net.minecraft.client.renderer.texture.TextureManager
+[02:00:32] [main/INFO] (STDOUT) [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[02:00:32] [main/ERROR] (Minecraft) Couldn't initialize twitch stream
+[02:00:32] [main/INFO] (mixin) Mixing SoundChangerMixin from originclient.world.mixins.json into net.minecraft.client.audio.SoundManager
+[02:00:32] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[02:00:32] [Thread-4/INFO] (Minecraft) Initializing LWJGL OpenAL
+[02:00:32] [Thread-4/INFO] (Minecraft) (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[02:00:32] [main/INFO] (mixin) Mixing FontShadowMixin from originclient.world.mixins.json into net.minecraft.client.gui.FontRenderer
+[02:00:32] [main/INFO] (mixin) Mixing NickHiderTextMixin from originclient.server.mixins.json into net.minecraft.client.gui.FontRenderer
+[02:00:32] [main/INFO] (mixin) Mixing MouseHelperRawMixin from originclient.core.mixins.json into net.minecraft.util.MouseHelper
+[02:00:32] [main/INFO] (mixin) Mixing MouseHelperUngrabMixin from originclient.core.mixins.json into net.minecraft.util.MouseHelper
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+[02:00:32] [Thread-4/ERROR] (Minecraft) Error in class 'LibraryLWJGLOpenAL'
+[02:00:32] [Thread-4/ERROR] (Minecraft) Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[02:00:32] [Thread-4/WARN] (Minecraft) ERROR MESSAGE:
+[02:00:32] [Thread-4/INFO] (Minecraft) Could not locate OpenAL library.
+[02:00:32] [Thread-4/WARN] (Minecraft) STACK TRACE:
+[02:00:32] [Thread-4/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:156)
+[02:00:32] [Thread-4/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:102)
+[02:00:32] [Thread-4/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:206)
+[02:00:32] [Thread-4/INFO] (Minecraft) paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[02:00:32] [Thread-4/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[02:00:32] [Thread-4/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[02:00:32] [Thread-4/INFO] (Minecraft) paulscode.sound.CommandThread.run(CommandThread.java:121)
+[02:00:33] [Sound Library Loader/WARN] (Minecraft) ERROR MESSAGE:
+[02:00:33] [Sound Library Loader/INFO] (Minecraft) Could not locate OpenAL library.
+[02:00:33] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[02:00:33] [Thread-6/INFO] (Minecraft) Switching to No Sound
+[02:00:33] [Thread-6/INFO] (Minecraft) (Silent Mode)
+[02:00:33] [Sound Library Loader/INFO] (Minecraft) Sound engine started
+[02:00:34] [main/INFO] (FML) Max texture size: 16384
+[02:00:34] [main/INFO] (Minecraft) Created: 16x16 textures-atlas
+[02:00:35] [main/INFO] (mixin) Mixing GlintColorizerMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderItem
+[02:00:35] [main/INFO] (mixin) Mixing RenderItemInvoker from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderItem
+[02:00:35] [main/INFO] (mixin) Mixing ShinyPotsMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderItem
+[02:00:35] [main/INFO] (mixin) Mixing RenderManagerMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderManager
+[02:00:35] [main/INFO] (mixin) Mixing NametagLabelMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.Render
+[02:00:35] [main/INFO] (mixin) Mixing HitColorMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RendererLivingEntity
+[02:00:35] [main/INFO] (mixin) Mixing LivingNametagMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RendererLivingEntity
+[02:00:35] [main/INFO] (mixin) Mixing OldAnimationsHandLayerMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.layers.LayerHeldItem
+[02:00:35] [main/INFO] (mixin) Mixing ArmorGlintMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.layers.LayerArmorBase
+[02:00:35] [main/INFO] (mixin) Mixing RenderEntityItemMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderEntityItem
+[02:00:35] [main/INFO] (mixin) Mixing TntCountdownMixin from originclient.world.mixins.json into net.minecraft.client.renderer.entity.RenderTNTPrimed
+[02:00:35] [main/INFO] (mixin) Mixing CapePhysicsMixin from originclient.social.mixins.json into net.minecraft.client.renderer.entity.layers.LayerCape
+[02:00:35] [main/INFO] (mixin) Mixing OldAnimationsHandMixin from originclient.world.mixins.json into net.minecraft.client.renderer.ItemRenderer
+[02:00:35] [main/INFO] (mixin) Mixing FreelookCameraMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[02:00:35] [main/INFO] (mixin) Mixing FullbrightMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[02:00:35] [main/INFO] (mixin) Mixing HurtCamMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[02:00:35] [main/INFO] (mixin) Mixing WeatherRenderMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[02:00:35] [main/INFO] (mixin) Mixing ZoomFovMixin from originclient.world.mixins.json into net.minecraft.client.renderer.EntityRenderer
+[02:00:35] [main/INFO] (mixin) Mixing FreelookTerrainMixin from originclient.world.mixins.json into net.minecraft.client.renderer.RenderGlobal
+[02:00:35] [main/INFO] (mixin) Mixing GuiAchievementAccessor from originclient.menus.mixins.json into net.minecraft.client.gui.achievement.GuiAchievement
+[02:00:35] [main/INFO] (mixin) Mixing GuiAchievementMixin from originclient.menus.mixins.json into net.minecraft.client.gui.achievement.GuiAchievement
+[02:00:35] [main/INFO] (mixin) Mixing ParticleSpawnMixin from originclient.world.mixins.json into net.minecraft.client.particle.EffectRenderer
+[02:00:35] [main/INFO] (mixin) Mixing ParticleScaleMixin from originclient.world.mixins.json into net.minecraft.client.particle.EntityFX
+[02:00:35] [main/INFO] (originclient) Origin Client initializing
+[02:00:36] [main/INFO] (mixin) Mixing GuiScreenResourcePacksAccessor from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreenResourcePacks
+[02:00:36] [main/INFO] (mixin) Mixing GuiScreenWorkingMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiScreenWorking
+[02:00:36] [main/INFO] (mixin) Mixing GuiDownloadTerrainMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiDownloadTerrain
+[02:00:36] [main/INFO] (mixin) Mixing GuiButtonMixin from originclient.menus.mixins.json into net.minecraft.client.gui.GuiButton
+[02:00:36] [main/INFO] (originclient) Origin hooks registered: MenuHooks
+[02:00:36] [main/INFO] (originclient) Origin hooks registered: ModMenuHooks
+[02:00:36] [main/INFO] (originclient) Origin hooks registered: HudHooks
+[02:00:36] [main/INFO] (originclient) Origin hooks registered: WorldHooks
+[02:00:36] [main/INFO] (mixin) Mixing GuiConnectingMixin from originclient.menus.mixins.json into net.minecraft.client.multiplayer.GuiConnecting
+[02:00:36] [main/INFO] (originclient) Origin hooks registered: SocialHooks
+[02:00:36] [main/INFO] (originclient) Origin hooks registered: ServerHooks
+[02:00:36] [main/INFO] (FML) Injecting itemstacks
+[02:00:36] [main/INFO] (FML) Itemstack injection complete
+[02:00:36] [main/INFO] (mixin) Mixing BiomeSnowMixin from originclient.world.mixins.json into net.minecraft.world.biome.BiomeGenBase
+[02:00:36] [main/INFO] (FML) Forge Mod Loader has successfully loaded 4 mods
+[02:00:36] [main/INFO] (Minecraft) Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:Origin Client
+[02:00:36] [main/INFO] (Minecraft) SoundSystem shutting down...
+[02:00:36] [main/WARN] (Minecraft) Author: Paul Lamb, www.paulscode.com
+[02:00:36] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[02:00:36] [Origin Cosmetics/INFO] (mixin) Mixing NickHiderLobbyMixin from originclient.server.mixins.json into net.minecraft.scoreboard.ScorePlayerTeam
+[02:00:36] [Thread-8/INFO] (Minecraft) Initializing LWJGL OpenAL
+[02:00:36] [Thread-8/INFO] (Minecraft) (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': No such file or directory
+[02:00:36] [Thread-8/ERROR] (Minecraft) Error in class 'LibraryLWJGLOpenAL'
+[02:00:36] [Thread-8/ERROR] (Minecraft) Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[02:00:36] [Thread-8/WARN] (Minecraft) ERROR MESSAGE:
+[02:00:36] [Thread-8/INFO] (Minecraft) Could not locate OpenAL library.
+[02:00:36] [Thread-8/WARN] (Minecraft) STACK TRACE:
+[02:00:36] [Thread-8/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:156)
+[02:00:36] [Thread-8/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:102)
+[02:00:36] [Thread-8/INFO] (Minecraft) org.lwjgl.openal.AL.create(AL.java:206)
+[02:00:36] [Thread-8/INFO] (Minecraft) paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[02:00:36] [Thread-8/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[02:00:36] [Thread-8/INFO] (Minecraft) paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[02:00:36] [Thread-8/INFO] (Minecraft) paulscode.sound.CommandThread.run(CommandThread.java:121)
+[02:00:37] [Sound Library Loader/WARN] (Minecraft) ERROR MESSAGE:
+[02:00:37] [Sound Library Loader/INFO] (Minecraft) Could not locate OpenAL library.
+[02:00:37] [Sound Library Loader/INFO] (Minecraft) Starting up SoundSystem...
+[02:00:37] [Thread-10/INFO] (Minecraft) Switching to No Sound
+[02:00:37] [Thread-10/INFO] (Minecraft) (Silent Mode)
+[02:00:37] [Sound Library Loader/INFO] (Minecraft) Sound engine started
+[02:00:38] [main/INFO] (FML) Max texture size: 16384
+[02:00:38] [main/INFO] (Minecraft) Created: 512x512 textures-atlas
+[02:00:39] [main/INFO] (mixin) Mixing GuiNewChatAccessor from originclient.core.mixins.json into net.minecraft.client.gui.GuiNewChat
+[02:00:39] [main/INFO] (mixin) Mixing GuiNewChatMixin from originclient.core.mixins.json into net.minecraft.client.gui.GuiNewChat
+[02:00:39] [main/INFO] (mixin) Mixing ChatTimestampMixin from originclient.server.mixins.json into net.minecraft.client.gui.GuiNewChat
+[02:00:39] [main/INFO] (mixin) Mixing GuiPlayerTabOverlayAccessor from originclient.hud.mixins.json into net.minecraft.client.gui.GuiPlayerTabOverlay
+[02:00:39] [main/INFO] (originclient) Seeded new instance from bundled default-mods-config.json
+[02:00:39] [main/INFO] (mixin) Mixing ShaderGroupAccessor from originclient.world.mixins.json into net.minecraft.client.shader.ShaderGroup
+[02:00:40] [main/INFO] (originclient) Origin dark widgets: GuiButton box hook active
+[02:00:40] [main/INFO] (originclient) Origin: window title "Origin 1.8.9 - Player318"
+[02:00:40] [main/INFO] (originclient) origin-handoff 0123456789abcdef0123456789abcdef ready
+[02:00:40] [main/INFO] (originclient) Origin: Discord presence started (always on)
+[02:00:40] [main/INFO] (originclient) [OriginAutosave] unsaved options left out: 4 of 96
+[02:00:44] [main/INFO] (mixin) Mixing ScreenshotKeyMixin from originclient.server.mixins.json into net.minecraft.util.ScreenShotHelper
+[02:00:45] [main/INFO] (originclient) [dev-shots] captured title_1920x1080_s2.png
+[02:00:45] [main/INFO] (originclient) [OriginScreenBench] title walk: 10 screens x 3 passes
+[02:00:45] [main/INFO] (originclient) Origin dark widgets: slider knob rebind hook active
+[02:00:45] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=56 usedMB=1482->349 during=-
+[02:00:46] [main/INFO] (originclient) [OriginFrame] hitch 137 ms (avg 39 ms) cause=screen-open OriginTitleScreen
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 79/148 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 29/148 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 8/148 OriginTtfFont.drawEm:235 < OriginButtonRenderer.drawInter:590 | leaf GL11.nglTexSubImage2D:-2
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 4/148 OriginScreenRenderer.bakeLogo:442 < OriginScreenRenderer.logoAt:374 | leaf ComponentColorModel.getRGBComponent:897
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 4/148 OriginScreenRenderer.boxBake:518 < OriginScreenRenderer.drawWordmarkImage:483 | leaf BufferedImage.getRGB:917
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 4/148 (no Origin frame) SoundManager$SoundSystemStarterThread.playing:495 | leaf SoundManager$SoundSystemStarterThread.playing:495
+[02:00:46] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#1 3/148 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:00:48] [main/INFO] (originclient) [OriginScreenBench] screen=TITLE world=0 pass=1 firstDrawn=107.4 ctor=0.4 open=0.5 firstRender=92.9 firstSwap=12.5 worst500=71.2@107 n500=12 next5=71.2,32.8,34.0,58.6,27.6 steadyP50=26.5 steadyP95=32.5 steadyN=33 steadyRender=1.1 steadyKB=2 openKB=83 closeMax=78.6 gcMs=0
+[02:00:49] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 124/174 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:00:49] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 37/174 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:00:49] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 5/174 (no Origin frame) GlStateManager.bindTexture:348 | leaf GL11.nglBindTexture:-2
+[02:00:49] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 2/174 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:00:50] [main/INFO] (originclient) [OriginScreenBench] screen=VANILLA_OPTIONS world=0 pass=1 firstDrawn=27.9 ctor=0.3 open=0.3 firstRender=2.0 firstSwap=6.0 worst500=32.3@422 n500=17 next5=28.0,28.8,29.0,29.0,27.7 steadyP50=27.8 steadyP95=30.6 steadyN=32 steadyRender=1.3 steadyKB=2 openKB=90 closeMax=34.1 gcMs=0
+[02:00:51] [main/INFO] (originclient) [OriginFrame] hitch 81 ms (avg 27 ms) cause=screen-open OriginModMenuScreen
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 64/211 Gfx.registerTexture:202 < OriginUi.reg:660 | leaf GL30.nglGenerateMipmap:-2
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 28/211 Gfx.blit:402 < OriginUi.softGlow:266 | leaf GL11.nglDrawArrays:-2
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 18/211 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 16/211 OriginTtfFont.drawEm:235 < OriginDeck.rawText:387 | leaf GL11.nglTexSubImage2D:-2
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 9/211 Gfx.blit:411 < OriginScreenRenderer.drawMenuGlow:634 | leaf GL11.nglDrawArrays:-2
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 9/211 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:00:52] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 7/211 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:00:54] [main/INFO] (originclient) [OriginScreenBench] screen=MODMENU world=0 pass=1 firstDrawn=513.1 ctor=11.7 open=53.0 firstRender=430.8 firstSwap=6.0 worst500=0.0@0 n500=0 next5= steadyP50=39.4 steadyP95=49.7 steadyN=22 steadyRender=5.1 steadyKB=19 openKB=25304 closeMax=28.1 gcMs=0
+[02:00:54] [main/INFO] (originclient) [OriginScreenBench] scroll=MODMENU world=0 pass=1 p50=38.1 p95=45.4 max=45.6 n=23 scrolled=true KB=17
+[02:00:54] [main/INFO] (originclient) [OriginFrame] hitch 129 ms (avg 41 ms) cause=screen-open OriginTitleScreen (+2 more since last line)
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 79/148 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 24/148 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 14/148 Gfx.blit:411 < OriginUi.logo:564 | leaf GL11.nglDrawArrays:-2
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 9/148 OriginTtfFont.drawEm:235 < OriginDeck.rawText:387 | leaf GL11.nglTexSubImage2D:-2
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 4/148 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 3/148 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:00:55] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 2/148 OriginTtfFont.glyph:348 < OriginTtfFont.drawEm:207 | leaf Renderer.<init>:357
+[02:00:57] [main/INFO] (originclient) [OriginScreenBench] screen=MODPAGE world=0 pass=1 firstDrawn=114.8 ctor=0.0 open=0.1 firstRender=53.6 firstSwap=31.3 worst500=77.0@114 n500=10 next5=77.0,40.1,35.5,35.6,36.4 steadyP50=37.3 steadyP95=46.8 steadyN=23 steadyRender=3.6 steadyKB=14 openKB=0 closeMax=130.3 gcMs=0
+[02:00:57] [main/INFO] (originclient) [OriginScreenBench] scroll=MODPAGE world=0 pass=1 p50=36.1 p95=39.5 max=44.0 n=24 scrolled=true KB=14
+[02:00:58] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 129/170 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:00:58] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 27/170 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:00:58] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 2/170 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:00] [main/INFO] (originclient) [OriginScreenBench] screen=EDITHUD world=0 pass=1 firstDrawn=57.0 ctor=0.6 open=0.7 firstRender=17.6 firstSwap=7.0 worst500=62.3@57 n500=11 next5=62.3,51.7,44.0,41.9,39.7 steadyP50=32.2 steadyP95=37.8 steadyN=27 steadyRender=1.9 steadyKB=4 openKB=33 closeMax=31.3 gcMs=0
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 48/258 CapeTextures.load:180 < CapeTextures.loaded:133 | leaf ComponentColorModel.getRGBComponent:897
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 24/258 CapeTextures.load:183 < CapeTextures.loaded:133 | leaf BufferedImage.getRGB:986
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 24/258 ModelCosmetic.batch:312 < ModelCosmetic.pass:298 | leaf GL11.nglDrawArrays:-2
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 22/258 MenuPlayerPreview.render:146 < MenuPlayerPreview.render:74 | leaf GL11.nglCallList:-2
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 21/258 CapeTextures.load:163 < CapeTextures.loaded:133 | leaf Inflater.inflateBytes:-2
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 18/258 ModelCosmetic.pass:291 < ModelCosmetic.render:238 | leaf GL11.nglCallList:-2
+[02:01:01] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 15/258 CapeTextures.load:181 < CapeTextures.loaded:133 | leaf BufferedImage.setRGB:1058
+[02:01:01] [main/INFO] (originclient) [OriginFrame] hitch 891 ms (avg 28 ms) cause=loading (+1 more since last line)
+[02:01:02] [main/INFO] (originclient) [OriginScreenBench] screen=COSMETICS world=0 pass=1 firstDrawn=893.0 ctor=2.8 open=3.1 firstRender=882.4 firstSwap=7.0 worst500=0.0@0 n500=0 next5= steadyP50=43.5 steadyP95=56.9 steadyN=20 steadyRender=8.7 steadyKB=35 openKB=491 closeMax=42.4 gcMs=0
+[02:01:04] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 105/150 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:04] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 26/150 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:04] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 5/150 OriginTtfFont.drawEm:235 < OriginDeck.rawText:387 | leaf GL11.nglTexSubImage2D:-2
+[02:01:04] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 3/150 Gfx.blit:402 < OriginScreenRenderer.drawGrain:997 | leaf GL11.nglDrawArrays:-2
+[02:01:04] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 2/150 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:01:05] [main/INFO] (originclient) [OriginScreenBench] screen=WAYPOINTS world=0 pass=1 firstDrawn=49.9 ctor=1.2 open=1.3 firstRender=39.5 firstSwap=8.4 worst500=58.4@49 n500=13 next5=58.4,34.7,34.3,34.5,34.0 steadyP50=34.3 steadyP95=39.1 steadyN=26 steadyRender=2.0 steadyKB=10 openKB=39 closeMax=27.3 gcMs=0
+[02:01:06] [main/INFO] (originclient) [OriginFrame] hitch 75 ms (avg 28 ms) cause=screen-open FriendsScreen
+[02:01:06] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 97/148 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:06] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 19/148 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:06] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 7/148 OriginTtfFont.drawEm:235 < OriginDeck.rawText:387 | leaf GL11.nglTexSubImage2D:-2
+[02:01:06] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 2/148 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:01:07] [main/INFO] (originclient) [OriginScreenBench] screen=FRIENDS world=0 pass=1 firstDrawn=80.6 ctor=6.1 open=6.1 firstRender=68.3 firstSwap=5.7 worst500=50.7@267 n500=11 next5=37.2,36.0,36.4,38.8,38.4 steadyP50=36.0 steadyP95=40.7 steadyN=24 steadyRender=3.3 steadyKB=33 openKB=874 closeMax=31.4 gcMs=0
+[02:01:08] [main/INFO] (originclient) [OriginFrame] hitch 128 ms (avg 35 ms) cause=screen-open ResourcePackHubScreen
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 36/102 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 13/102 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 12/102 OriginTtfFont.drawEm:235 < OriginDeck.rawText:387 | leaf GL11.nglTexSubImage2D:-2
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 8/102 Gfx.blit:411 < ResourcePackHubScreen.blit:1109 | leaf GL11.nglDrawArrays:-2
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 3/102 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 2/102 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:01:09] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#1 2/102 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:01:11] [main/INFO] (originclient) [OriginScreenBench] screen=PACKHUB world=0 pass=1 firstDrawn=159.4 ctor=23.7 open=34.5 firstRender=104.8 firstSwap=18.9 worst500=131.4@416 n500=4 next5=90.1,98.0,64.5,131.4 steadyP50=39.7 steadyP95=55.9 steadyN=21 steadyRender=3.8 steadyKB=19 openKB=11874 closeMax=32.7 gcMs=0
+[02:01:11] [main/INFO] (originclient) [OriginScreenBench] scroll=PACKHUB world=0 pass=1 p50=36.8 p95=38.9 max=71.6 n=24 scrolled=true KB=19
+[02:01:12] [main/INFO] (originclient) [OriginFrame] hitch 88 ms (avg 30 ms) cause=screen-open ShaderBrowserScreen (+1 more since last line)
+[02:01:12] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#1 47/84 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:12] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#1 11/84 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:12] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#1 7/84 OriginTtfFont.drawEm:235 < OriginDeck.rawText:387 | leaf GL11.nglTexSubImage2D:-2
+[02:01:12] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#1 3/84 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:01:12] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#1 2/84 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:12] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#1 2/84 Gfx.registerTexture:188 < Gfx.registerTexture:174 | leaf BufferedImage.getRGB:986
+[02:01:15] [main/INFO] (originclient) [OriginScreenBench] screen=SHADERS world=0 pass=1 firstDrawn=83.6 ctor=3.5 open=8.0 firstRender=48.0 firstSwap=26.8 worst500=77.3@228 n500=6 next5=71.7,69.0,77.3,68.1,64.3 steadyP50=35.9 steadyP95=39.1 steadyN=25 steadyRender=2.8 steadyKB=3 openKB=3373 closeMax=28.9 gcMs=0
+[02:01:15] [main/INFO] (originclient) [OriginScreenBench] scroll=SHADERS world=0 pass=1 p50=35.8 p95=39.6 max=44.2 n=25 scrolled=true KB=3
+[02:01:16] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#2 89/126 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:16] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#2 29/126 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:16] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#2 3/126 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:01:16] [main/INFO] (originclient) [OriginScreenBench]   hot TITLE#2 2/126 OriginTitleScreen$TitleButton.drawButton:200 < OriginScreen.render:83 | leaf GL11.nglColor4f:-2
+[02:01:17] [main/INFO] (originclient) [OriginScreenBench] screen=TITLE world=0 pass=2 firstDrawn=25.7 ctor=0.2 open=0.3 firstRender=2.3 firstSwap=5.7 worst500=27.7@328 n500=19 next5=25.3,24.9,24.7,25.7,25.1 steadyP50=24.7 steadyP95=27.8 steadyN=36 steadyRender=1.0 steadyKB=1 openKB=82 closeMax=70.7 gcMs=0
+[02:01:18] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 104/141 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:18] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 29/141 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:18] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 2/141 MenuPanorama.draw:159 < OriginScreenRenderer.cleanBackdrop:297 | leaf GL11.nglDrawArrays:-2
+[02:01:18] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 2/141 Gfx.blit:402 < OriginScreenRenderer.drawVignette:1014 | leaf GL11.nglDrawArrays:-2
+[02:01:20] [main/INFO] (originclient) [OriginScreenBench] screen=VANILLA_OPTIONS world=0 pass=2 firstDrawn=26.1 ctor=0.3 open=0.3 firstRender=1.8 firstSwap=5.3 worst500=56.5@405 n500=17 next5=26.3,26.7,26.7,26.3,26.4 steadyP50=26.1 steadyP95=31.3 steadyN=34 steadyRender=1.6 steadyKB=1 openKB=90 closeMax=25.7 gcMs=0
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 95/151 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 23/151 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 9/151 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 7/151 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 5/151 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 2/151 OriginUi.roundRect:142 < OriginUi.roundRect:122 | leaf GL11.nglDisable:-2
+[02:01:21] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 2/151 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:01:23] [main/INFO] (originclient) [OriginScreenBench] screen=MODMENU world=0 pass=2 firstDrawn=34.1 ctor=0.0 open=0.1 firstRender=2.5 firstSwap=5.7 worst500=43.5@396 n500=12 next5=41.0,38.5,40.3,40.0,40.3 steadyP50=39.7 steadyP95=43.5 steadyN=23 steadyRender=6.1 steadyKB=15 openKB=0 closeMax=31.3 gcMs=0
+[02:01:23] [main/INFO] (originclient) [OriginScreenBench] scroll=MODMENU world=0 pass=2 p50=39.6 p95=43.1 max=47.9 n=22 scrolled=true KB=15
+[02:01:24] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 105/148 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:24] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 24/148 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:24] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 3/148 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:01:24] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 3/148 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:01:24] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 2/148 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:01:24] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 2/148 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:27] [main/INFO] (originclient) [OriginScreenBench] screen=MODPAGE world=0 pass=2 firstDrawn=34.2 ctor=0.0 open=0.1 firstRender=2.7 firstSwap=5.7 worst500=37.7@251 n500=13 next5=36.3,35.1,36.1,36.3,37.0 steadyP50=35.3 steadyP95=38.3 steadyN=25 steadyRender=2.9 steadyKB=13 openKB=0 closeMax=31.7 gcMs=0
+[02:01:27] [main/INFO] (originclient) [OriginScreenBench] scroll=MODPAGE world=0 pass=2 p50=35.2 p95=37.2 max=41.2 n=25 scrolled=true KB=13
+[02:01:28] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 112/140 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:28] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 23/140 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:29] [main/INFO] (originclient) [OriginScreenBench] screen=EDITHUD world=0 pass=2 firstDrawn=31.7 ctor=0.0 open=0.1 firstRender=2.2 firstSwap=5.5 worst500=62.1@411 n500=14 next5=31.4,31.3,31.4,30.9,31.2 steadyP50=31.0 steadyP95=37.5 steadyN=28 steadyRender=1.9 steadyKB=4 openKB=0 closeMax=33.0 gcMs=0
+[02:01:31] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 107/154 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:31] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 20/154 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:31] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 6/154 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:31] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 5/154 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:01:31] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 4/154 Gfx.blit:402 < OriginScreenRenderer.drawGrain:997 | leaf GL11.nglDrawArrays:-2
+[02:01:31] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 3/154 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:01:32] [main/INFO] (originclient) [OriginScreenBench] screen=COSMETICS world=0 pass=2 firstDrawn=50.4 ctor=0.0 open=0.1 firstRender=7.8 firstSwap=5.5 worst500=41.1@209 n500=12 next5=40.4,39.8,39.4,39.8,41.1 steadyP50=39.6 steadyP95=43.2 steadyN=22 steadyRender=4.9 steadyKB=34 openKB=0 closeMax=40.5 gcMs=0
+[02:01:33] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 102/143 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:33] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 28/143 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:33] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 3/143 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:01:35] [main/INFO] (originclient) [OriginScreenBench] screen=WAYPOINTS world=0 pass=2 firstDrawn=30.4 ctor=0.0 open=0.0 firstRender=1.7 firstSwap=5.6 worst500=40.6@170 n500=14 next5=35.2,34.8,35.5,34.8,40.6 steadyP50=34.3 steadyP95=39.5 steadyN=26 steadyRender=2.5 steadyKB=10 openKB=0 closeMax=30.9 gcMs=0
+[02:01:36] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 107/143 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:36] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 20/143 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:36] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 4/143 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:36] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 2/143 Gfx.fillF:275 < Gfx.fill:238 | leaf GL11.nglDrawArrays:-2
+[02:01:37] [main/INFO] (originclient) [OriginScreenBench] screen=FRIENDS world=0 pass=2 firstDrawn=35.7 ctor=0.0 open=0.1 firstRender=3.3 firstSwap=5.7 worst500=58.0@112 n500=13 next5=36.2,40.8,58.0,35.9,38.2 steadyP50=35.7 steadyP95=43.9 steadyN=24 steadyRender=3.2 steadyKB=33 openKB=1 closeMax=25.5 gcMs=0
+[02:01:38] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#2 103/144 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:38] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#2 23/144 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:38] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#2 3/144 Gfx.softAlpha:150 < OriginTtfFont.drawEm:221 | leaf GL11.nglAlphaFunc:-2
+[02:01:38] [main/INFO] (originclient) [OriginScreenBench]   hot PACKHUB#2 2/144 Gfx.blit:411 < ResourcePackHubScreen.blit:1109 | leaf GL11.nglDrawArrays:-2
+[02:01:41] [main/INFO] (originclient) [OriginScreenBench] screen=PACKHUB world=0 pass=2 firstDrawn=36.4 ctor=0.1 open=0.3 firstRender=3.5 firstSwap=5.9 worst500=39.7@485 n500=13 next5=37.0,36.7,36.9,36.1,37.2 steadyP50=37.0 steadyP95=44.0 steadyN=23 steadyRender=3.6 steadyKB=19 openKB=4 closeMax=31.8 gcMs=0
+[02:01:41] [main/INFO] (originclient) [OriginScreenBench] scroll=PACKHUB world=0 pass=2 p50=37.1 p95=39.6 max=40.3 n=24 scrolled=true KB=19
+[02:01:42] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#2 99/135 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:01:42] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#2 21/135 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:01:42] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#2 3/135 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:01:42] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#2 3/135 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:01:42] [main/INFO] (originclient) [OriginScreenBench]   hot SHADERS#2 2/135 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:01:44] [main/INFO] (originclient) [OriginScreenBench] screen=SHADERS world=0 pass=2 firstDrawn=36.6 ctor=0.0 open=0.4 firstRender=3.0 firstSwap=5.6 worst500=39.9@147 n500=13 next5=36.4,37.4,36.9,39.9,37.5 steadyP50=35.7 steadyP95=39.5 steadyN=25 steadyRender=2.4 steadyKB=3 openKB=21 closeMax=31.7 gcMs=0
+[02:01:44] [main/INFO] (originclient) [OriginScreenBench] scroll=SHADERS world=0 pass=2 p50=35.7 p95=39.7 max=44.5 n=25 scrolled=true KB=3
+[02:01:47] [main/INFO] (originclient) [OriginScreenBench] screen=TITLE world=0 pass=3 firstDrawn=24.9 ctor=0.2 open=0.3 firstRender=1.0 firstSwap=5.6 worst500=31.7@281 n500=19 next5=24.4,25.2,24.3,25.0,24.4 steadyP50=24.9 steadyP95=31.3 steadyN=35 steadyRender=1.0 steadyKB=1 openKB=82 closeMax=28.5 gcMs=0
+[02:01:47] [main/INFO] (originclient) [dev-shots] captured screens_title.png
+[02:01:47] [main/INFO] (originclient) [OriginFrame] hitch 392 ms (avg 25 ms) cause=loading
+[02:01:50] [main/INFO] (originclient) [OriginScreenBench] screen=VANILLA_OPTIONS world=0 pass=3 firstDrawn=26.0 ctor=0.2 open=0.3 firstRender=1.2 firstSwap=5.5 worst500=32.6@105 n500=18 next5=26.1,26.4,26.7,32.6,26.8 steadyP50=26.5 steadyP95=31.1 steadyN=33 steadyRender=1.6 steadyKB=1 openKB=90 closeMax=31.1 gcMs=0
+[02:01:53] [main/INFO] (originclient) [OriginScreenBench] screen=MODMENU world=0 pass=3 firstDrawn=34.1 ctor=0.0 open=0.1 firstRender=2.5 firstSwap=6.0 worst500=49.1@151 n500=12 next5=35.8,38.2,43.2,49.1,40.7 steadyP50=39.9 steadyP95=44.3 steadyN=22 steadyRender=6.4 steadyKB=15 openKB=0 closeMax=25.8 gcMs=0
+[02:01:53] [main/INFO] (originclient) [OriginScreenBench] scroll=MODMENU world=0 pass=3 p50=39.4 p95=45.8 max=49.1 n=23 scrolled=true KB=15
+[02:01:54] [main/INFO] (originclient) [dev-shots] captured screens_modmenu.png
+[02:01:58] [main/INFO] (originclient) [OriginScreenBench] screen=MODPAGE world=0 pass=3 firstDrawn=33.5 ctor=0.0 open=0.1 firstRender=2.4 firstSwap=5.6 worst500=37.3@68 n500=14 next5=34.5,37.3,35.5,35.2,36.0 steadyP50=35.1 steadyP95=36.3 steadyN=26 steadyRender=3.0 steadyKB=13 openKB=0 closeMax=30.7 gcMs=0
+[02:01:58] [main/INFO] (originclient) [OriginScreenBench] scroll=MODPAGE world=0 pass=3 p50=35.4 p95=39.2 max=43.5 n=25 scrolled=true KB=13
+[02:02:00] [main/INFO] (originclient) [OriginScreenBench] screen=EDITHUD world=0 pass=3 firstDrawn=31.7 ctor=0.0 open=0.1 firstRender=2.1 firstSwap=6.2 worst500=33.7@281 n500=15 next5=31.2,31.3,30.9,30.9,31.3 steadyP50=31.4 steadyP95=35.2 steadyN=28 steadyRender=1.4 steadyKB=4 openKB=0 closeMax=31.2 gcMs=0
+[02:02:03] [main/INFO] (originclient) [OriginScreenBench] screen=COSMETICS world=0 pass=3 firstDrawn=42.2 ctor=0.0 open=0.1 firstRender=6.7 firstSwap=5.4 worst500=49.2@202 n500=12 next5=40.0,38.6,38.3,43.0,49.2 steadyP50=40.1 steadyP95=48.2 steadyN=22 steadyRender=5.3 steadyKB=34 openKB=0 closeMax=26.6 gcMs=0
+[02:02:05] [main/INFO] (originclient) [OriginScreenBench] screen=WAYPOINTS world=0 pass=3 firstDrawn=32.3 ctor=0.0 open=0.0 firstRender=1.6 firstSwap=5.5 worst500=35.2@169 n500=14 next5=33.5,35.2,34.2,34.2,35.2 steadyP50=33.9 steadyP95=35.0 steadyN=27 steadyRender=2.0 steadyKB=10 openKB=0 closeMax=31.1 gcMs=0
+[02:02:08] [main/INFO] (originclient) [OriginScreenBench] screen=FRIENDS world=0 pass=3 firstDrawn=35.8 ctor=0.0 open=0.1 firstRender=3.6 firstSwap=5.5 worst500=43.7@395 n500=13 next5=35.6,34.9,34.6,35.0,38.4 steadyP50=41.3 steadyP95=46.3 steadyN=23 steadyRender=3.3 steadyKB=31 openKB=1 closeMax=28.5 gcMs=0
+[02:02:12] [main/INFO] (originclient) [OriginScreenBench] screen=PACKHUB world=0 pass=3 firstDrawn=49.0 ctor=0.1 open=0.1 firstRender=5.5 firstSwap=9.0 worst500=46.9@48 n500=11 next5=46.9,44.9,44.3,44.0,44.6 steadyP50=36.8 steadyP95=40.8 steadyN=24 steadyRender=3.6 steadyKB=19 openKB=3 closeMax=45.9 gcMs=0
+[02:02:12] [main/INFO] (originclient) [OriginScreenBench] scroll=PACKHUB world=0 pass=3 p50=36.9 p95=41.4 max=45.7 n=24 scrolled=true KB=19
+[02:02:13] [main/INFO] (originclient) [dev-shots] captured screens_packhub.png
+[02:02:16] [main/INFO] (originclient) [OriginScreenBench] screen=SHADERS world=0 pass=3 firstDrawn=35.7 ctor=0.0 open=0.7 firstRender=2.3 firstSwap=5.5 worst500=37.3@463 n500=13 next5=35.5,34.9,35.8,35.0,35.2 steadyP50=35.7 steadyP95=39.7 steadyN=25 steadyRender=2.4 steadyKB=3 openKB=29 closeMax=31.0 gcMs=0
+[02:02:16] [main/INFO] (originclient) [OriginScreenBench] scroll=SHADERS world=0 pass=3 p50=35.6 p95=38.4 max=42.0 n=25 scrolled=true KB=3
+[02:02:16] [main/INFO] (originclient) [origin-smoke] in-world: starting (creating flat world 'origin-smoke')
+[02:02:17] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="System.gc()" ms=35 usedMB=1161->393 during=SHADERS#3
+[02:02:17] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS MarkSweep cause="System.gc()" ms=305 usedMB=393->325 during=SHADERS#3
+[02:02:17] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="System.gc()" ms=2 usedMB=337->325 during=SHADERS#3
+[02:02:17] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS MarkSweep cause="System.gc()" ms=104 usedMB=325->325 during=SHADERS#3
+[02:02:17] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.8.9
+[02:02:17] [Server thread/INFO] (Minecraft) Generating keypair
+[02:02:17] [Server thread/INFO] (Minecraft) Converting map!
+[02:02:17] [Server thread/INFO] (Minecraft) Scanning folders...
+[02:02:17] [Server thread/INFO] (Minecraft) Total conversion count is 0
+[02:02:17] [Server thread/INFO] (FML) Injecting existing block and item data into this server instance
+[02:02:17] [Server thread/INFO] (FML) Applying holder lookups
+[02:02:17] [Server thread/INFO] (FML) Holder lookups applied
+[02:02:17] [Server thread/INFO] (FML) Loading dimension 0 (Origin Smoke) (net.minecraft.server.integrated.IntegratedServer@2a5dee19)
+[02:02:18] [Server thread/INFO] (FML) Loading dimension 1 (Origin Smoke) (net.minecraft.server.integrated.IntegratedServer@2a5dee19)
+[02:02:18] [Server thread/INFO] (FML) Loading dimension -1 (Origin Smoke) (net.minecraft.server.integrated.IntegratedServer@2a5dee19)
+[02:02:18] [Server thread/INFO] (Minecraft) Preparing start region for level 0
+[02:02:18] [Server thread/INFO] (Minecraft) Changing view distance to 12, from 10
+[02:02:18] [Netty Local Client IO #0/INFO] (FML) Server protocol version 2
+[02:02:18] [Netty Server IO #1/INFO] (FML) Client protocol version 2
+[02:02:18] [Netty Server IO #1/INFO] (FML) Client attempting to join with 4 mods : originclient@1.8.9,FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[02:02:18] [Netty Local Client IO #0/INFO] (FML) [Netty Local Client IO #0] Client side modded connection established
+[02:02:18] [Server thread/INFO] (FML) [Server thread] Server side modded connection established
+[02:02:18] [Server thread/INFO] (Minecraft) Player318[local:E:65f899f6] logged in with entity id 0 at (563.5, 4.0, -820.5)
+[02:02:18] [Server thread/INFO] (Minecraft) Player318 joined the game
+[02:02:19] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS MarkSweep cause="System.gc()" ms=486 usedMB=965->375 during=SHADERS#3
+[02:02:19] [main/INFO] (mixin) Mixing NickHiderSkinMixin from originclient.server.mixins.json into net.minecraft.client.network.NetworkPlayerInfo
+[02:02:19] [main/INFO] (originclient) Origin: window title "Origin 1.8.9 - Player318 - Singleplayer"
+[02:02:19] [main/INFO] (originclient) [OriginFrame] hitch 739 ms (avg 37 ms) cause=gc
+[02:02:19] [main/INFO] (mixin) Mixing ActiveRenderInfoMixin from originclient.world.mixins.json into net.minecraft.client.renderer.ActiveRenderInfo
+[02:02:20] [main/INFO] (mixin) Mixing TileEntityDistanceMixin from originclient.world.mixins.json into net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher
+[02:02:20] [main/INFO] (originclient) [origin-smoke] in-world: world loaded after 3 s
+[02:02:21] [main/INFO] (originclient) [OriginFrame] hitch 326 ms (avg 113 ms) cause=other (+1 more since last line)
+[02:02:28] [main/INFO] (originclient) [OriginScreenBench] world walk: 10 screens x 3 passes
+[02:02:29] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[02:02:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:02:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:02:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:02:30] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 85/113 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:30] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 14/113 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:30] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#1 3/113 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:02:31] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS MarkSweep cause="Ergonomics" ms=371 usedMB=1517->437 during=VANILLA_OPTIONS#1
+[02:02:31] [main/INFO] (originclient) [OriginScreenBench] screen=VANILLA_OPTIONS world=1 pass=1 firstDrawn=64.9 ctor=0.5 open=2.6 firstRender=10.4 firstSwap=6.0 worst500=120.5@420 n500=6 next5=51.3,64.1,72.8,83.0,82.7 steadyP50=59.2 steadyP95=423.2 steadyN=10 steadyRender=6.6 steadyKB=433 openKB=590 closeMax=60.3 gcMs=371
+[02:02:31] [main/INFO] (originclient) [OriginFrame] hitch 424 ms (avg 58 ms) cause=gc
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 65/137 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 14/137 Gfx.blit:402 < OriginUi.softGlow:266 | leaf GL11.nglDrawArrays:-2
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 14/137 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 11/137 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 10/137 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 8/137 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:32] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#1 2/137 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:02:34] [main/INFO] (originclient) [OriginScreenBench] screen=MODMENU world=1 pass=1 firstDrawn=184.1 ctor=0.0 open=0.1 firstRender=111.8 firstSwap=5.9 worst500=56.9@400 n500=6 next5=53.3,53.8,54.4,54.6,56.9 steadyP50=54.7 steadyP95=77.0 steadyN=16 steadyRender=10.7 steadyKB=526 openKB=0 closeMax=59.2 gcMs=0
+[02:02:34] [main/INFO] (originclient) [OriginScreenBench] scroll=MODMENU world=1 pass=1 p50=54.5 p95=68.5 max=68.5 n=16 scrolled=true KB=528
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 88/140 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 17/140 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 7/140 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 3/140 (no Origin frame) RenderList.renderChunkLayer:20 | leaf GL11.nglCallList:-2
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 3/140 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 3/140 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:36] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#1 2/140 (no Origin frame) GlStateManager.translate:503 | leaf GL11.nglTranslatef:-2
+[02:02:38] [main/INFO] (originclient) [OriginScreenBench] screen=MODPAGE world=1 pass=1 firstDrawn=53.0 ctor=0.0 open=0.0 firstRender=11.2 firstSwap=7.1 worst500=56.3@318 n500=9 next5=52.2,50.5,56.1,52.1,54.5 steadyP50=50.0 steadyP95=62.2 steadyN=17 steadyRender=8.6 steadyKB=540 openKB=0 closeMax=53.4 gcMs=0
+[02:02:38] [main/INFO] (originclient) [OriginScreenBench] scroll=MODPAGE world=1 pass=1 p50=50.4 p95=61.5 max=61.5 n=18 scrolled=true KB=541
+[02:02:39] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 77/125 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:39] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 15/125 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:39] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 7/125 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:39] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 6/125 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:39] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 5/125 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:02:39] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#1 2/125 (no Origin frame) World.isBlockLoaded:214 | leaf World.isBlockLoaded:214
+[02:02:40] [main/INFO] (originclient) [OriginScreenBench] screen=EDITHUD world=1 pass=1 firstDrawn=44.3 ctor=0.0 open=0.0 firstRender=6.7 firstSwap=5.7 worst500=78.4@477 n500=10 next5=45.9,46.9,46.8,46.5,48.0 steadyP50=49.0 steadyP95=71.8 steadyN=17 steadyRender=7.0 steadyKB=558 openKB=0 closeMax=61.7 gcMs=0
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 71/117 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 12/117 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 8/117 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 4/117 (no Origin frame) RenderList.renderChunkLayer:20 | leaf GL11.nglCallList:-2
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 3/117 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 2/117 (no Origin frame) RenderGlobal.setupTerrain:873 | leaf RenderGlobal.setupTerrain:873
+[02:02:42] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#1 2/117 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:02:43] [main/INFO] (originclient) [OriginScreenBench] screen=COSMETICS world=1 pass=1 firstDrawn=71.1 ctor=0.0 open=0.1 firstRender=14.4 firstSwap=6.8 worst500=94.1@71 n500=7 next5=94.1,58.9,57.9,54.1,55.9 steadyP50=65.5 steadyP95=91.5 steadyN=14 steadyRender=11.6 steadyKB=593 openKB=0 closeMax=63.3 gcMs=0
+[02:02:44] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 103/150 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:44] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 15/150 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:44] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 9/150 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:44] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#1 5/150 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:45] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=52 usedMB=1521->409 during=WAYPOINTS#1
+[02:02:46] [main/INFO] (originclient) [OriginScreenBench] screen=WAYPOINTS world=1 pass=1 firstDrawn=52.2 ctor=0.0 open=0.0 firstRender=11.5 firstSwap=6.1 worst500=69.3@475 n500=9 next5=51.3,49.8,54.5,52.0,52.8 steadyP50=53.0 steadyP95=82.0 steadyN=16 steadyRender=8.3 steadyKB=594 openKB=0 closeMax=60.4 gcMs=52
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 86/134 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 14/134 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 7/134 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 5/134 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 3/134 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 3/134 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:02:47] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#1 2/134 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:02:48] [main/INFO] (originclient) [OriginScreenBench] screen=FRIENDS world=1 pass=1 firstDrawn=49.4 ctor=0.0 open=0.0 firstRender=8.9 firstSwap=5.7 worst500=66.1@254 n500=9 next5=49.9,50.1,52.2,53.0,66.1 steadyP50=49.8 steadyP95=60.7 steadyN=17 steadyRender=8.4 steadyKB=637 openKB=1 closeMax=58.5 gcMs=0
+[02:02:49] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[02:02:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:02:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:02:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:02:50] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#1 85/120 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:50] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#1 13/120 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:50] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#1 5/120 (no Origin frame) RenderGlobal.renderEntities:663 | leaf RenderGlobal.renderEntities:663
+[02:02:50] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#1 2/120 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:02:50] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#1 2/120 (no Origin frame) RenderList.renderChunkLayer:20 | leaf GL11.nglCallList:-2
+[02:02:51] [main/INFO] (originclient) [OriginScreenBench] screen=PAUSE world=1 pass=1 firstDrawn=59.2 ctor=6.8 open=8.6 firstRender=9.1 firstSwap=5.8 worst500=77.8@119 n500=8 next5=60.2,77.8,60.1,55.4,48.5 steadyP50=46.8 steadyP95=48.9 steadyN=19 steadyRender=6.7 steadyKB=584 openKB=4780 closeMax=55.6 gcMs=0
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 88/129 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 13/129 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 7/129 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 4/129 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 2/129 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 2/129 (no Origin frame) RenderGlobal.renderEntities:671 | leaf RenderGlobal.renderEntities:671
+[02:02:52] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#1 2/129 (no Origin frame) GlStateManager.popMatrix:475 | leaf GL11.nglPopMatrix:-2
+[02:02:54] [main/INFO] (originclient) [OriginScreenBench] screen=INVENTORY world=1 pass=1 firstDrawn=79.8 ctor=1.1 open=1.3 firstRender=36.6 firstSwap=5.8 worst500=84.5@455 n500=8 next5=49.5,62.0,51.7,49.6,52.7 steadyP50=49.9 steadyP95=61.2 steadyN=18 steadyRender=7.2 steadyKB=636 openKB=69 closeMax=56.0 gcMs=0
+[02:02:55] [main/INFO] (originclient) [OriginFrame] hitch 330 ms (avg 47 ms) cause=other
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 103/143 MenuBlur.blur:304 < GuiScreen.handler$originclient$background$zzm000:1295 | leaf GL11.nglDrawArrays:-2
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 12/143 OriginScreenRenderer.drawFullscreenTexture:681 < MenuBlur.blur:326 | leaf GL11.nglDrawArrays:-2
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 8/143 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 4/143 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 2/143 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 2/143 MenuBlur.blur:274 < GuiScreen.handler$originclient$background$zzm000:1295 | leaf GL11.nglTexImage2D:-2
+[02:02:55] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#1 2/143 MenuBlur.blur:278 < GuiScreen.handler$originclient$background$zzm000:1295 | leaf GL11.nglTexImage2D:-2
+[02:02:56] [main/INFO] (originclient) [OriginScreenBench] screen=INVENTORY_BLUR world=1 pass=1 firstDrawn=327.5 ctor=0.0 open=0.1 firstRender=310.0 firstSwap=6.3 worst500=159.5@327 n500=2 next5=159.5,152.8 steadyP50=153.5 steadyP95=154.2 steadyN=6 steadyRender=135.1 steadyKB=736 openKB=0 closeMax=47.5 gcMs=0
+[02:02:57] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[02:02:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:02:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:02:57] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 86/121 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 15/121 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 6/121 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 3/121 (no Origin frame) RenderGlobal.renderEntities:663 | leaf RenderGlobal.renderEntities:663
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 2/121 (no Origin frame) World.isBlockLoaded:214 | leaf World.isBlockLoaded:214
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 2/121 (no Origin frame) GlStateManager.color:524 | leaf GL11.nglColor4f:-2
+[02:02:58] [main/INFO] (originclient) [OriginScreenBench]   hot VANILLA_OPTIONS#2 2/121 (no Origin frame) LongHashMap.getValueByKey:49 | leaf LongHashMap.getValueByKey:49
+[02:02:59] [main/INFO] (originclient) [OriginScreenBench] screen=VANILLA_OPTIONS world=1 pass=2 firstDrawn=51.9 ctor=0.4 open=0.8 firstRender=7.4 firstSwap=7.0 worst500=51.9@52 n500=10 next5=51.9,50.7,48.9,49.1,49.9 steadyP50=47.8 steadyP95=60.2 steadyN=18 steadyRender=6.7 steadyKB=630 openKB=97 closeMax=51.0 gcMs=0
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 80/128 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 13/128 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 8/128 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 6/128 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 3/128 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 2/128 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:03:00] [main/INFO] (originclient) [OriginScreenBench]   hot MODMENU#2 2/128 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:03:02] [main/INFO] (originclient) [OriginScreenBench] screen=MODMENU world=1 pass=2 firstDrawn=50.5 ctor=0.0 open=0.0 firstRender=9.4 firstSwap=5.9 worst500=93.9@109 n500=8 next5=59.3,93.9,52.9,50.8,51.3 steadyP50=52.8 steadyP95=68.6 steadyN=16 steadyRender=9.9 steadyKB=693 openKB=0 closeMax=45.6 gcMs=0
+[02:03:02] [main/INFO] (originclient) [OriginScreenBench] scroll=MODMENU world=1 pass=2 p50=52.1 p95=66.8 max=66.8 n=16 scrolled=true KB=694
+[02:03:03] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=12 usedMB=1555->408 during=MODPAGE#2
+[02:03:04] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 75/128 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:04] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 18/128 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:04] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 9/128 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:04] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 7/128 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:03:04] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 2/128 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:03:04] [main/INFO] (originclient) [OriginScreenBench]   hot MODPAGE#2 2/128 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:03:06] [main/INFO] (originclient) [OriginScreenBench] screen=MODPAGE world=1 pass=2 firstDrawn=50.6 ctor=0.0 open=0.0 firstRender=9.2 firstSwap=6.3 worst500=83.0@227 n500=8 next5=52.4,59.4,64.8,83.0,71.7 steadyP50=58.7 steadyP95=75.0 steadyN=16 steadyRender=9.3 steadyKB=703 openKB=0 closeMax=54.8 gcMs=12
+[02:03:06] [main/INFO] (originclient) [OriginScreenBench] scroll=MODPAGE world=1 pass=2 p50=49.9 p95=62.3 max=62.3 n=18 scrolled=true KB=705
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 88/135 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 15/135 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 5/135 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 3/135 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 3/135 (no Origin frame) VisGraph.func_178604_a:99 | leaf VisGraph.func_178604_a:99
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 3/135 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:07] [main/INFO] (originclient) [OriginScreenBench]   hot EDITHUD#2 2/135 (no Origin frame) RenderList.renderChunkLayer:20 | leaf GL11.nglCallList:-2
+[02:03:08] [main/INFO] (originclient) [OriginScreenBench] screen=EDITHUD world=1 pass=2 firstDrawn=45.3 ctor=0.0 open=0.0 firstRender=7.4 firstSwap=5.9 worst500=51.4@361 n500=10 next5=43.9,45.3,45.3,46.1,45.6 steadyP50=54.2 steadyP95=71.9 steadyN=16 steadyRender=9.3 steadyKB=698 openKB=0 closeMax=52.9 gcMs=0
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 83/132 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 14/132 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 7/132 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 6/132 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 3/132 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglVertexPointer:-2
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 3/132 OriginUi.roundRect:156 < OriginUi.roundRect:122 | leaf GL11.nglDrawArrays:-2
+[02:03:10] [main/INFO] (originclient) [OriginScreenBench]   hot COSMETICS#2 2/132 Gfx.blit:411 < ModIcons.drawCrispPx:278 | leaf GL11.nglDrawArrays:-2
+[02:03:11] [main/INFO] (originclient) [OriginScreenBench] screen=COSMETICS world=1 pass=2 firstDrawn=72.9 ctor=0.0 open=0.1 firstRender=15.1 firstSwap=7.5 worst500=70.0@307 n500=8 next5=66.7,56.0,54.9,56.4,70.0 steadyP50=53.6 steadyP95=65.2 steadyN=16 steadyRender=10.0 steadyKB=733 openKB=0 closeMax=57.5 gcMs=0
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 90/133 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 15/133 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 6/133 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 2/133 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 2/133 (no Origin frame) RenderList.renderChunkLayer:20 | leaf GL11.nglCallList:-2
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 2/133 (no Origin frame) SoundManager.setListener:479 | leaf Thread.interrupt0:-2
+[02:03:12] [main/INFO] (originclient) [OriginScreenBench]   hot WAYPOINTS#2 2/133 (no Origin frame) ExtendedBlockStorage.getBlockByExtId:68 | leaf ExtendedBlockStorage.getBlockByExtId:68
+[02:03:14] [main/INFO] (originclient) [OriginScreenBench] screen=WAYPOINTS world=1 pass=2 firstDrawn=49.6 ctor=0.0 open=0.0 firstRender=8.2 firstSwap=6.2 worst500=53.8@395 n500=10 next5=51.3,48.8,48.9,49.7,49.1 steadyP50=49.0 steadyP95=70.1 steadyN=18 steadyRender=8.0 steadyKB=718 openKB=0 closeMax=73.4 gcMs=0
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 97/148 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 15/148 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 6/148 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 5/148 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 4/148 OriginTtfFont.drawEm:254 < OriginDeck.rawText:387 | leaf GL11.nglDrawArrays:-2
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 3/148 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:03:15] [main/INFO] (originclient) [OriginScreenBench]   hot FRIENDS#2 2/148 (no Origin frame) GlStateManager.callList:542 | leaf GL11.nglCallList:-2
+[02:03:16] [main/INFO] (originclient) [OriginScreenBench] screen=FRIENDS world=1 pass=2 firstDrawn=49.7 ctor=0.0 open=0.0 firstRender=8.9 firstSwap=5.7 worst500=57.4@459 n500=9 next5=50.1,50.2,50.2,52.8,53.9 steadyP50=50.0 steadyP95=63.1 steadyN=18 steadyRender=8.8 steadyKB=745 openKB=1 closeMax=59.4 gcMs=0
+[02:03:17] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[02:03:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:03:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:03:17] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:03:18] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#2 105/141 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:18] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#2 15/141 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:18] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#2 6/141 (no Origin frame) RenderGlobal.renderEntities:663 | leaf RenderGlobal.renderEntities:663
+[02:03:18] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#2 3/141 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:03:18] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#2 3/141 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:18] [main/INFO] (originclient) [OriginScreenBench]   hot PAUSE#2 2/141 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:03:19] [main/INFO] (originclient) [OriginScreenBench] screen=PAUSE world=1 pass=2 firstDrawn=49.5 ctor=0.0 open=0.1 firstRender=7.7 firstSwap=5.9 worst500=89.3@49 n500=9 next5=89.3,54.9,49.0,49.7,48.0 steadyP50=47.1 steadyP95=57.9 steadyN=19 steadyRender=7.1 steadyKB=679 openKB=5 closeMax=46.5 gcMs=0
+[02:03:20] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#2 83/122 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:20] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#2 12/122 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:20] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#2 8/122 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:03:20] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY#2 6/122 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:03:21] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=13 usedMB=1559->409 during=INVENTORY#2
+[02:03:21] [main/INFO] (originclient) [OriginScreenBench] screen=INVENTORY world=1 pass=2 firstDrawn=50.0 ctor=0.0 open=0.0 firstRender=7.7 firstSwap=5.6 worst500=51.8@353 n500=9 next5=50.3,51.6,50.7,50.9,49.8 steadyP50=49.3 steadyP95=62.2 steadyN=18 steadyRender=7.4 steadyKB=731 openKB=0 closeMax=54.1 gcMs=13
+[02:03:22] [main/INFO] (originclient) [OriginFrame] hitch 159 ms (avg 47 ms) cause=screen-open GuiInventory (+1 more since last line)
+[02:03:23] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#2 88/126 MenuBlur.blur:304 < GuiScreen.handler$originclient$background$zzm000:1295 | leaf GL11.nglDrawArrays:-2
+[02:03:23] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#2 11/126 OriginScreenRenderer.drawFullscreenTexture:681 < MenuBlur.blur:326 | leaf GL11.nglDrawArrays:-2
+[02:03:23] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#2 9/126 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:03:23] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#2 5/126 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:03:23] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#2 2/126 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:03:23] [main/INFO] (originclient) [OriginScreenBench]   hot INVENTORY_BLUR#2 2/126 MenuBlur.blur:304 < GuiScreen.handler$originclient$background$zzm000:1295 | leaf GL11.nglClear:-2
+[02:03:24] [main/INFO] (originclient) [OriginScreenBench] screen=INVENTORY_BLUR world=1 pass=2 firstDrawn=157.1 ctor=0.0 open=0.0 firstRender=140.4 firstSwap=5.7 worst500=183.2@316 n500=3 next5=159.5,183.2,153.3 steadyP50=154.2 steadyP95=164.1 steadyN=6 steadyRender=136.4 steadyKB=830 openKB=0 closeMax=45.7 gcMs=0
+[02:03:25] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[02:03:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:03:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:03:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:03:27] [main/INFO] (originclient) [OriginScreenBench] screen=VANILLA_OPTIONS world=1 pass=3 firstDrawn=51.4 ctor=0.3 open=0.6 firstRender=7.7 firstSwap=6.0 worst500=51.3@151 n500=10 next5=49.2,50.9,51.3,49.7,48.5 steadyP50=48.4 steadyP95=50.8 steadyN=18 steadyRender=6.9 steadyKB=696 openKB=97 closeMax=53.7 gcMs=0
+[02:03:30] [main/INFO] (originclient) [OriginScreenBench] screen=MODMENU world=1 pass=3 firstDrawn=53.4 ctor=0.0 open=0.0 firstRender=8.8 firstSwap=8.8 worst500=62.8@419 n500=9 next5=51.8,52.4,53.0,52.1,52.8 steadyP50=52.2 steadyP95=65.8 steadyN=17 steadyRender=10.0 steadyKB=759 openKB=0 closeMax=51.5 gcMs=0
+[02:03:30] [main/INFO] (originclient) [OriginScreenBench] scroll=MODMENU world=1 pass=3 p50=53.5 p95=79.0 max=79.0 n=16 scrolled=true KB=761
+[02:03:34] [main/INFO] (originclient) [OriginScreenBench] screen=MODPAGE world=1 pass=3 firstDrawn=49.8 ctor=0.0 open=0.0 firstRender=9.3 firstSwap=5.9 worst500=60.6@158 n500=9 next5=53.1,55.3,60.6,51.6,51.1 steadyP50=50.8 steadyP95=63.4 steadyN=18 steadyRender=9.7 steadyKB=770 openKB=0 closeMax=53.3 gcMs=0
+[02:03:34] [main/INFO] (originclient) [OriginScreenBench] scroll=MODPAGE world=1 pass=3 p50=51.5 p95=67.6 max=67.6 n=17 scrolled=true KB=773
+[02:03:36] [main/INFO] (originclient) [OriginScreenBench] screen=EDITHUD world=1 pass=3 firstDrawn=45.1 ctor=0.0 open=0.0 firstRender=7.8 firstSwap=5.7 worst500=46.5@181 n500=10 next5=45.9,46.0,44.8,46.5,45.6 steadyP50=45.9 steadyP95=53.4 steadyN=19 steadyRender=7.9 steadyKB=765 openKB=0 closeMax=56.0 gcMs=0
+[02:03:38] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=14 usedMB=1559->410 during=COSMETICS#3
+[02:03:39] [main/INFO] (originclient) [OriginScreenBench] screen=COSMETICS world=1 pass=3 firstDrawn=58.8 ctor=0.0 open=0.1 firstRender=11.9 firstSwap=5.7 worst500=60.7@495 n500=9 next5=56.4,53.5,54.7,56.0,54.2 steadyP50=54.0 steadyP95=64.6 steadyN=17 steadyRender=10.6 steadyKB=799 openKB=0 closeMax=53.7 gcMs=13
+[02:03:42] [main/INFO] (originclient) [OriginScreenBench] screen=WAYPOINTS world=1 pass=3 firstDrawn=48.4 ctor=0.0 open=0.0 firstRender=8.6 firstSwap=6.3 worst500=59.4@155 n500=9 next5=49.1,58.1,59.4,50.2,49.7 steadyP50=49.7 steadyP95=65.0 steadyN=18 steadyRender=8.6 steadyKB=783 openKB=0 closeMax=47.9 gcMs=0
+[02:03:44] [main/INFO] (originclient) [OriginScreenBench] screen=FRIENDS world=1 pass=3 firstDrawn=51.6 ctor=0.0 open=0.0 firstRender=9.5 firstSwap=5.8 worst500=51.6@51 n500=9 next5=51.6,50.5,50.7,50.7,50.6 steadyP50=51.0 steadyP95=61.1 steadyN=17 steadyRender=9.4 steadyKB=829 openKB=1 closeMax=55.4 gcMs=0
+[02:03:45] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[02:03:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:03:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:03:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:03:47] [main/INFO] (originclient) [OriginScreenBench] screen=PAUSE world=1 pass=3 firstDrawn=50.4 ctor=0.0 open=0.1 firstRender=8.1 firstSwap=6.4 worst500=73.7@302 n500=9 next5=52.2,50.5,49.0,48.5,51.7 steadyP50=48.5 steadyP95=60.9 steadyN=19 steadyRender=7.8 steadyKB=761 openKB=5 closeMax=45.6 gcMs=0
+[02:03:49] [main/INFO] (originclient) [OriginScreenBench] screen=INVENTORY world=1 pass=3 firstDrawn=50.4 ctor=0.0 open=0.0 firstRender=8.1 firstSwap=5.7 worst500=57.4@50 n500=9 next5=57.4,51.0,51.2,51.8,50.3 steadyP50=50.2 steadyP95=52.4 steadyN=18 steadyRender=8.1 steadyKB=813 openKB=0 closeMax=54.6 gcMs=0
+[02:03:50] [main/INFO] (originclient) [OriginFrame] hitch 154 ms (avg 48 ms) cause=screen-open GuiInventory (+2 more since last line)
+[02:03:52] [main/INFO] (originclient) [OriginScreenBench] screen=INVENTORY_BLUR world=1 pass=3 firstDrawn=152.6 ctor=0.0 open=0.0 firstRender=135.9 firstSwap=6.0 worst500=166.5@460 n500=3 next5=154.4,153.2,166.5 steadyP50=154.4 steadyP95=168.7 steadyN=6 steadyRender=136.2 steadyKB=912 openKB=0 closeMax=54.8 gcMs=0
+[02:03:52] [main/INFO] (originclient) [OriginScreenBench] hud default on: saturation,directionhud,bossbar,titles,hypixelbedwars,friends (of 28)
+[02:03:55] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=11 usedMB=1574->411 during=INVENTORY_BLUR#3
+[02:03:57] [main/INFO] (originclient) [OriginScreenBench] hud=off window=0 workP50=44.4 workP95=52.6 n=88 hudMs=0.006 hudBytes=0 frameKB=820 switchMax=45.1
+[02:04:03] [main/INFO] (originclient) [OriginScreenBench] hud=default window=1 workP50=45.0 workP95=54.8 n=87 hudMs=0.162 hudBytes=2064 frameKB=837 switchMax=56.7
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench] hud=busy window=2 workP50=50.2 workP95=68.8 n=76 hudMs=32.891 hudBytes=146944 frameKB=991 switchMax=60.9
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 580/1124 MinimapData.uploadRegion:370 < MinimapData.colourChunk:518 | leaf GL11.nglTexSubImage2D:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 130/1124 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 87/1124 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 84/1124 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 50/1124 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 15/1124 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 13/1124 (no Origin frame) RenderGlobal.renderEntities:663 | leaf RenderGlobal.renderEntities:663
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 11/1124 Gfx.drawStringF:482 < Gfx.drawString:469 | leaf GL11.nglColor4f:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 10/1124 (no Origin frame) GlStateManager.callList:542 | leaf GL11.nglCallList:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 9/1124 Gfx.renderItem:547 < Readouts.renderItemCounter:660 | leaf GL11.nglDrawArrays:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 9/1124 Gfx.drawStringF:483 < Gfx.drawString:469 | leaf GL11.nglDisable:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 9/1124 (no Origin frame) LongHashMap.getValueByKey:49 | leaf LongHashMap.getValueByKey:49
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 8/1124 MinimapRenderer.drawTex:196 < MinimapRenderer.terrain:159 | leaf GL11.nglDrawArrays:-2
+[02:04:08] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy2 6/1124 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:04:10] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=11 usedMB=1575->412 during=INVENTORY_BLUR#3
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench] hud=busy window=3 workP50=49.0 workP95=66.8 n=78 hudMs=31.219 hudBytes=146656 frameKB=999 switchMax=60.8
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 428/1115 MinimapData.uploadRegion:370 < MinimapData.colourChunk:518 | leaf GL11.nglTexSubImage2D:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 249/1115 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 133/1115 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 80/1115 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 40/1115 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 20/1115 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 18/1115 (no Origin frame) LongHashMap.getValueByKey:49 | leaf LongHashMap.getValueByKey:49
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 10/1115 (no Origin frame) RenderGlobal.renderEntities:663 | leaf RenderGlobal.renderEntities:663
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 8/1115 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 6/1115 (no Origin frame) RenderGlobal.setupTerrain:898 | leaf HashMap.containsKey:597
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 6/1115 Gfx.drawStringF:482 < Gfx.drawString:469 | leaf GL11.nglColor4f:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 6/1115 (no Origin frame) RenderList.renderChunkLayer:20 | leaf GL11.nglCallList:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 6/1115 Gfx.drawStringF:483 < Gfx.drawString:469 | leaf GL11.nglDisable:-2
+[02:04:13] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy3 6/1115 (no Origin frame) GlStateManager$BooleanState.setState:704 | leaf GL11.nglEnable:-2
+[02:04:18] [main/INFO] (originclient) [OriginScreenBench] hud=default window=4 workP50=45.1 workP95=53.5 n=87 hudMs=0.170 hudBytes=2064 frameKB=871 switchMax=57.5
+[02:04:24] [main/INFO] (originclient) [OriginScreenBench] hud=off window=5 workP50=45.2 workP95=55.1 n=87 hudMs=0.007 hudBytes=0 frameKB=882 switchMax=53.5
+[02:04:25] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=16 usedMB=1592->413 during=INVENTORY_BLUR#3
+[02:04:29] [main/INFO] (originclient) [OriginScreenBench] hud=off window=6 workP50=45.0 workP95=51.9 n=87 hudMs=0.007 hudBytes=0 frameKB=892 switchMax=58.0
+[02:04:34] [main/INFO] (originclient) [OriginScreenBench] hud=default window=7 workP50=45.5 workP95=54.9 n=86 hudMs=0.174 hudBytes=2064 frameKB=906 switchMax=45.7
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench] hud=busy window=8 workP50=49.4 workP95=82.4 n=77 hudMs=1.461 hudBytes=26232 frameKB=942 switchMax=58.0
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 657/1105 (no Origin frame) WorldVertexBufferUploader.draw:31 | leaf GL11.nglDrawArrays:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 136/1105 (no Origin frame) Minecraft.updateDisplay:1128 | leaf LinuxContextImplementation.nSwapBuffers:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 88/1105 (no Origin frame) RenderGlobal.setupTerrain:881 | leaf RenderGlobal.setupTerrain:881
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 37/1105 (no Origin frame) TextureUtil.uploadTextureSub:183 | leaf GL11.nglTexSubImage2D:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 31/1105 (no Origin frame) RenderGlobal.renderEntities:663 | leaf RenderGlobal.renderEntities:663
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 16/1105 (no Origin frame) VertexFormatElement$EnumUsage.preDraw:153 | leaf GL11.nglVertexPointer:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 15/1105 (no Origin frame) LongHashMap.getValueByKey:49 | leaf LongHashMap.getValueByKey:49
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 9/1105 Gfx.drawStringF:483 < Gfx.drawString:469 | leaf GL11.nglDisable:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 8/1105 (no Origin frame) World.isBlockLoaded:214 | leaf World.isBlockLoaded:214
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 6/1105 Gfx.drawStringF:482 < Gfx.drawString:469 | leaf GL11.nglColor4f:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 6/1105 (no Origin frame) GlStateManager.clear:455 | leaf GL11.nglClear:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 6/1105 (no Origin frame) RenderGlobal.renderBlockLayer:1036 | leaf RenderGlobal.renderBlockLayer:1036
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 5/1105 (no Origin frame) GlStateManager.callList:542 | leaf GL11.nglCallList:-2
+[02:04:40] [main/INFO] (originclient) [OriginScreenBench]   hot HUD-busy8 4/1105 (no Origin frame) RenderGlobal.renderEntities:671 | leaf RenderGlobal.renderEntities:671
+[02:04:40] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="Allocation Failure" ms=11 usedMB=1593->422 during=INVENTORY_BLUR#3
+[02:04:40] [main/INFO] (originclient) [dev-shots] captured inworld_hud_1920x1080.png
+[02:04:40] [main/INFO] (originclient) [OriginFrame] hitch 234 ms (avg 52 ms) cause=gc (+3 more since last line)
+[02:04:41] [Server thread/INFO] (Minecraft) Player318 lost connection: TextComponent{text='Disconnected', siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null, insertion=null}}
+[02:04:41] [Server thread/INFO] (Minecraft) Player318 left the game
+[02:04:41] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[02:04:41] [Server thread/INFO] (Minecraft) Stopping server
+[02:04:41] [Server thread/INFO] (Minecraft) Saving players
+[02:04:41] [Server thread/INFO] (Minecraft) Saving worlds
+[02:04:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Overworld
+[02:04:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/Nether
+[02:04:41] [Server thread/INFO] (Minecraft) Saving chunks for level 'Origin Smoke'/The End
+[02:04:41] [Server thread/INFO] (FML) Unloading dimension 0
+[02:04:41] [Server thread/INFO] (FML) Unloading dimension -1
+[02:04:41] [Server thread/INFO] (FML) Unloading dimension 1
+[02:04:41] [Server thread/INFO] (FML) Applying holder lookups
+[02:04:41] [Server thread/INFO] (FML) Holder lookups applied
+[02:04:42] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="System.gc()" ms=12 usedMB=615->415 during=INVENTORY_BLUR#3
+[02:04:42] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS MarkSweep cause="System.gc()" ms=382 usedMB=415->397 during=INVENTORY_BLUR#3
+[02:04:42] [main/INFO] (originclient) Origin: window title "Origin 1.8.9 - Player318"
+[02:04:42] [main/INFO] (originclient) [OriginFrame] hitch 623 ms (avg 53 ms) cause=gc
+[02:04:42] [main/INFO] (originclient) [origin-smoke] in-world: quit clean (saved, back on the title)
+[02:04:42] [main/INFO] (originclient) [origin-smoke] in-world: PASS
+[02:04:42] [main/INFO] (originclient) [dev-shots] done — 5 shots in /home/runner/work/_temp/shots
+[02:04:42] [main/INFO] (Minecraft) Stopping!
+[02:04:42] [main/INFO] (Minecraft) SoundSystem shutting down...
+[02:04:42] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS Scavenge cause="System.gc()" ms=3 usedMB=404->398 during=INVENTORY_BLUR#3
+[02:04:42] [Service Thread/INFO] (originclient) [OriginScreenBench] gc PS MarkSweep cause="System.gc()" ms=169 usedMB=398->398 during=INVENTORY_BLUR#3
+[02:04:42] [main/WARN] (Minecraft) Author: Paul Lamb, www.paulscode.com
+
+BUILD SUCCESSFUL in 4m 54s
+8 actionable tasks: 7 executed, 1 up-to-date

@@ -1,0 +1,4 @@
+Home 1044x740, 20 renders with the bar surface, 20 without (CPU rasteriser, ms per render)
+with surface:    median 37.67  best 36.26
+without surface: median 36.51  best 35.95
+difference of medians: 1.15 ms
