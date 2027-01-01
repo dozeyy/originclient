@@ -65,6 +65,31 @@ final class OriginDevWorld {
 			if (phase == 0) {
 				// Title is up (OriginDevShots waited for it): open Select World.
 				mc.getWindow().setWindowed(1920, 1080);
+				phase = 80;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 80) {
+				grab(mc, dir, "title_1920x1080.png");
+				mc.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(new TitleScreen(), mc.options));
+				phase = 81;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 81) {
+				grab(mc, dir, "title_options_1920x1080.png");   // TitleBlur logs once whether it drew
+				// More pack presets than the row holds: arrows page through them
+				for (String name : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+					com.origin.client.client.packs.PackHub.index().savePreset(name, java.util.List.of());
+				}
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				phase = 82;
+				nextAt = now + 2500;
+				return;
+			}
+			if (phase == 82) {
+				grab(mc, dir, "packs_presets_1920x1080.png");
 				mc.setScreen(new SelectWorldScreen(new TitleScreen()));
 				phase = 1;
 				return;
@@ -1229,11 +1254,12 @@ final class OriginDevWorld {
 			{"snow_sword_before", "snow_block", "sword", "before"}, {"snow_sword", "snow_block", "sword", ""},
 			{"snow_sword_midswing", "snow_block", "sword", "swing"}, {"snow_lefthanded", "snow_block", "sword", "left"},
 			{"snow_f5", "snow_block", "sword", "f5"}, {"snow_clear_pack", "snow_block", "", "pack"},
-			{"dark_hand_before", "deepslate", "", "before"}, {"dark_hand", "deepslate", "", ""},
-			{"dark_sword_before", "deepslate", "sword", "before"}, {"dark_sword", "deepslate", "sword", ""},
+			// before the dark room: the game's edge shading takes seconds to clear after it, and would differ inside a pair
 			// Color Saturation paints its own copy of the world back before the HUD here: the match has to be in that copy
 			{"grass_hand_saturated_before", "grass_block", "", "before saturated"}, {"grass_hand_saturated", "grass_block", "", "saturated"},
-			{"snow_sword_saturated_before", "snow_block", "sword", "before saturated"}, {"snow_sword_saturated", "snow_block", "sword", "saturated"}};
+			{"snow_sword_saturated_before", "snow_block", "sword", "before saturated"}, {"snow_sword_saturated", "snow_block", "sword", "saturated"},
+			{"dark_hand_before", "deepslate", "", "before"}, {"dark_hand", "deepslate", "", ""},
+			{"dark_sword_before", "deepslate", "sword", "before"}, {"dark_sword", "deepslate", "sword", ""}};
 	private static final String CLEAR_PACK = "file/origin-dev-clear-hotbar";
 	private static int asMatch;
 	private static boolean asMidSwing;
