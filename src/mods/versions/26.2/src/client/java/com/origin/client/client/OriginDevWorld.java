@@ -143,6 +143,10 @@ final class OriginDevWorld {
 				if (fitStep(mc, dir)) {
 					return;
 				}
+				phase = 70;   // the last fit shot is saved and renamed first: the first-frame shot takes its slot
+				return;
+			}
+			if (phase == 70) {
 				// The pause menu (its Cosmetics button sits among vanilla's buttons).
 				// Its very first frame is shot too: the Mods | Origin row must already be in it.
 				mc.gui.setScreen(new PauseScreen(true));
