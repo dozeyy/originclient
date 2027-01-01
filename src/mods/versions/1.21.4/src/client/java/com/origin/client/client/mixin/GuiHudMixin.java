@@ -56,6 +56,9 @@ public class GuiHudMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void originclient$colorGrade(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
 		com.origin.client.client.render.ColorGrade.process(deltaTracker.getGameTimeDeltaPartialTick(true));
+		// Armor Status -> Hotbar Slots: needs the finished (and graded) world with no HUD on it yet. If it stops
+		// applying, the strip's cells show the player's hand and look lighter than the hotbar.
+		com.origin.client.client.hud.ArmorSlotsHud.matchHotbar(net.minecraft.client.Minecraft.getInstance());
 	}
 
 	// Waypoint Locator Bar — drawn at the TAIL of the hotbar layer, i.e. in the SAME
