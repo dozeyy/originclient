@@ -140,7 +140,7 @@ public final class MenuPlayerPreview {
 
 			String capeId = look == null ? null : look.cape();
 			ResourceLocation cape = capeId != null ? CapeTextures.current(capeId) : null;
-			if (cape == null && hidden == null && accountCape) {
+			if (cape == null && hidden == null && accountCape && !CapeTextures.loading(capeId)) {
 				cape = capeTex;
 			}
 			boolean capeHidden = look != null && look.hidesCape();   // wings / a backpack replace it

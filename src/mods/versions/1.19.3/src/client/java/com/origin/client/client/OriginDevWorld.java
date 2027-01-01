@@ -152,6 +152,29 @@ final class OriginDevWorld {
 					mc.setScreen(null);
 				}
 				grab(mc, dir, "party_world_1920x1080.png");
+				fillTabList(mc);
+				phase = 91;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 91) {
+				if (mc.screen instanceof PauseScreen) {
+					mc.setScreen(null);
+				}
+				grab(mc, dir, "tablist_70_1920x1080.png");
+				showTabList = false;
+				// More pack presets than the row holds: arrows page through them
+				for (String p : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+					com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.Collections.emptyList());
+				}
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				phase = 92;
+				nextAt = now + 4000;
+				return;
+			}
+			if (phase == 92) {
+				grab(mc, dir, "pack_presets_1920x1080.png");
 				com.origin.client.OriginClient.LOGGER.info("[dev-shots] done — world set in {}", dir);
 				phase = 7;
 				mc.stop();
@@ -161,6 +184,22 @@ final class OriginDevWorld {
 			phase = 7;
 			mc.stop();
 		}
+	}
+
+	/** The world set's player-list shot holds the list open, as if the key were down. */
+	static boolean showTabList;
+
+	/** A big server's player list: 70 players with long ranked names must stay inside the screen. */
+	private static void fillTabList(Minecraft mc) throws Exception {
+		for (int i = mc.getConnection().getListedOnlinePlayers().size(); i < 70; i++) {
+			com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(
+					java.util.UUID.nameUUIDFromBytes(("dev" + i).getBytes()), "LongPlayerName" + (10 + i));
+			net.minecraft.client.multiplayer.PlayerInfo p = new net.minecraft.client.multiplayer.PlayerInfo(profile, false);
+			p.setTabListDisplayName(net.minecraft.network.chat.Component.literal(i % 3 == 0 ? "[MVP++] " : "")
+					.withStyle(net.minecraft.ChatFormatting.GOLD).append(profile.getName()));
+			mc.getConnection().getListedOnlinePlayers().add(p);
+		}
+		showTabList = true;
 	}
 
 	// ---- Limit Far Shadows measurement (only with a shader pack active) ----

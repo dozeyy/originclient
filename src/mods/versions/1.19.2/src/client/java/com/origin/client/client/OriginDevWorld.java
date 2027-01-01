@@ -152,6 +152,29 @@ final class OriginDevWorld {
 					mc.setScreen(null);
 				}
 				grab(mc, dir, "party_world_1920x1080.png");
+				fillTabList(mc);
+				phase = 91;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 91) {
+				if (mc.screen instanceof PauseScreen) {
+					mc.setScreen(null);
+				}
+				grab(mc, dir, "tablist_70_1920x1080.png");
+				showTabList = false;
+				// More pack presets than the row holds: arrows page through them
+				for (String p : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+					com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.Collections.emptyList());
+				}
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				phase = 92;
+				nextAt = now + 4000;
+				return;
+			}
+			if (phase == 92) {
+				grab(mc, dir, "pack_presets_1920x1080.png");
 				com.origin.client.OriginClient.LOGGER.info("[dev-shots] done — world set in {}", dir);
 				phase = 7;
 				mc.stop();
@@ -161,6 +184,32 @@ final class OriginDevWorld {
 			phase = 7;
 			mc.stop();
 		}
+	}
+
+	/** The world set's player-list shot holds the list open, as if the key were down. */
+	static boolean showTabList;
+
+	/** A big server's player list: 70 players with long ranked names must stay inside the screen. */
+	@SuppressWarnings("unchecked")
+	private static void fillTabList(Minecraft mc) throws Exception {
+		java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo> players = null;
+		for (java.lang.reflect.Field f : net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredFields()) {
+			f.setAccessible(true);   // by what it holds: its name differs between the dev and the real game
+			Object o = java.lang.reflect.Modifier.isStatic(f.getModifiers()) ? null : f.get(mc.getConnection());
+			if (o instanceof java.util.Map && !((java.util.Map<?, ?>) o).isEmpty()
+					&& ((java.util.Map<?, ?>) o).values().iterator().next() instanceof net.minecraft.client.multiplayer.PlayerInfo) {
+				players = (java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo>) o;
+			}
+		}
+		for (int i = players.size(); i < 70; i++) {
+			com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(
+					java.util.UUID.nameUUIDFromBytes(("dev" + i).getBytes()), "LongPlayerName" + (10 + i));
+			net.minecraft.client.multiplayer.PlayerInfo p = new net.minecraft.client.multiplayer.PlayerInfo(new net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket.PlayerUpdate(profile, 50, net.minecraft.world.level.GameType.SURVIVAL, null, null), null, false);
+			p.setTabListDisplayName(net.minecraft.network.chat.Component.literal(i % 3 == 0 ? "[MVP++] " : "")
+					.withStyle(net.minecraft.ChatFormatting.GOLD).append(profile.getName()));
+			players.put(profile.getId(), p);
+		}
+		showTabList = true;
 	}
 
 	// ---- Limit Far Shadows measurement (only with a shader pack active) ----

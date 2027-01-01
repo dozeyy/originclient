@@ -512,7 +512,9 @@ public class CosmeticsScreen extends OriginWindow {
 	private void drawCapeArt(OriginDeck d, Tile t, float cx, float cy) {
 		CapeTextures.Face face = CapeTextures.face(t.id());
 		if (face == null) {
-			d.icon("@shirt", cx - 16, cy - 16, 32, MUTE);
+			if (!CapeTextures.loading(t.id())) {
+				d.icon("@shirt", cx - 16, cy - 16, 32, MUTE);
+			}
 			return;
 		}
 		// 42x67 design px (10:16), in physical px like everything the deck draws
