@@ -46,7 +46,7 @@ public final class MinimapScreen extends Screen {
 	private final List<OriginDeck.Hit> scratch = new ArrayList<>();
 	private float lastS = 1;
 
-	MinimapScreen() {
+	public MinimapScreen() {
 		super(Component.literal("Map"));
 	}
 
