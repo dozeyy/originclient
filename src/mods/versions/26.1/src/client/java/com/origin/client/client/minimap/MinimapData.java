@@ -225,7 +225,6 @@ public final class MinimapData {
 				}
 			}
 		}
-		flushUpload();
 	}
 
 	private static int slot(int cx, int cz) {
@@ -238,22 +237,10 @@ public final class MinimapData {
 		uploadRegion(ox, oz);
 	}
 
-	// 26.2: CommandEncoder.writeToTexture has no source-region form for a
-	// NativeImage any more, so changed chunks only mark the image dirty and the
-	// whole 512x512 map is uploaded once at the end of update() -- at most once
-	// per client tick, however many chunks changed.
-	private static boolean uploadPending = false;
-
 	private static void uploadRegion(int ox, int oz) {
-		uploadPending = true;
-	}
-
-	private static void flushUpload() {
-		if (!uploadPending || texture == null) {
-			return;
-		}
-		uploadPending = false;
-		RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.getTexture(), image);
+		// mip 0, layer 0, dest (ox,oz), 16x16, from the same (ox,oz) of the image
+		RenderSystem.getDevice().createCommandEncoder()
+				.writeToTexture(texture.getTexture(), image, 0, 0, ox, oz, 16, 16, ox, oz);
 	}
 
 	// ---- one chunk -> 16x16 pixels ----

@@ -942,8 +942,9 @@ compile + the mixin check show), not from 1.21.11.
 - ChatFormatting lost isColor()/getColor(); colours live on world.scores.TeamColor (same names, rgb());
   PlayerTeam.getColor() returns Optional<TeamColor>.
 - ChunkPos.asLong(x, z) -> ChunkPos.pack(x, z). BlockColors.getColor -> getTintSource(state, i).colorInWorld.
-  CommandEncoder.writeToTexture has no source-rect NativeImage form -> minimap uploads the whole map once
-  per tick when dirty. TextureTarget(name, w, h, depth, GpuFormat.RGBA8_UNORM).
+  CommandEncoder.writeToTexture has no source-rect NativeImage form from 26.2 on (26.1 still has 1.21.11's),
+  only (texture, image, mip, layer, destX, destY) for a WHOLE image -> the minimap copies the changed chunk
+  into a 16x16 image and sends that; never re-send the whole map. TextureTarget(name, w, h, depth, GpuFormat.RGBA8_UNORM).
 - EntityType.PLAYER -> EntityTypes.PLAYER. RenderTypes.entityCutoutNoCull -> entityCutout.
 - Glint: RenderType.draw is gone; RenderType.prepare() returns a PreparedRenderType (pipeline + texture
   list) — Glint Colorizer swaps that record at RETURN (hide = transparent Sampler0).

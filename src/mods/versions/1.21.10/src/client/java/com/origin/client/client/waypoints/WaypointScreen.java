@@ -889,7 +889,7 @@ public class WaypointScreen extends OriginWindow {
 		}
 		boolean coord = focus >= 2;
 		if (coord) {
-			if ((chr >= '0' && chr <= '9' && inWorldRange(cur + chr)) || (chr == '-' && cur.isEmpty())) {
+			if ((chr >= '0' && chr <= '9' && inWorldRange(cur + (char) chr)) || (chr == '-' && cur.isEmpty())) {
 				setFocused(OriginTextInput.append(cur, chr));
 				applyBuffers();
 			}

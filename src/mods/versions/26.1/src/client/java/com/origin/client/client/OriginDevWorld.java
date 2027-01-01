@@ -48,6 +48,8 @@ final class OriginDevWorld {
 	private static String pending = null;
 	private static Set<String> before = new HashSet<>();
 	private static int renameTries = 0;
+	// frames the pause menu has drawn since phase 30 opened it; -1 = not counting
+	private static int pauseFrames = -1;
 
 	static void tick(Minecraft mc, String dir) {
 		long now = System.currentTimeMillis();
@@ -59,6 +61,13 @@ final class OriginDevWorld {
 			// Half-Rate Shadows "moving camera" window: slide sideways 0.1 block every client tick, height fixed.
 			mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 			mc.player.setPos(mc.player.getX() + hrDx, hrY, mc.player.getZ() + hrDz);
+		}
+		if (pauseFrames > 0) {
+			// The tick after the pause menu's first drawn frame: the picture on screen is still that frame.
+			log("[dev-shots] pause menu: shooting drawn frame " + pauseFrames);
+			pauseFrames = -1;
+			grab(mc, dir, "pause_first_frame_1920x1080.png");
+			return;
 		}
 		if (now < nextAt) {
 			return;
@@ -137,7 +146,14 @@ final class OriginDevWorld {
 					return;
 				}
 				// The pause menu (its Cosmetics button sits among vanilla's buttons).
+				// Its very first frame is shot too: the Mods | Origin row must already be in it.
 				mc.setScreen(new PauseScreen(true));
+				pauseFrames = 0;
+				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(mc.screen).register((s, g, mx, my, t) -> {
+					if (pauseFrames >= 0) {
+						pauseFrames++;
+					}
+				});
 				phase = 4;
 				nextAt = now + 1500;
 				return;
@@ -205,7 +221,11 @@ final class OriginDevWorld {
 			}
 			if (phase == 12) {
 				grab(mc, dir, "rshift_world_1920x1080.png");
-				phase = 10;
+				phase = 71;
+				return;
+			}
+			if (phase >= 71 && phase < 80) {
+				nextAt = now + mapStep(mc, dir);
 				return;
 			}
 			if (phase == 10) {
@@ -218,6 +238,61 @@ final class OriginDevWorld {
 			phase = 11;
 			mc.stop();
 		}
+	}
+
+	/**
+	 * The map after moving: each changed 16x16 chunk is uploaded on its own (MinimapData.uploadRegion), so a wrong
+	 * offset shows as shuffled or stale tiles. Full map, then 80 blocks east with it open (the same land must sit
+	 * 80 blocks further left), then the HUD minimap after another 48. From y 200 in spectator: no cave view, no
+	 * falling. Returns the wait before the next step in ms.
+	 */
+	private static long mapStep(Minecraft mc, String dir) {
+		if (mc.screen instanceof PauseScreen) {
+			mc.setScreen(null);
+		}
+		var server = mc.getSingleplayerServer();
+		switch (phase) {
+			case 71 -> {
+				mc.setScreen(null);
+				Mods.setOn("chunkborders", false);
+				Mods.setOn("minimap", true);
+				run(server, "gamemode spectator @a", "execute as @a at @s run tp @s ~ 200 ~");
+				phase = 72;
+				return 5000;
+			}
+			case 72 -> {
+				mc.setScreen(new com.origin.client.client.minimap.MinimapScreen());
+				phase = 73;
+				return 6000;
+			}
+			case 73 -> {
+				grab(mc, dir, "fullmap_before_1920x1080.png");
+				run(server, "execute as @a at @s run tp @s ~80 ~ ~");
+				phase = 74;
+				return 1000;
+			}
+			case 74 -> {
+				grab(mc, dir, "fullmap_moved_1920x1080.png");
+				phase = 75;
+				return 6000;
+			}
+			case 75 -> {
+				grab(mc, dir, "fullmap_settled_1920x1080.png");
+				mc.setScreen(null);
+				run(server, "execute as @a at @s run tp @s ~48 ~ ~");
+				phase = 76;
+				return 2500;
+			}
+			case 76 -> {
+				grab(mc, dir, "minimap_moved_1920x1080.png");
+				phase = 10;
+				return 1000;
+			}
+			default -> {
+			}
+		}
+		phase = 10;
+		return 1000;
 	}
 
 	// ======== Shader speed-up measurement (only with a shader pack active: dev-shots shaderpack=true) ========

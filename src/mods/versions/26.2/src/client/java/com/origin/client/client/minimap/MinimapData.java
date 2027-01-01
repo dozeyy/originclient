@@ -75,6 +75,7 @@ public final class MinimapData {
 	}
 
 	private static NativeImage image;
+	private static NativeImage patch;   // one chunk on its way to the GPU (uploadRegion)
 	private static DynamicTexture texture;
 	private static boolean failed = false;
 
@@ -137,6 +138,7 @@ public final class MinimapData {
 			// buffer's wrapping UVs and crisp block pixels.
 			texture = new DynamicTexture(() -> "Origin minimap", SIZE, SIZE, true);
 			image = texture.getPixels();
+			patch = new NativeImage(16, 16, false);
 			texture.upload();
 			mc.getTextureManager().register(TEXTURE, texture);
 			return true;
@@ -225,7 +227,6 @@ public final class MinimapData {
 				}
 			}
 		}
-		flushUpload();
 	}
 
 	private static int slot(int cx, int cz) {
@@ -238,22 +239,13 @@ public final class MinimapData {
 		uploadRegion(ox, oz);
 	}
 
-	// 26.2: CommandEncoder.writeToTexture has no source-region form for a
-	// NativeImage any more, so changed chunks only mark the image dirty and the
-	// whole 512x512 map is uploaded once at the end of update() -- at most once
-	// per client tick, however many chunks changed.
-	private static boolean uploadPending = false;
-
+	// PER-VERSION DELTA (26.2): writeToTexture lost its source rectangle; it writes a
+	// WHOLE NativeImage at a destination. So the changed chunk is copied into one
+	// reused 16x16 image and only that is sent, never the 512x512 map.
 	private static void uploadRegion(int ox, int oz) {
-		uploadPending = true;
-	}
-
-	private static void flushUpload() {
-		if (!uploadPending || texture == null) {
-			return;
-		}
-		uploadPending = false;
-		RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.getTexture(), image);
+		image.copyRect(patch, ox, oz, 0, 0, 16, 16, false, false);
+		// mip 0, layer 0, dest (ox,oz)
+		RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.getTexture(), patch, 0, 0, ox, oz);
 	}
 
 	// ---- one chunk -> 16x16 pixels ----
