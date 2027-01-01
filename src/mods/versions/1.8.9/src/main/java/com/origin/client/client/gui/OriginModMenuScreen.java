@@ -1094,7 +1094,7 @@ public class OriginModMenuScreen extends OriginScreen {
 				cur = new Section(o.label, new ArrayList<>());
 				continue;
 			}
-			if (o.dependsOn != null && !vBool(id, o.dependsOn)) {
+			if (o.dependsOn != null && !vBool(id, o.dependsOn) || o.hiddenBy != null && vBool(id, o.hiddenBy)) {
 				continue;
 			}
 			if (!q.isEmpty() && !o.label.toLowerCase(Locale.ROOT).contains(q)) {

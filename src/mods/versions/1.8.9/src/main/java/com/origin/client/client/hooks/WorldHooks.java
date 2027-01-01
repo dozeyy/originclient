@@ -514,7 +514,7 @@ public final class WorldHooks {
 		}
 	}
 
-	// HIGHEST: the grade must run before any HUD draws into the frame.
+	// HIGHEST: the grade and the armor slots' copy must run before any HUD draws into the frame.
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void onOverlayPre(RenderGameOverlayEvent.Pre event) {
 		if (event.type != RenderGameOverlayEvent.ElementType.ALL) {
@@ -524,6 +524,12 @@ public final class WorldHooks {
 			ColorGrade.process(event.partialTicks);
 		} catch (Throwable ignored) {
 			// ColorGrade latches itself off on error
+		}
+		try {
+			// after the grade: the armor slots copy the finished picture from behind the hotbar
+			com.origin.client.client.hud.ArmorSlotsHud.matchHotbar(Minecraft.getMinecraft());
+		} catch (Throwable ignored) {
+			// the slots then show what is behind them
 		}
 	}
 

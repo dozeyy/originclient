@@ -246,17 +246,18 @@ public final class Mods {
 				ModOption.slider("sensitivity", "Zoomed Sensitivity", 0.1, 2.0, 0.05, 1.0, "%.2fx"));
 
 		add("armorhud", "Armor Status", "Armor pieces and durability.", false,
-				ModOption.dropdown("listMode", "List Mode", "Horizontal", "Vertical").tip("Lay the armor pieces out in a row or a column."),
-				ModOption.dropdown("durabilityPos", "Durability Position", "Right", "Left", "Below", "Hidden").tip("Where the durability number sits per piece — Hidden turns it off."),
-				ModOption.toggle("itemCount", "Item Count", true).tip("Show the stack count on held items (e.g. blocks in hand)."),
+				ModOption.toggle("hotbarSlots", "Hotbar Slots", false).tip("Show your armor in hotbar slots beside the hotbar, with each piece's durability above it."),
+				ModOption.dropdown("listMode", "List Mode", "Horizontal", "Vertical").tip("Lay the armor pieces out in a row or a column.").hiddenBy("hotbarSlots"),
+				ModOption.dropdown("durabilityPos", "Durability Position", "Right", "Left", "Below", "Hidden").tip("Where the durability number sits per piece — Hidden turns it off. With Hotbar Slots on it is always above the slot, unless Hidden."),
+				ModOption.toggle("itemCount", "Item Count", true).tip("Show the stack count on held items (e.g. blocks in hand).").hiddenBy("hotbarSlots"),
 				ModOption.toggle("textShadow", "Text Shadow", true),
-				ModOption.toggle("showBackground", "Show Background", true),
+				ModOption.toggle("showBackground", "Show Background", true).hiddenBy("hotbarSlots"),
 				ModOption.dropdown("damageDisplay", "Damage Display Type", "Value", "Percent").tip("Show remaining durability as a raw number or a percentage."),
-				ModOption.dropdown("damageThreshold", "Damage Threshold Type", "Percent", "Value").tip("Whether Damage Color kicks in by percent remaining (<25%) or raw durability left (<50)."),
+				ModOption.dropdown("damageThreshold", "Damage Threshold Type", "Percent", "Value").tip("Whether Damage Color kicks in by percent remaining (<25%) or raw durability left (<50).").hiddenBy("hotbarSlots"),
 				ModOption.header("Color"),
-				ModOption.color("textColor", "Text Color", 0xFFFFFFFF),
-				ModOption.color("damageColor", "Damage Color", 0xFFE05555).tip("Colour the durability text turns once a piece is low."),
-				ModOption.color("bgColor", "Background Color", 0x00000000));
+				ModOption.color("textColor", "Text Color", 0xFFFFFFFF).hiddenBy("hotbarSlots"),
+				ModOption.color("damageColor", "Damage Color", 0xFFE05555).tip("Colour the durability text turns once a piece is low.").hiddenBy("hotbarSlots"),
+				ModOption.color("bgColor", "Background Color", 0x00000000).hiddenBy("hotbarSlots"));
 
 		add("keystrokes", "Key Strokes", "On-screen key display.", false,
 				ModOption.toggle("showClicks", "Show Clicks", true),

@@ -14,7 +14,7 @@ import net.minecraft.world.WorldType;
  * black world / white vignette, 2026-10-12) were invisible to it. This creates
  * a fresh world, waits for it to draw, then captures it with Color Saturation
  * off and on, then the in-world features (DevFeatureShots: every HUD readout,
- * Hitbox, Rain and Snow, Nametags in F5), then your player in third person wearing head, face and back
+ * Hitbox, Rain and Snow, Nametags in F5), Armor Status' hotbar slots (armorStep), then your player in third person wearing head, face and back
  * items from every side (with and without the skin's outer layer: the
  * cosmetics fit over it), the pause menu, the Cosmetics window and a demo party
  * (Party HUD, markers, a ping), and quits. Same shots and file names as 1.21.1.
@@ -36,6 +36,10 @@ final class OriginDevWorld {
 
 	static void tick(Minecraft mc, String dir) {
 		long now = System.currentTimeMillis();
+		if (asMidSwing && mc.thePlayer != null) {
+			mc.thePlayer.isSwingInProgress = true;
+			mc.thePlayer.swingProgressInt = 2;   // holds the arm half way through its swing
+		}
 		if (now < nextAt) {
 			return;
 		}
@@ -103,6 +107,13 @@ final class OriginDevWorld {
 			}
 			if (phase == 20) {
 				if (featureStep(mc, dir)) {
+					return;
+				}
+				phase = 70;
+				return;
+			}
+			if (phase == 70) {
+				if (armorStep(mc, dir)) {
 					return;
 				}
 				phase = 30;
@@ -240,6 +251,285 @@ final class OriginDevWorld {
 				}
 			}
 		});
+	}
+
+	// ---- Armor Status -> Hotbar Slots (1.21.1's armorShieldStep without what 1.8.9 doesn't have: shields, the
+	// offhand, the attack indicator, the left hand, item cooldowns) ----
+	/** Each shot's name; armorStep sets a shot up, waits, then grabs it on its next call. */
+	private static final String[] AS_SHOTS = {"armorslots_gui4", "armorslots_gui2", "armorslots_one_missing_percent",
+			"armorslots_edit_hud", "armorslots_page"};
+	private static final String AS_ID = com.origin.client.client.hud.ArmorSlotsHud.ID;
+	private static int asStep = 0;
+	private static int asGuiScale;
+	private static boolean asArmorOn, asLimit;
+
+	/** One step of these shots; false once every one is taken and everything they changed is put back. */
+	private static boolean armorStep(Minecraft mc, String dir) {
+		if (mc.currentScreen instanceof GuiIngameMenu) {
+			mc.displayGuiScreen(null);
+		}
+		if (asStep > 0 && asStep <= AS_SHOTS.length) {
+			OriginDevShots.grab(mc, dir, AS_SHOTS[asStep - 1] + "_1920x1080.png");
+		}
+		switch (asStep++) {
+			case 0:
+				asGuiScale = mc.gameSettings.guiScale;
+				asArmorOn = Mods.on("armorhud");
+				asLimit = Mods.bool(Mods.PERFORMANCE_ID, "limitUnfocusedFps");
+				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", false);
+				Mods.setOn("armorhud", true);
+				Mods.set("armorhud", "hotbarSlots", true);
+				asRun(mc, "replaceitem entity @a slot.armor.head minecraft:diamond_helmet 1 70",
+						"replaceitem entity @a slot.armor.chest minecraft:diamond_chestplate 1 150",
+						"replaceitem entity @a slot.armor.legs minecraft:diamond_leggings 1 330",
+						"replaceitem entity @a slot.armor.feet minecraft:diamond_boots 1 390");
+				mc.gameSettings.guiScale = 4;
+				break;
+			case 1:
+				mc.gameSettings.guiScale = 2;
+				break;
+			case 2:
+				mc.gameSettings.guiScale = 4;
+				Mods.set("armorhud", "damageDisplay", "Percent");
+				asRun(mc, "replaceitem entity @a slot.armor.chest air",
+						"replaceitem entity @a slot.armor.head minecraft:diamond_helmet");   // unworn: 100%, no bar
+				break;
+			case 3:
+				Mods.set("armorhud", "damageDisplay", "Value");
+				mc.displayGuiScreen(new com.origin.client.client.hud.HudEditorScreen());
+				break;
+			case 4:
+				mc.displayGuiScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "armorhud"));
+				break;
+			default:
+				if (asMatch == 0) {
+					mc.displayGuiScreen(null);
+				}
+				if (asMatch <= AS_MATCH.length && armorMatchStep(mc, dir)) {
+					return true;
+				}
+				asMatch = AS_MATCH.length + 1;
+				if (armorMoveStep(mc, dir)) {
+					return true;
+				}
+				asRun(mc, "clear @a");
+				Mods.set("armorhud", "hotbarSlots", false);
+				Mods.setOn("armorhud", asArmorOn);
+				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", asLimit);
+				mc.gameSettings.guiScale = asGuiScale;
+				log("[dev-shots] armor slots shots done");
+				return false;
+		}
+		nextAt = System.currentTimeMillis() + 2500;
+		return true;
+	}
+
+	/** The strip against the hotbar: {shot, ground, sword in hand, what else}. "before" = the match switched off. */
+	private static final String[][] AS_MATCH = {
+			{"grass_hand_before", "grass", "", "before"}, {"grass_hand", "grass", "", ""},
+			{"grass_sword_before", "grass", "sword", "before"}, {"grass_sword", "grass", "sword", ""},
+			{"snow_hand_before", "snow", "", "before"}, {"snow_hand", "snow", "", ""},
+			{"snow_sword_before", "snow", "sword", "before"}, {"snow_sword", "snow", "sword", ""},
+			{"snow_sword_midswing", "snow", "sword", "swing"},
+			{"snow_f5", "snow", "sword", "f5"}, {"snow_clear_pack", "snow", "", "pack"},
+			{"dark_hand_before", "obsidian", "", "before"}, {"dark_hand", "obsidian", "", ""},
+			{"dark_sword_before", "obsidian", "sword", "before"}, {"dark_sword", "obsidian", "sword", ""}};
+	private static final String CLEAR_PACK = "origin-dev-clear-hotbar";
+	private static int asMatch;
+	private static boolean asMidSwing;
+
+	/** One step of the colour shots: only a helmet worn, so three of the strip's cells are empty. False when done. */
+	private static boolean armorMatchStep(Minecraft mc, String dir) {
+		if (asMatch > 0) {
+			OriginDevShots.grab(mc, dir, "armorslots_match_" + AS_MATCH[asMatch - 1][0] + "_1920x1080.png");
+			if (AS_MATCH[asMatch - 1][3].equals("pack")) {
+				mc.getResourcePackRepository().setRepositories(
+						new java.util.ArrayList<net.minecraft.client.resources.ResourcePackRepository.Entry>());
+				mc.refreshResources();
+			}
+		}
+		boolean end = asMatch == AS_MATCH.length;
+		String[] s = end ? new String[]{"", "grass", "", ""} : AS_MATCH[asMatch++];
+		com.origin.client.client.hud.ArmorSlotsHud.matchOff = s[3].equals("before");
+		asMidSwing = s[3].equals("swing");
+		mc.gameSettings.thirdPersonView = s[3].equals("f5") ? 1 : 0;
+		mc.thePlayer.rotationPitch = end ? 0f : 30f;   // flat ground behind the whole bottom row
+		boolean dark = s[1].equals("obsidian");   // a closed room with no light in it
+		asRun(mc, "replaceitem entity @a slot.armor.chest air", "replaceitem entity @a slot.armor.legs air",
+				"replaceitem entity @a slot.armor.feet air",
+				"replaceitem entity @a slot.weapon " + (s[2].equals("sword") ? "minecraft:diamond_sword" : "air"),
+				"execute @a ~ ~ ~ fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air",
+				"execute @a ~ ~ ~ fill ~-9 ~-1 ~-9 ~9 " + (dark ? "~6 ~9 minecraft:obsidian 0 hollow" : "~-1 ~9 minecraft:" + s[1]));
+		if (s[3].equals("pack")) {
+			clearHotbarPack(mc);
+		}
+		nextAt = System.currentTimeMillis() + 2000;
+		return !end;
+	}
+
+	/** The strip handled in Edit HUD; GUI 3 is 640 wide, GUI 4 only 480. */
+	private static final String[] AS_MOVES = {"clicked_then_narrower", "nudged", "nudged_then_narrower", "dragged_back_down", "biggest"};
+	private static int asMove;
+
+	/** One step of those: even steps open Edit HUD, odd ones use the mouse in it; false when done. */
+	private static boolean armorMoveStep(Minecraft mc, String dir) {
+		switch (asMove++) {
+			case 0:
+				asRun(mc, "replaceitem entity @a slot.armor.chest minecraft:diamond_chestplate 1 150",
+						"replaceitem entity @a slot.armor.legs minecraft:diamond_leggings 1 330");
+				mc.gameSettings.guiScale = 3;
+				mc.displayGuiScreen(new com.origin.client.client.hud.HudEditorScreen());
+				break;
+			case 1:
+				asDrag(mc, 41, 20, 0, 0);
+				asStored("click without moving");
+				asDrag(mc, 41, 20, 1, 1);
+				asStored("1 px jitter");
+				mc.displayGuiScreen(null);
+				mc.gameSettings.guiScale = 4;
+				break;
+			case 2:
+				OriginDevShots.grab(mc, dir, "armorslots_" + AS_MOVES[0] + "_1920x1080.png");
+				mc.gameSettings.guiScale = 3;
+				mc.displayGuiScreen(new com.origin.client.client.hud.HudEditorScreen());
+				break;
+			case 3:
+				asDrag(mc, 41, 20, 12, -9);
+				asStored("nudged 12 right, 9 up");
+				mc.displayGuiScreen(null);
+				break;
+			case 4:
+				OriginDevShots.grab(mc, dir, "armorslots_" + AS_MOVES[1] + "_1920x1080.png");
+				mc.gameSettings.guiScale = 4;
+				break;
+			case 5:
+				OriginDevShots.grab(mc, dir, "armorslots_" + AS_MOVES[2] + "_1920x1080.png");
+				mc.displayGuiScreen(new com.origin.client.client.hud.HudEditorScreen());
+				break;
+			case 6:
+				asDrag(mc, 41, 20, 0, 60);
+				asStored("dragged to the bottom edge");
+				mc.displayGuiScreen(null);
+				break;
+			case 7:
+				OriginDevShots.grab(mc, dir, "armorslots_" + AS_MOVES[3] + "_1920x1080.png");
+				mc.displayGuiScreen(new com.origin.client.client.hud.HudEditorScreen());
+				break;
+			case 8: {
+				// Esc with the resize handle (top right corner) held keeps the size; R resets the spot
+				com.origin.client.client.hud.HudEditorScreen editor = (com.origin.client.client.hud.HudEditorScreen) mc.currentScreen;
+				double[] at = asBox(mc);
+				editor.mouseClicked(at[0] + at[2] + 2, at[1] - 2, 0);
+				editor.mouseDragged(at[0] + at[2] + 32, at[1] - 22, 0, 30, -20);
+				editor.onClose();
+				asStored("Esc while resizing");
+				mc.displayGuiScreen(editor);
+				try {
+					java.lang.reflect.Field hovered = editor.getClass().getDeclaredField("hoveredId");   // the mouse isn't ours to move
+					hovered.setAccessible(true);
+					hovered.set(editor, AS_ID);
+				} catch (ReflectiveOperationException e) {
+					log("[dev-shots] hoveredId: " + e);
+				}
+				editor.keyPressed(org.lwjgl.input.Keyboard.KEY_R, 0, 0);
+				asStored("R");
+				// from the default spot, the handle pulled as far as it goes: the strip must not reach the hotbar
+				at = asBox(mc);
+				editor.mouseClicked(at[0] + at[2] + 2, at[1] - 2, 0);
+				editor.mouseDragged(at[0] + at[2] + 302, at[1] - 202, 0, 300, -200);
+				editor.mouseReleased(at[0] + at[2] + 302, at[1] - 202, 0);
+				asStored("biggest by handle at " + editor.width + " wide, box " + java.util.Arrays.toString(asBox(mc)));
+				com.origin.client.client.mods.ModsConfigAccess.resetHud(AS_ID);
+				for (int i = 0; i < 60; i++) {
+					editor.mouseScrolled(at[0], at[1], 1);   // hoveredId is still the strip
+				}
+				asStored("biggest by wheel, box " + java.util.Arrays.toString(asBox(mc)));
+				mc.displayGuiScreen(null);
+				break;
+			}
+			case 9:
+				OriginDevShots.grab(mc, dir, "armorslots_" + AS_MOVES[4] + "_1920x1080.png");
+				com.origin.client.client.mods.ModsConfigAccess.resetHud(AS_ID);
+				return false;
+			default:
+				return false;
+		}
+		nextAt = System.currentTimeMillis() + 2000;
+		return true;
+	}
+
+	/** The strip's box now: x, y, w, h in GUI px. */
+	private static double[] asBox(Minecraft mc) {
+		for (com.origin.client.client.hud.HudElements.Element e : com.origin.client.client.hud.HudElements.ALL) {
+			if (e.id().equals(AS_ID)) {
+				com.origin.client.client.hud.HudPos pos = e.pos();
+				int[] size = e.measure().apply(mc);
+				double w = size[0] * pos.scale, h = size[1] * pos.scale;
+				return new double[]{pos.x(mc.currentScreen.width, w), pos.y(mc.currentScreen.height, h), w, h};
+			}
+		}
+		throw new IllegalStateException("no armor strip");
+	}
+
+	/** Presses the left button on the strip (px, py from its corner), moves by dx, dy if not 0, and lets go. */
+	private static void asDrag(Minecraft mc, double px, double py, double dx, double dy) {
+		com.origin.client.client.hud.HudEditorScreen editor = (com.origin.client.client.hud.HudEditorScreen) mc.currentScreen;
+		double[] at = asBox(mc);
+		double x = at[0] + px, y = at[1] + py;
+		editor.mouseClicked(x, y, 0);
+		if (dx != 0 || dy != 0) {
+			editor.mouseDragged(x + dx, y + dy, 0, dx, dy);
+		}
+		editor.mouseReleased(x + dx, y + dy, 0);
+	}
+
+	/** Logs the strip's stored spot, in memory and in the settings file. */
+	private static void asStored(String after) {
+		String file;
+		try {
+			com.google.gson.JsonObject json = new com.google.gson.JsonParser().parse(new String(java.nio.file.Files.readAllBytes(
+					com.origin.client.OriginClient.configDir().resolve("originclient-mods.json")), "UTF-8")).getAsJsonObject();
+			file = json.has("hud") && json.getAsJsonObject("hud").has(AS_ID) ? json.getAsJsonObject("hud").get(AS_ID).toString() : "none";
+		} catch (Exception e) {
+			file = e.toString();
+		}
+		log("[dev-shots] strip after " + after + ": memory "
+				+ java.util.Arrays.toString(com.origin.client.client.mods.ModsConfigAccess.hud(AS_ID)) + ", file " + file);
+	}
+
+	/** Switches on a pack whose hotbar has nothing at all in its first two cells: no copied square may show there. */
+	private static void clearHotbarPack(Minecraft mc) {
+		try {
+			java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(256, 256, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+			for (int x = 41; x < 182; x++) {
+				for (int y = 0; y < 22; y++) {
+					img.setRGB(x, y, (x - 1) % 20 == 0 || y == 0 || y == 21 ? 0xFFFFFFFF : 0xBA102010);
+				}
+			}
+			java.nio.file.Path root = mc.getResourcePackRepository().getDirResourcepacks().toPath().resolve(CLEAR_PACK);
+			java.nio.file.Path art = root.resolve("assets/minecraft/textures/gui");
+			java.nio.file.Files.createDirectories(art);
+			java.nio.file.Files.write(root.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":1,\"description\":\"dev\"}}".getBytes("UTF-8"));
+			javax.imageio.ImageIO.write(img, "png", art.resolve("widgets.png").toFile());
+			net.minecraft.client.resources.ResourcePackRepository repo = mc.getResourcePackRepository();
+			repo.updateRepositoryEntriesAll();
+			java.util.List<net.minecraft.client.resources.ResourcePackRepository.Entry> on =
+					new java.util.ArrayList<net.minecraft.client.resources.ResourcePackRepository.Entry>();
+			for (net.minecraft.client.resources.ResourcePackRepository.Entry e : repo.getRepositoryEntriesAll()) {
+				if (e.getResourcePackName().equals(CLEAR_PACK)) {
+					on.add(e);
+				}
+			}
+			repo.setRepositories(on);
+			log("[dev-shots] clear hotbar pack on: " + !on.isEmpty());
+			mc.refreshResources();
+		} catch (java.io.IOException e) {
+			log("[dev-shots] clear hotbar pack failed: " + e);
+		}
+	}
+
+	private static void asRun(Minecraft mc, String... cmds) {
+		featServer(mc, java.util.Arrays.asList(cmds));
 	}
 
 	// ---- cosmetics on your own player, orbited by the freelook camera (toggle mode keeps it latched) ----
