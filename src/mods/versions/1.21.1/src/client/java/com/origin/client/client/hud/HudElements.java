@@ -60,7 +60,15 @@ public final class HudElements {
 		}
 
 		public HudPos pos() {
-			double[] d = ArmorSlotsHud.defaultSpot(id);   // pieces beside the hotbar make room for each other
+			double[] d = null;
+			try {
+				d = ArmorSlotsHud.defaultSpot(id);   // pieces beside the hotbar make room for each other
+			} catch (Throwable t) {
+				// a malformed stored value must not take the HUD down: the usual spot, and the cause once in the log
+				if (LOGGED_FAILURES.add(id + "/spot")) {
+					com.origin.client.OriginClient.LOGGER.warn("Origin: HUD element '{}' can't make room beside the hotbar; it uses its usual spot", id, t);
+				}
+			}
 			return HudPos.load(id, d != null ? new HudPos((int) d[0], d[1], d[2], d[3])
 					: new HudPos(defaults.anchor, defaults.dx, defaults.dy, defaults.scale));
 		}

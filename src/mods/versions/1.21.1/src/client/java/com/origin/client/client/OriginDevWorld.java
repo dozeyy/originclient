@@ -1227,7 +1227,11 @@ final class OriginDevWorld {
 					mc.level.removeEntity(asFine.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
 					asBroken = asFine = null;
 				}
-				if (armorMatchStep(mc, dir)) {
+				if (asMatch <= AS_MATCH.length && armorMatchStep(mc, dir)) {
+					return true;
+				}
+				asMatch = AS_MATCH.length + 1;
+				if (armorMoveStep(mc, dir)) {
 					return true;
 				}
 				featServer(mc, server -> java.util.List.of("clear @a"));
@@ -1289,6 +1293,126 @@ final class OriginDevWorld {
 		}
 		nextAt = System.currentTimeMillis() + 2000;
 		return !end;
+	}
+
+	/** The strip handled in Edit HUD with Cooldowns showing; GUI 3 is 640 wide, GUI 4 only 480. */
+	private static final String[] AS_MOVES = {"clicked_then_narrower", "nudged_cooldowns_above", "nudged_then_narrower", "dragged_back_down"};
+	private static int asMove;
+
+	/** One step of those: even steps open Edit HUD, odd ones use the mouse in it; false when done. */
+	private static boolean armorMoveStep(Minecraft mc, String dir) {
+		String id = com.origin.client.client.hud.ArmorSlotsHud.ID;
+		var cooldowns = mc.player.getCooldowns();
+		switch (asMove++) {
+			case 0 -> {
+				featServer(mc, server -> java.util.List.of("item replace entity @a armor.chest with minecraft:diamond_chestplate[minecraft:damage=150]",
+						"item replace entity @a armor.legs with minecraft:diamond_leggings[minecraft:damage=330]"));
+				cooldowns.addCooldown(net.minecraft.world.item.Items.ENDER_PEARL, 1200);
+				cooldowns.addCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT, 1200);
+				asGui(mc, 3);
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 1 -> {
+				asDrag(mc, 41, 20, 0, 0);
+				asStored("click without moving", id);
+				mc.setScreen(null);
+				asGui(mc, 4);
+			}
+			case 2 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[0] + "_1920x1080.png");
+				asGui(mc, 3);
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 3 -> {
+				asDrag(mc, 41, 20, 12, -9);
+				asStored("nudged 12 right, 9 up", id);
+				mc.setScreen(null);
+			}
+			case 4 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[1] + "_1920x1080.png");
+				asGui(mc, 4);
+			}
+			case 5 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[2] + "_1920x1080.png");
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 6 -> {
+				asDrag(mc, 41, 20, 0, 60);
+				asStored("dragged to the bottom edge", id);
+				mc.setScreen(null);
+			}
+			case 7 -> {
+				grab(mc, dir, "armorslots_" + AS_MOVES[3] + "_1920x1080.png");
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 8 -> {
+				// Esc with the resize handle (top right corner) held keeps the size; R resets the spot
+				var editor = mc.screen;
+				double[] at = asBox(mc);
+				editor.mouseClicked(at[0] + at[2] + 2, at[1] - 2, 0);
+				editor.mouseDragged(at[0] + at[2] + 32, at[1] - 22, 0, 30, -20);
+				editor.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+				asStored("Esc while resizing", id);
+				mc.setScreen(editor);
+				try {
+					var hovered = editor.getClass().getDeclaredField("hoveredId");   // the mouse isn't ours to move
+					hovered.setAccessible(true);
+					hovered.set(editor, id);
+				} catch (ReflectiveOperationException e) {
+					log("[dev-shots] hoveredId: " + e);
+				}
+				editor.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_R, 0, 0);
+				asStored("R", id);
+				mc.setScreen(null);
+				com.origin.client.client.mods.ModsConfigAccess.resetHud(id);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.ENDER_PEARL);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT);
+				return false;
+			}
+			default -> {
+				return false;
+			}
+		}
+		nextAt = System.currentTimeMillis() + 2000;
+		return true;
+	}
+
+	/** The strip's box now: x, y, w, h in GUI px. */
+	private static double[] asBox(Minecraft mc) {
+		for (var e : com.origin.client.client.hud.HudElements.ALL) {
+			if (e.id().equals(com.origin.client.client.hud.ArmorSlotsHud.ID)) {
+				var pos = e.pos();
+				int[] size = e.measure().apply(mc);
+				double w = size[0] * pos.scale, h = size[1] * pos.scale;
+				return new double[]{pos.x(mc.screen.width, w), pos.y(mc.screen.height, h), w, h};
+			}
+		}
+		throw new IllegalStateException("no armor strip");
+	}
+
+	/** Presses the left button on the strip (px, py from its corner), moves by dx, dy if not 0, and lets go. */
+	private static void asDrag(Minecraft mc, double px, double py, double dx, double dy) {
+		double[] at = asBox(mc);
+		double x = at[0] + px, y = at[1] + py;
+		mc.screen.mouseClicked(x, y, 0);
+		if (dx != 0 || dy != 0) {
+			mc.screen.mouseDragged(x + dx, y + dy, 0, dx, dy);
+		}
+		mc.screen.mouseReleased(x + dx, y + dy, 0);
+	}
+
+	/** Logs the strip's stored spot, in memory and in the settings file. */
+	private static void asStored(String after, String id) {
+		String file;
+		try {
+			var json = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance()
+					.getConfigDir().resolve("originclient-mods.json"))).getAsJsonObject();
+			file = json.has("hud") && json.getAsJsonObject("hud").has(id) ? json.getAsJsonObject("hud").get(id).toString() : "none";
+		} catch (Exception e) {
+			file = e.toString();
+		}
+		log("[dev-shots] strip after " + after + ": memory "
+				+ java.util.Arrays.toString(com.origin.client.client.mods.ModsConfigAccess.hud(id)) + ", file " + file);
 	}
 
 	/** Switches on a pack whose hotbar has nothing at all in its first two cells: no copied square may show there. */

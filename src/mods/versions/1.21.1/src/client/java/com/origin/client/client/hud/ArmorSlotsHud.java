@@ -100,7 +100,7 @@ public final class ArmorSlotsHud {
 	/**
 	 * Where a piece starts while this look is in use, or null for its usual default: the strip itself (right
 	 * of whatever vanilla draws beside the hotbar right now), and the pieces that step out of its way while it
-	 * stands at that default. A spot the player chose always wins (HudPos.load reads it first).
+	 * covers their usual spot. A spot the player chose always wins (HudPos.load reads it first).
 	 */
 	static double[] defaultSpot(String id) {
 		Minecraft mc = Minecraft.getInstance();
@@ -112,8 +112,21 @@ public final class ArmorSlotsHud {
 			return HudLayout.armorSlots(leftHanded && !mc.player.getOffhandItem().isEmpty(),
 					!leftHanded && mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR);
 		}
-		double[] aside = HudLayout.besideArmorSlots(id);
-		return aside != null && Mods.on(MOD) && on() && pieces(mc) != null && ModsConfigAccess.hud(ID) == null ? aside : null;
+		if (!HudLayout.makesRoomForArmorSlots(id) || !Mods.on(MOD) || mc.player == null) {
+			return null;
+		}
+		int[] size = size(mc);
+		if (size[0] == 0) {
+			return null;   // the strip is off, or there is nothing to show in it
+		}
+		double[] at = ModsConfigAccess.hud(ID);
+		if (at == null || at.length < 4) {
+			at = defaultSpot(ID);
+		}
+		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
+		double w = size[0] * at[3], h = size[1] * at[3];
+		return HudLayout.besideArmorSlots(id, HudLayout.left(ID, (int) at[0], at[1], sw, w),
+				HudLayout.top((int) at[0], at[2], sh, h), w, h, sw, sh);
 	}
 
 	/** Told where the strip is on screen each time it is drawn, in the game and in Edit HUD. */

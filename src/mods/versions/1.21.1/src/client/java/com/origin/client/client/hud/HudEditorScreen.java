@@ -34,6 +34,7 @@ public class HudEditorScreen extends Screen {
 
 	private String draggingId = null;
 	private double dragOffX, dragOffY, dragX, dragY;
+	private boolean dragMoved;   // the mouse moved since the grab
 	private double dragW, dragH; // dragged element's size, for the edge clamp
 	private String selectedId = null;
 	private String hoveredId = null;
@@ -384,6 +385,7 @@ public class HudEditorScreen extends Screen {
 				dragOffY = my - y;
 				dragX = x;
 				dragY = y;
+				dragMoved = false;
 				dragW = w;
 				dragH = h;
 				return true;
@@ -429,7 +431,9 @@ public class HudEditorScreen extends Screen {
 			// inside the window — it hits the edge and stops, never slipping
 			// partway off. (Elements may still overlap each other freely.)
 			double maxX = Math.max(4, width - dragW - 4);
-			double maxY = Math.max(4, height - dragH - 4);
+			// (the armor strip may touch the bottom: its place is level with the hotbar)
+			double maxY = Math.max(4, height - dragH - (draggingId.equals(ArmorSlotsHud.ID) ? 0 : 4));
+			dragMoved = true;
 			dragX = Math.max(4, Math.min(maxX, mx - dragOffX));
 			dragY = Math.max(4, Math.min(maxY, my - dragOffY));
 			// Assistive snap-to-center: if the element's center is within SNAP of a
@@ -458,7 +462,7 @@ public class HudEditorScreen extends Screen {
 		}
 		if (draggingId != null) {
 			var e = byId(draggingId);
-			if (e != null) {
+			if (e != null && dragMoved) {   // a click that didn't move it is no new spot: saving one pins a default
 				Minecraft mc = Minecraft.getInstance();
 				HudPos pos = e.pos();
 				int[] size = e.measure().apply(mc);

@@ -147,11 +147,19 @@ public final class HudLayoutTests {
 	static double[] rect(Plan p, int sw, int sh, double[] slots) {
 		double[] s = HudLayout.spot(p.id);
 		if (slots != null) {
-			s = p.id.equals("armorslots") ? slots : HudLayout.besideArmorSlots(p.id) != null ? HudLayout.besideArmorSlots(p.id) : s;
+			double[] aside = beside(p.id, slots, sw, sh);
+			s = p.id.equals("armorslots") ? slots : aside != null ? aside : s;
 		}
 		double w = p.w * s[3], h = p.h * s[3];
 		double x = HudLayout.left(p.id, (int) s[0], s[1], sw, w), y = HudLayout.top((int) s[0], s[2], sh, h);
 		return new double[]{x - p.m, y - p.m, x + w + p.m, y + h + p.m};
+	}
+
+	/** Where a piece goes while the strip stands at slots = {anchor, dx, dy, scale}, or null = its usual spot. */
+	static double[] beside(String id, double[] slots, int sw, int sh) {
+		double w = 82 * slots[3], h = 32 * slots[3];
+		return HudLayout.besideArmorSlots(id, HudLayout.left("armorslots", (int) slots[0], slots[1], sw, w),
+				HudLayout.top((int) slots[0], slots[2], sh, h), w, h, sw, sh);
 	}
 
 	static boolean hit(double[] a, double[] b) {
@@ -297,11 +305,40 @@ public final class HudLayoutTests {
 		num("armorslots: a narrow screen keeps it on screen", 320 - 82, HudLayout.left("armorslots", 7, 98, 320, 82));
 		num("armorslots: drop -> dx -> same x", 300, HudLayout.left("armorslots", 7, 300 - HudLayout.baseX("armorslots", 1, 455, 82), 455, 82));
 		double[] own = {7, 130, -3, 1.0, 0};
-		eq("cooldowns: the player's spot wins beside the armor strip", own, HudLayout.resolve("cooldowns", own, HudLayout.besideArmorSlots("cooldowns")));
+		double[] usual = HudLayout.armorSlots(false, false);
+		eq("cooldowns: the player's spot wins beside the armor strip", own, HudLayout.resolve("cooldowns", own, beside("cooldowns", usual, 455, 256)));
 		eq("armorslots: the player's spot wins", own, HudLayout.resolve("armorslots", own, HudLayout.armorSlots(true, false)));
-		if (HudLayout.besideArmorSlots("fps") != null || HudLayout.besideArmorSlots("armorslots") != null) {
+		if (beside("fps", usual, 455, 256) != null || beside("armorslots", usual, 455, 256) != null) {
 			fail("only the listed pieces move for the armor strip");
 		}
+		// The strip nudged, raised or resized: Cooldowns is never under it, and the Bed Wars resources never under Cooldowns
+		for (int[] screen : new int[][]{{455, 256}, {480, 270}, {640, 360}, {960, 540}}) {
+			for (double scale = 0.5; scale <= 2.5; scale += 0.25) {
+				for (int dx = 91; dx <= 240; dx++) {
+					for (int dy = 0; dy >= -60; dy -= 3) {
+						double[] at = {7, dx, dy, scale};
+						double[] strip = rect(PLAN.get("armorslots"), screen[0], screen[1], at);
+						double[] dials = rect(PLAN.get("cooldowns"), screen[0], screen[1], at);
+						if (hit(strip, dials) || (beside("cooldowns", at, screen[0], screen[1]) != null
+								&& hit(dials, rect(PLAN.get("bwresources"), screen[0], screen[1], at)))) {
+							fail(screen[0] + "x" + screen[1] + " strip " + box(strip) + " scale " + scale + ": Cooldowns " + box(dials) + " overlaps");
+							dy = -99;
+							dx = 999;
+						}
+					}
+				}
+			}
+		}
+		if (beside("cooldowns", new double[]{0, 10, 10, 1}, 480, 270) != null) {
+			fail("cooldowns: its usual spot is free again once the strip is somewhere else");
+		}
+		// Dropped along the bottom, the strip stays tied to the hotbar: a narrower GUI can't slide it over the
+		// hotbar (a right-edge anchor did: dropped at 640 wide, it sat on the hotbar at 480)
+		int col = HudLayout.column("armorslots", 320 + 98 + 41, 2, 640);
+		double dropped = 320 + 98 - HudLayout.baseX("armorslots", col, 640, 82);
+		num("armorslots: dropped at 640 wide, beside the hotbar at 480", 240 + 98, HudLayout.left("armorslots", 6 + col, dropped, 480, 82));
+		num("other pieces still go to the nearest column", 2, HudLayout.column("cooldowns", 459, 2, 640));
+		num("armorslots: off the bottom row it does too", 2, HudLayout.column("armorslots", 459, 1, 640));
 		eq("cooldowns: the old right-of-hotbar default moves", cdNew, HudLayout.resolve("cooldowns", new double[]{7, 119, -4, 1.0, 0}, cd));
 	}
 

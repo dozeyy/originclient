@@ -54,9 +54,13 @@ public final class HudLayout {
 	private static final String ARMOR_SLOTS = "armorslots";
 	private static final double[] SLOTS_PAST_OFFHAND = {7, 122, 0, 1.0};     // left-handed offhand slot, centre +91..+120
 	private static final double[] SLOTS_PAST_INDICATOR = {7, 117, 0, 1.0};   // Hotbar attack indicator, centre +97..+115
-	// Where other pieces start while that strip stands at its default: Cooldowns above it, clear of the chat's
-	// right edge at 1366x768, and the Bed Wars resources above Cooldowns.
-	private static final Map<String, double[]> BESIDE_SLOTS = new HashMap<String, double[]>();
+	// Where other pieces start while that strip covers Cooldowns' usual spot: Cooldowns above it, clear of the
+	// chat's right edge at 1366x768, and the Bed Wars resources above Cooldowns.
+	private static final double[] COOLDOWNS_ASIDE = {7, 101, -35, 1.0}, RESOURCES_ASIDE = {8, -84, -70, 1.0};
+	// the same two while the strip stands higher or is bigger (refilled per call: nothing allocated per frame)
+	private static final double[] COOLDOWNS_LIFTED = COOLDOWNS_ASIDE.clone(), RESOURCES_LIFTED = RESOURCES_ASIDE.clone();
+	private static final double SLOTS_H = 32;                     // the strip with its row of numbers, at scale 1
+	private static final double COOLDOWNS_W = 48, COOLDOWNS_H = 32;   // two dials: one more must not make it jump
 
 	static {
 		// top left: one column down the edge, Armor beside Keystrokes
@@ -108,8 +112,6 @@ public final class HudLayout {
 		GROWS_RIGHT.add("cooldowns");
 		spot(ARMOR_SLOTS, 7, 98, 0, 1.0);
 		GROWS_RIGHT.add(ARMOR_SLOTS);
-		BESIDE_SLOTS.put("cooldowns", new double[]{7, 101, -35, 1.0});
-		BESIDE_SLOTS.put("bwresources", new double[]{8, -84, -70, 1.0});
 
 		// bottom right: a right-aligned column, the two lowest rows narrow enough to clear Cooldowns
 		spot("ping", 8, -4, -55, 1.0);
@@ -166,9 +168,40 @@ public final class HudLayout {
 		return offhandOnRight ? SLOTS_PAST_OFFHAND : attackIndicatorOnRight ? SLOTS_PAST_INDICATOR : SPOTS.get(ARMOR_SLOTS);
 	}
 
-	/** This piece's default while the armor strip stands at its own, or null when it stays put (read-only array). */
-	public static double[] besideArmorSlots(String id) {
-		return BESIDE_SLOTS.get(id);
+	/** True for the pieces besideArmorSlots can move. */
+	public static boolean makesRoomForArmorSlots(String id) {
+		return id.equals("cooldowns") || id.equals("bwresources");
+	}
+
+	/**
+	 * This piece's default while the armor strip is drawn at x, y, w, h (GUI px), or null when it stays put
+	 * (read-only array). Wherever the player moved the strip, Cooldowns steps above it for as long as it covers
+	 * Cooldowns' usual spot, and the Bed Wars resources make room for Cooldowns.
+	 */
+	public static double[] besideArmorSlots(String id, double x, double y, double w, double h, int screenW, int screenH) {
+		if (!makesRoomForArmorSlots(id)) {
+			return null;
+		}
+		double[] s = SPOTS.get("cooldowns");
+		double cx = left("cooldowns", (int) s[0], s[1], screenW, COOLDOWNS_W), cy = top((int) s[0], s[2], screenH, COOLDOWNS_H);
+		if (x >= cx + COOLDOWNS_W || x + w <= cx || y >= cy + COOLDOWNS_H || y + h <= cy) {
+			return null;
+		}
+		double lift = Math.max(0, screenH - SLOTS_H - y);   // how far the strip's top is above its usual height
+		double[] base = id.equals("cooldowns") ? COOLDOWNS_ASIDE : RESOURCES_ASIDE;
+		double[] out = id.equals("cooldowns") ? COOLDOWNS_LIFTED : RESOURCES_LIFTED;
+		out[2] = base[2] - lift;
+		return out;
+	}
+
+	/** The screen column (0 left, 1 centre, 2 right) a piece dropped with its middle at cx belongs to. The armor
+	 *  strip stays with the hotbar along the bottom: tied to the right edge, it slid over the hotbar when the
+	 *  GUI got narrower. */
+	public static int column(String id, double cx, int row, int screenW) {
+		if (row == 2 && ARMOR_SLOTS.equals(id)) {
+			return 1;
+		}
+		return cx < screenW / 3.0 ? 0 : cx < screenW * 2 / 3.0 ? 1 : 2;
 	}
 
 	/** True when the table has a default spot for this piece. */
