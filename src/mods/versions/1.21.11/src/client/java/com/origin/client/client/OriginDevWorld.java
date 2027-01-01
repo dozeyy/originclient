@@ -1213,7 +1213,7 @@ final class OriginDevWorld {
 		return false;
 	}
 
-	private static void grab(Minecraft mc, String dir, String name) {
+	static void grab(Minecraft mc, String dir, String name) {
 		before = pngs(dir);
 		renameTries = 0;
 		pending = name;

@@ -700,7 +700,7 @@ public final class OriginDevShots {
 				// The design set's last step: the in-world smoke (OriginDevWorld.inWorldTick); its two shots count
 				// toward the "done" line check_shots.py reads, printed only once the step has ended.
 				OriginDevWorld.inWorldTick(mc, DIR, () -> com.origin.client.OriginClient.LOGGER.info(
-						"[dev-shots] done — {} shots in {}", SHOTS.size() + (OriginScreenBench.ENABLED ? 1 : 2), DIR));
+						"[dev-shots] done — {} shots in {}", SHOTS.size() + (OriginScreenBench.ENABLED ? 1 + OriginScreenBench.SHOT.size() : 2), DIR));
 			}
 			return;
 		}

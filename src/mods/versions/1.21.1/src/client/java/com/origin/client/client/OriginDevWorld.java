@@ -1186,7 +1186,7 @@ final class OriginDevWorld {
 		return false;
 	}
 
-	private static void grab(Minecraft mc, String dir, String name) {
+	static void grab(Minecraft mc, String dir, String name) {
 		Screenshot.grab(new File(dir), name, mc.getMainRenderTarget(), c -> {
 		});
 		com.origin.client.OriginClient.LOGGER.info("[dev-shots] captured {}", name);

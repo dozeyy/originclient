@@ -280,6 +280,30 @@ public final class OriginScreenBench {
 		return t;
 	}
 
+	/** Every collection, with what asked for it ("System.gc()", "Metadata GC Threshold", "Allocation Failure"...). */
+	private static void logCollections() {
+		for (java.lang.management.GarbageCollectorMXBean b : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+			((javax.management.NotificationEmitter) b).addNotificationListener((note, ctx) -> {
+				if (!com.sun.management.GarbageCollectionNotificationInfo.GARBAGE_COLLECTION_NOTIFICATION.equals(note.getType())) {
+					return;
+				}
+				com.sun.management.GarbageCollectionNotificationInfo i = com.sun.management.GarbageCollectionNotificationInfo
+						.from((javax.management.openmbean.CompositeData) note.getUserData());
+				long before = 0, after = 0;
+				for (java.lang.management.MemoryUsage u : i.getGcInfo().getMemoryUsageBeforeGc().values()) {
+					before += u.getUsed();
+				}
+				for (java.lang.management.MemoryUsage u : i.getGcInfo().getMemoryUsageAfterGc().values()) {
+					after += u.getUsed();
+				}
+				log("gc " + i.getGcName() + " cause=\"" + i.getGcCause() + "\" ms=" + i.getGcInfo().getDuration()
+						+ " usedMB=" + before / 1048576 + "->" + after / 1048576 + " during=" + where);
+			}, null, null);
+		}
+	}
+
+	private static volatile String where = "-";
+
 	// ---- the walk ----
 	private static List<Case> cases;
 	private static int idx = 0, pass = 1, state = 0;
@@ -323,6 +347,7 @@ public final class OriginScreenBench {
 					render[0] = swap[0] = hud[0] = alloc[0] = hudAlloc[0] = end[0] = 0;
 					n = 1;
 				}
+				where = c.name + "#" + pass;
 				openT0 = System.nanoTime();
 				GuiScreen s = c.open.get();
 				ctorNs = System.nanoTime() - openT0;
@@ -347,6 +372,9 @@ public final class OriginScreenBench {
 					return;
 				}
 				report(c, world);
+				if (!world && pass == PASSES && SHOT.contains(c.name)) {
+					OriginDevShots.grab(mc, System.getenv("ORIGIN_SHOTS"), "screens_" + c.name.toLowerCase(java.util.Locale.ROOT) + ".png");
+				}
 				if (c.after != null) {
 					c.after.run();
 				}
@@ -359,6 +387,8 @@ public final class OriginScreenBench {
 	}
 
 	private static long openBytesTotal;
+	/** Title-side screens saved as a picture after their last open: the look, before and after a speed change. */
+	static final List<String> SHOT = Arrays.asList("TITLE", "PACKHUB", "MODMENU");
 
 	private static void report(Case c, boolean world) {
 		recording = false;
@@ -407,6 +437,7 @@ public final class OriginScreenBench {
 		try {
 			if (cases == null) {
 				sampler();
+				logCollections();
 				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", false);
 				cases = titleCases(mc);
 				log("title walk: " + cases.size() + " screens x " + PASSES + " passes");

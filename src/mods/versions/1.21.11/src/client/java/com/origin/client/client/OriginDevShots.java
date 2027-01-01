@@ -685,7 +685,7 @@ public final class OriginDevShots {
 				}
 				// The in-world shots count towards the done line (check_shots.py needs them on disk).
 				OriginDevWorld.inWorldTick(mc, DIR, () -> com.origin.client.OriginClient.LOGGER.info(
-						"[dev-shots] done — {} shots in {}", SHOTS.size() + (OriginScreenBench.ENABLED ? 1 : 2), DIR));
+						"[dev-shots] done — {} shots in {}", SHOTS.size() + (OriginScreenBench.ENABLED ? 1 + OriginScreenBench.SHOT.size() : 2), DIR));
 			}
 			return;
 		}
