@@ -163,6 +163,30 @@ final class OriginDevWorld {
 				if (fitStep(mc, dir)) {
 					return;
 				}
+				// A big server's player list: 70 players with long ranked names must stay inside the screen
+				var listed = mc.getConnection().getListedOnlinePlayers();
+				for (int i = listed.size(); i < 70; i++) {
+					var p = new net.minecraft.client.multiplayer.PlayerInfo(new com.mojang.authlib.GameProfile(
+							java.util.UUID.nameUUIDFromBytes(("dev" + i).getBytes()), "LongPlayerName" + (10 + i)), false);
+					p.setTabListDisplayName(net.minecraft.network.chat.Component.literal(i % 3 == 0 ? "[MVP++] " : "")
+							.withStyle(net.minecraft.ChatFormatting.GOLD).append(p.getProfile().name()));
+					listed.add(p);
+				}
+				showTabList = true;
+				phase = 91;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 91) {
+				if (mc.gui.screen() instanceof PauseScreen) {
+					mc.gui.setScreen(null);
+				}
+				grab(mc, dir, "tablist_70_1920x1080.png");
+				showTabList = false;
+				phase = 92;
+				return;
+			}
+			if (phase == 92) {
 				phase = 70;   // the last fit shot is saved and renamed first: the first-frame shot takes its slot
 				return;
 			}
@@ -966,6 +990,9 @@ final class OriginDevWorld {
 	}
 
 	/** One step of these shots; false once every one is taken and everything they changed is put back. */
+	/** The player-list shot holds the list open, as if the key were down. */
+	static boolean showTabList;
+
 	private static boolean armorShieldStep(Minecraft mc, String dir) {
 		if (mc.gui.screen() instanceof PauseScreen) {
 			mc.gui.setScreen(null);
