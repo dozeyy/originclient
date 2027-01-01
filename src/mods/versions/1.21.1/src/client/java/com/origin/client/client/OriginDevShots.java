@@ -35,7 +35,7 @@ public final class OriginDevShots {
 		// every other Origin window (the 2026-10-12 restyle onto gui/OriginWindow)
 		FPSCOACH, WAYPOINTS, ITEMSIZE, ITEMCOUNTER, QUICKPLAY, SHADERS,
 		// the Resource Pack Hub: Picks (its first view), then live Browse (re-uploaded copies collapsed)
-		PACKS, PACKS_BROWSE,
+		PACKS, PACKS_BROWSE, PACKS_PRESETS,
 		// the mod menu with "Solid Menu Background" off (the see-through mode)
 		MENU_CLEAR,
 		// Settings > Menu: Solid Menu Background
@@ -117,6 +117,17 @@ public final class OriginDevShots {
 				case SHADERS -> new com.origin.client.client.shaders.ShaderBrowserScreen(null);
 				case PACKS -> new com.origin.client.client.packs.ResourcePackHubScreen(null);
 				case PACKS_BROWSE -> new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("browse");
+				// More presets than the row holds: arrows page through them (the row needs Minecraft's pack screen behind it)
+				case PACKS_PRESETS -> {
+					for (String p : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+							"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+						com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.List.of());
+					}
+					Minecraft mc = Minecraft.getInstance();
+					yield new com.origin.client.client.packs.ResourcePackHubScreen(new net.minecraft.client.gui.screens.packs.PackSelectionScreen(
+							mc.getResourcePackRepository(), r -> { }, mc.getResourcePackDirectory(),
+							net.minecraft.network.chat.Component.literal("Resource Packs"))).devTab("installed");
+				}
 				case MENU_CLEAR -> new OriginModMenuScreen().preview(false, false);
 				case STEP_CARD -> new OriginModMenuScreen().preview(false, false).withSearch(stepSearch());
 				case STEP_ROW -> new OriginModMenuScreen().preview(true, false).withSearch(stepSearch());

@@ -35,6 +35,8 @@ public final class DevFeatureShots {
 		HITBOXES("hitboxes", false, 2000),
 		WEATHER_RAIN("weather_rain", false, 4000),
 		WEATHER_SNOW("weather_snow", false, 4000),
+		/** Motion Blur at full strength on the falling snow (the flakes streak); run.log gets its frame times. */
+		MOTION_BLUR("motion_blur", false, 4000),
 		NAMETAGS_F5("nametags_f5", true, 2500);
 
 		/** The PNG name (same size suffix as the rest of the world set). */
@@ -66,11 +68,12 @@ public final class DevFeatureShots {
 			"ping", "memory", "daycounter", "directionhud", "combo", "reach", "packdisplay", "stopwatch",
 			"saturation", "cooldowns"};
 	/** The feature mods the shots switch; their on/off is saved before and put back after. */
-	private static final String[] FEATURES = {"hitboxes", "weather", "nametags"};
+	private static final String[] FEATURES = {"hitboxes", "weather", "motionblur", "nametags"};
 	public static final String TAG = "origin_featshot";
 
 	private static final Map<String, Boolean> wasOn = new LinkedHashMap<String, Boolean>();
 	private static String wasWeatherMode;
+	private static double wasBlur;
 	private static boolean wasThunder, wasThirdPersonTag, wasLimitUnfocused, saved;
 
 	/** Turns on exactly what this shot shows. Call once per shot, in Shot order. */
@@ -83,6 +86,7 @@ public final class DevFeatureShots {
 				wasOn.put(id, Mods.on(id));
 			}
 			wasWeatherMode = Mods.mode("weather", "mode");
+			wasBlur = Mods.num("motionblur", "amount");
 			wasThunder = Mods.bool("weather", "thunder");
 			wasThirdPersonTag = Mods.bool("nametags", "thirdPerson");
 			wasLimitUnfocused = Mods.bool(Mods.PERFORMANCE_ID, "limitUnfocusedFps");
@@ -109,7 +113,12 @@ public final class DevFeatureShots {
 			case WEATHER_SNOW:
 				Mods.set("weather", "mode", "Snow");
 				break;
+			case MOTION_BLUR:
+				Mods.setOn("motionblur", true);
+				Mods.set("motionblur", "amount", 10.0);
+				break;
 			case NAMETAGS_F5:
+				Mods.setOn("motionblur", false);
 				Mods.setOn("weather", false);
 				Mods.setOn("nametags", true);
 				Mods.set("nametags", "thirdPerson", true);
@@ -129,6 +138,7 @@ public final class DevFeatureShots {
 		}
 		Mods.set("weather", "mode", wasWeatherMode);
 		Mods.set("weather", "thunder", wasThunder);
+		Mods.set("motionblur", "amount", wasBlur);
 		Mods.set("nametags", "thirdPerson", wasThirdPersonTag);
 		Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", wasLimitUnfocused);
 		saved = false;

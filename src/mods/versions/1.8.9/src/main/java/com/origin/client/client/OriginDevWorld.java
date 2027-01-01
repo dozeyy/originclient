@@ -120,6 +120,20 @@ final class OriginDevWorld {
 			}
 			if (phase == 4) {
 				OriginDevShots.grab(mc, dir, "pause_1920x1080.png");
+				phase = 41;   // Esc on "Leave this world?" next; a failure there only costs its log line
+				nextAt = now + 1500;
+				log("[dev-shots] leave prompt: disconnect click opened " + name(clickDisconnect(mc)));
+				return;
+			}
+			if (phase == 41) {
+				OriginDevShots.grab(mc, dir, "leave_prompt_1920x1080.png");
+				phase = 42;
+				nextAt = now + 1000;
+				queueEsc();
+				return;
+			}
+			if (phase == 42) {
+				log("[dev-shots] leave prompt: Esc went to " + name(mc.currentScreen) + " (want GuiIngameMenu)");
 				// The player's inventory on default settings: no blur behind it (Will, 2026-10-27).
 				mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiInventory(mc.thePlayer));
 				phase = 40;
@@ -541,6 +555,37 @@ final class OriginDevWorld {
 		} finally {
 			mc.shutdown();
 		}
+	}
+
+	private static String name(Object screen) {
+		return screen == null ? "the game" : screen.getClass().getSimpleName();
+	}
+
+	/** Disconnect on the open pause menu, through the same Forge event a real click posts. */
+	private static net.minecraft.client.gui.GuiScreen clickDisconnect(Minecraft mc) {
+		java.util.List<net.minecraft.client.gui.GuiButton> buttons =
+				((com.origin.client.client.mixin.menus.GuiScreenAccessor) mc.currentScreen).originclient$buttonList();
+		for (net.minecraft.client.gui.GuiButton b : buttons) {
+			if (b.id == 1) {
+				net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+						new net.minecraftforge.client.event.GuiScreenEvent.ActionPerformedEvent.Pre(mc.currentScreen, b, buttons));
+				break;
+			}
+		}
+		return mc.currentScreen;
+	}
+
+	/** An Esc press and release in LWJGL's own key queue (no window focus needed), read by the next tick like a real key. */
+	private static void queueEsc() throws Exception {
+		java.lang.reflect.Field f = org.lwjgl.input.Keyboard.class.getDeclaredField("readBuffer");
+		f.setAccessible(true);
+		java.nio.ByteBuffer queue = (java.nio.ByteBuffer) f.get(null);
+		queue.compact();
+		for (int down = 1; down >= 0; down--) {
+			queue.putInt(org.lwjgl.input.Keyboard.KEY_ESCAPE).put((byte) down).putInt(down == 1 ? 27 : 0)
+					.putLong(System.nanoTime()).put((byte) 0);
+		}
+		queue.flip();
 	}
 
 	private static void log(String msg) {

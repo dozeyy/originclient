@@ -71,6 +71,7 @@
 		"HurtCamMixin",
 		"GameRendererPostShadersMixin",
 		"GameRendererFrameMixin",
+		"PostPassBlurMixin",
 		"OverlayTextureAccessor",
 		"HumanoidArmorLayerMixin",
 		"GlintColorizerMixin",
