@@ -1,7 +1,9 @@
 package com.origin.client.client.hud;
 
+import com.mojang.blaze3d.opengl.GlDevice;
+import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.origin.client.OriginClient;
 import com.origin.client.client.mods.Mods;
@@ -17,8 +19,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
-import java.util.OptionalInt;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 /**
  * Armor Status -> Hotbar Slots (Will, 2026-12-31): the four worn pieces in a 4-cell cut of the game's own
@@ -34,9 +36,10 @@ import java.util.OptionalInt;
  * Its cells are see-through like the hotbar's, but in first person the hand or held item is behind them, which
  * made the strip lighter than the hotbar beside it. matchHotbar() puts what is behind the hotbar there instead.
  *
- * PER-VERSION DELTA (1.21.10): the picture is a GPU texture that is copied through the command encoder, which can't
- * scale and throws for a box outside the texture. So the copy goes through textures of its own (behind -> fitted)
- * and is clamped; and it runs before Color Saturation's snapshot instead of after the grade (GuiHudMixin).
+ * PER-VERSION DELTA (1.21.10): the same blit as 1.21.1, on a framebuffer asked from the texture (a RenderTarget can't be
+ * bound any more). NOT CommandEncoder.copyTextureToTexture: it hands GL a width and height where GL wants the far
+ * corner, so any copy that doesn't start at 0, 0 lands stretched across the screen. And it runs before Color
+ * Saturation's snapshot instead of after the grade (GuiHudMixin).
  */
 public final class ArmorSlotsHud {
 	public static final String ID = "armorslots";
@@ -69,8 +72,6 @@ public final class ArmorSlotsHud {
 	// Latched after a failure, until the hotbar's sprite changes (a pack reload): the cells then simply show
 	// what is behind them.
 	private static boolean matchBroken;
-	// the picture behind the hotbar's four cells, and the same at the strip's size when that is not the hotbar's
-	private static TextureTarget behind, fitted;
 	/** Dev shots only: the "before" picture. */
 	public static boolean matchOff;
 
@@ -181,7 +182,25 @@ public final class ArmorSlotsHud {
 				return;
 			}
 			double gs = mc.getWindow().getGuiScale();
-			copyCells(mc.getMainRenderTarget(), gs, bar + 1 + 2 * CELL, sh - H + 1, drawnX + drawnScale, drawnY + drawnScale);
+			RenderTarget main = mc.getMainRenderTarget();
+			int fbo = ((GlTexture) main.getColorTexture()).getFbo(((GlDevice) RenderSystem.getDevice()).directStateAccess(), null);
+			int read = GlStateManager.getFrameBuffer(GL30.GL_READ_FRAMEBUFFER), write = GlStateManager.getFrameBuffer(GL30.GL_DRAW_FRAMEBUFFER);
+			GlStateManager._disableScissorTest();   // the one thing that would clip a copy; vanilla switches it off for its own copies too
+			GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);   // read from and write to the game's picture
+			try {
+				for (int i = 0; i < 4; i++) {
+					int in = 1 + INSET[i], size = CELL - 2 * INSET[i];
+					if (in == 0) {
+						continue;   // a pack left (part of) this cell empty: a copied square would show by itself
+					}
+					double from = bar + in + (i + 2) * CELL, to = drawnX + (in + i * CELL) * drawnScale;
+					copy(main, gs, from, sh - H + in, from + size, sh - H + in + size,
+							to, drawnY + in * drawnScale, to + size * drawnScale, drawnY + (in + size) * drawnScale);
+				}
+			} finally {
+				GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, read);
+				GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, write);
+			}
 		} catch (Throwable t) {
 			if (matchBroken) {
 				return;
@@ -191,55 +210,12 @@ public final class ArmorSlotsHud {
 		}
 	}
 
-	/**
-	 * Copies the four cells of the hotbar at x, y to the strip's cells at toX, toY (GUI px from the top left; the
-	 * texture's rows run bottom up).
-	 */
-	private static void copyCells(RenderTarget main, double gs, double x, double y, double toX, double toY) {
-		int x0 = px(x, gs), y0 = px(y, gs), w = px(x + 4 * CELL, gs) - x0, h = px(y + CELL, gs) - y0;
-		int toX0 = px(toX, gs), toY0 = px(toY, gs);
-		int toW = px(toX + 4 * CELL * drawnScale, gs) - toX0, toH = px(toY + CELL * drawnScale, gs) - toY0;
-		if (w <= 0 || h <= 0 || toW <= 0 || toH <= 0 || x0 < 0 || y0 < 0 || x0 + w > main.width || y0 + h > main.height) {
-			return;   // a window too small for the hotbar
-		}
-		var encoder = RenderSystem.getDevice().createCommandEncoder();
-		behind = target(behind, "origin_hotbar_behind", w, h);
-		encoder.copyTextureToTexture(main.getColorTexture(), behind.getColorTexture(), 0, 0, 0, x0, main.height - y0 - h, w, h);
-		TextureTarget from = behind;
-		if (toW != w || toH != h) {
-			from = fitted = target(fitted, "origin_hotbar_fitted", toW, toH);
-			try (var pass = encoder.createRenderPass(() -> "Origin armor slots", fitted.getColorTextureView(), OptionalInt.empty())) {
-				pass.setPipeline(RenderPipelines.TRACY_BLIT);   // vanilla's plain full-target copy: no blending, no depth
-				RenderSystem.bindDefaultUniforms(pass);
-				pass.bindSampler("InSampler", behind.getColorTextureView());   // a target's own filter is nearest
-				pass.draw(0, 3);
-			}
-		}
-		for (int i = 0; i < 4; i++) {
-			if (INSET[i] < 0) {
-				continue;   // a pack left (part of) this cell empty: a copied square would show by itself
-			}
-			double in = INSET[i] * drawnScale;
-			// the cell's box on screen, cut to the part that is inside the picture
-			int cx0 = Math.max(0, px(toX + i * CELL * drawnScale + in, gs));
-			int cx1 = Math.min(main.width, px(toX + (i + 1) * CELL * drawnScale - in, gs));
-			int cy0 = Math.max(0, px(toY + in, gs)), cy1 = Math.min(main.height, px(toY + CELL * drawnScale - in, gs));
-			if (cx1 > cx0 && cy1 > cy0) {
-				encoder.copyTextureToTexture(from.getColorTexture(), main.getColorTexture(), 0, cx0, main.height - cy1,
-						cx0 - toX0, toY0 + toH - cy1, cx1 - cx0, cy1 - cy0);
-			}
-		}
-	}
-
-	/** The texture itself, or a new one when the size it needs changed. */
-	private static TextureTarget target(TextureTarget t, String name, int w, int h) {
-		if (t != null && t.width == w && t.height == h) {
-			return t;
-		}
-		if (t != null) {
-			t.destroyBuffers();
-		}
-		return new TextureTarget(name, w, h, false);
+	/** Copies one box of the picture onto another (corners in GUI px from the top left; the picture's rows run bottom up). */
+	private static void copy(RenderTarget main, double gs, double x0, double y0, double x1, double y1,
+			double toX0, double toY0, double toX1, double toY1) {
+		int h = main.height;
+		GlStateManager._glBlitFrameBuffer(px(x0, gs), h - px(y1, gs), px(x1, gs), h - px(y0, gs),
+				px(toX0, gs), h - px(toY1, gs), px(toX1, gs), h - px(toY0, gs), GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
 	}
 
 	private static int px(double gui, double gs) {
