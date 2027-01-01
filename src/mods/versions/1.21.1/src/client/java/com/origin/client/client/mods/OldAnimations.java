@@ -145,6 +145,39 @@ public final class OldAnimations {
 		return true;
 	}
 
+	/**
+	 * Right after a right-click used the item in this hand: true = leave the hand up, like 1.7. 1.9+
+	 * drops the hand to the bottom after every use that did something (ItemInHandRenderer.itemUsed), so
+	 * food and bows started each use under the screen; 1.7 dropped it only when the use changed the
+	 * stack (a pearl thrown, a bucket filled). Only for items drawn the 1.7 way: shields stay vanilla.
+	 */
+	public static boolean keepHandUp(AbstractClientPlayer p, InteractionHand hand, ItemStack before, int countBefore) {
+		ItemStack now = p.getItemInHand(hand);
+		if (now != before || now.getCount() != countBefore || now.isEmpty() || !on("itemPositions") || !isFlat(now, p)) {
+			return false;
+		}
+		if (!p.isUsingItem()) {
+			return true;
+		}
+		UseAnim anim = now.getUseAnimation();
+		return Mods.bool(MOD, "oldUse") && (anim == UseAnim.EAT || anim == UseAnim.DRINK || anim == UseAnim.BOW);
+	}
+
+	/**
+	 * The server sent the held slot again with the same item (one more damage after a hit, one fewer food):
+	 * 1.7 kept the hand still, because its client had already counted the damage itself and ignored the
+	 * stack size. 1.9+ re-equips on any difference, so every hit with a sword that wears down dipped the
+	 * hand. Shields keep vanilla's rule.
+	 */
+	public static boolean sameHeldItem(ItemStack held, ItemStack now) {
+		try {
+			return !held.isEmpty() && ItemStack.isSameItem(held, now) && !isShield(now) && on("noHitDip");
+		} catch (Throwable t) {
+			fail("held item check", t);
+			return false;
+		}
+	}
+
 	private static void drawHand(ItemInHandRenderer renderer, AbstractClientPlayer p, float partial, Pose pose,
 								 float swing, ItemStack stack, float equip, PoseStack ps, MultiBufferSource buffers,
 								 int light, int i, boolean right, boolean positions) {
@@ -306,9 +339,14 @@ public final class OldAnimations {
 	public static final String[][] HOOKS = {
 			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$oldHand"},
 			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$noHitDip"},
+			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$keepMainItem"},
+			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$keepOffItem"},
+			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$heldSlot"},
 			{"net.minecraft.client.Camera", "originclient$instantSneak"},
 			{"net.minecraft.client.Minecraft", "originclient$swingWhileUsing"},
 			{"net.minecraft.client.Minecraft", "originclient$holdSwingWhileUsing"},
+			{"net.minecraft.client.Minecraft", "originclient$beforeUse"},
+			{"net.minecraft.client.Minecraft", "originclient$noUseDip"},
 			{"net.minecraft.client.renderer.entity.player.PlayerRenderer", "originclient$oldArmPose"},
 			{"net.minecraft.client.renderer.entity.layers.ItemInHandLayer", "originclient$blockTurn"},
 	};
