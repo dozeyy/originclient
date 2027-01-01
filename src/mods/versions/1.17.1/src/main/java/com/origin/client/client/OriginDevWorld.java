@@ -175,6 +175,21 @@ final class OriginDevWorld {
 			}
 			if (phase == 92) {
 				grab(mc, dir, "pack_presets_1920x1080.png");
+				// Live covers: the WebP decoder is set up off the render thread (gui/WebPImages)
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("browse"));
+				phase = 93;
+				nextAt = now + 9000;
+				return;
+			}
+			if (phase == 93) {
+				grab(mc, dir, "pack_browse_1920x1080.png");
+				mc.setScreen(new com.origin.client.client.shaders.ShaderBrowserScreen(null));
+				phase = 94;
+				nextAt = now + 9000;
+				return;
+			}
+			if (phase == 94) {
+				grab(mc, dir, "shader_browser_1920x1080.png");
 				com.origin.client.OriginClient.LOGGER.info("[dev-shots] done — world set in {}", dir);
 				phase = 7;
 				mc.stop();
