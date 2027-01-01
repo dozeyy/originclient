@@ -25,7 +25,9 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -251,8 +253,37 @@ public final class OriginTabList {
 		}
 	}
 
+	// Cut names, kept while the list is open (80 of them were cut again every frame). The key is
+	// the whole styled name, so a new rank or colour is a new entry; emptied when the list closes
+	// and when names keep changing (an animated server list).
+	private record CutKey(Component name, int width) {
+	}
+
+	private static final int MAX_CUT = 256;
+	private static final Map<CutKey, FormattedCharSequence> CUT = new HashMap<>();
+
+	/** The list is not on screen (GuiHudMixin, every frame): forget the cut names. */
+	public static void closed() {
+		if (!CUT.isEmpty()) {
+			CUT.clear();
+		}
+	}
+
 	/** The start of a name that is too wide for its column, its colours kept, ending in "...". */
 	private static FormattedCharSequence shorten(Font font, Component name, int width) {
+		CutKey key = new CutKey(name, width);
+		FormattedCharSequence made = CUT.get(key);
+		if (made == null) {
+			if (CUT.size() >= MAX_CUT) {
+				CUT.clear();
+			}
+			made = cut(font, name, width);
+			CUT.put(key, made);
+		}
+		return made;
+	}
+
+	private static FormattedCharSequence cut(Font font, Component name, int width) {
 		FormattedText cut = font.substrByWidth(name, Math.max(0, width - font.width(CommonComponents.ELLIPSIS)));
 		return Language.getInstance().getVisualOrder(FormattedText.composite(cut, CommonComponents.ELLIPSIS));
 	}

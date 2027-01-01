@@ -122,9 +122,12 @@ public final class TeamView {
 			// on a real screen pixel, not a whole GUI px: that shook by 2-4 screen pixels as you moved
 			double px = mc.getWindow().getGuiScale();
 			g.pose().pushPose();
-			g.pose().translate(Motion.snap(m.x(), px), Motion.snap(m.y(), px), 0);
-			triangle(g, 0, 0, r, m.color());
-			g.pose().popPose();
+			try {
+				g.pose().translate(Motion.snap(m.x(), px), Motion.snap(m.y(), px), 0);
+				triangle(g, 0, 0, r, m.color());
+			} finally {
+				g.pose().popPose();
+			}
 		}
 	}
 

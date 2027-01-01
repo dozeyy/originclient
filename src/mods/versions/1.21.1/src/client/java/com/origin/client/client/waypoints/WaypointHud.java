@@ -115,21 +115,24 @@ public final class WaypointHud {
 
 			var pose = g.pose();
 			pose.pushPose();
-			pose.translate(at[0], at[1], 0);
-			int y = 0;
-			if (w.showIcon) {
-				int r = Math.max(2, (int) Math.round(6 * w.iconScale));   // floor 2 so 0.25× reads smaller than 0.5×
-				marker(g, 0, y, r, opaque(w.iconColor), 255);   // same refined marker as the locator
-				y += r + 4;
+			try {
+				pose.translate(at[0], at[1], 0);
+				int y = 0;
+				if (w.showIcon) {
+					int r = Math.max(2, (int) Math.round(6 * w.iconScale));   // floor 2 so 0.25× reads smaller than 0.5×
+					marker(g, 0, y, r, opaque(w.iconColor), 255);   // same refined marker as the locator
+					y += r + 4;
+				}
+				if (w.showText && !w.name.isEmpty()) {
+					y += pillText(g, font, 0, y, w.name, (float) w.textScale, opaque(w.textColor), w.textBgColor);
+				}
+				if (w.showDistance) {
+					pillText(g, font, 0, y, (int) Math.round(dist) + "m", (float) w.distScale,
+							opaque(w.textColor), w.textBgColor);
+				}
+			} finally {
+				pose.popPose();
 			}
-			if (w.showText && !w.name.isEmpty()) {
-				y += pillText(g, font, 0, y, w.name, (float) w.textScale, opaque(w.textColor), w.textBgColor);
-			}
-			if (w.showDistance) {
-				pillText(g, font, 0, y, (int) Math.round(dist) + "m", (float) w.distScale,
-						opaque(w.textColor), w.textBgColor);
-			}
-			pose.popPose();
 		}
 
 	}
@@ -156,10 +159,13 @@ public final class WaypointHud {
 			double x = pos.x(sw, w), y = pos.y(sh, h);
 			var pose = g.pose();
 			pose.pushPose();
-			pose.translate(x, y, 0);
-			pose.scale((float) pos.scale, (float) pos.scale, 1f);
-			drawBar(g, mc, 0, 0, BAR_W, true);
-			pose.popPose();
+			try {
+				pose.translate(x, y, 0);
+				pose.scale((float) pos.scale, (float) pos.scale, 1f);
+				drawBar(g, mc, 0, 0, BAR_W, true);
+			} finally {
+				pose.popPose();
+			}
 		}
 	}
 
@@ -291,22 +297,25 @@ public final class WaypointHud {
 		int fill = (a << 24) | (color & 0xFFFFFF);
 		var pose = g.pose();
 		pose.pushPose();
-		// The local gem is EXACTLY 5 rows tall (9 wide), rows -2..2 with its visual
-		// centre at local (0.5, 0.5); this offset puts that centre on (cx, cy), so at
-		// s=1 the gem spans the full 5px bar height — border to border, never past.
-		pose.translate(cx - 0.5 * s, cy - 0.5 * s, 0);
-		pose.scale(s, s, 1f);
-		// outline rhombus (widths 1/5/9/5/1)
-		g.fill(0, -2, 1, -1, outline);
-		g.fill(-2, -1, 3, 0, outline);
-		g.fill(-4, 0, 5, 1, outline);
-		g.fill(-2, 1, 3, 2, outline);
-		g.fill(0, 2, 1, 3, outline);
-		// colour core (inset 1: widths 3/7/3) — solid fill, no highlight dot
-		g.fill(-1, -1, 2, 0, fill);
-		g.fill(-3, 0, 4, 1, fill);
-		g.fill(-1, 1, 2, 2, fill);
-		pose.popPose();
+		try {
+			// The local gem is EXACTLY 5 rows tall (9 wide), rows -2..2 with its visual
+			// centre at local (0.5, 0.5); this offset puts that centre on (cx, cy), so at
+			// s=1 the gem spans the full 5px bar height — border to border, never past.
+			pose.translate(cx - 0.5 * s, cy - 0.5 * s, 0);
+			pose.scale(s, s, 1f);
+			// outline rhombus (widths 1/5/9/5/1)
+			g.fill(0, -2, 1, -1, outline);
+			g.fill(-2, -1, 3, 0, outline);
+			g.fill(-4, 0, 5, 1, outline);
+			g.fill(-2, 1, 3, 2, outline);
+			g.fill(0, 2, 1, 3, outline);
+			// colour core (inset 1: widths 3/7/3) — solid fill, no highlight dot
+			g.fill(-1, -1, 2, 0, fill);
+			g.fill(-3, 0, 4, 1, fill);
+			g.fill(-1, 1, 2, 2, fill);
+		} finally {
+			pose.popPose();
+		}
 	}
 
 	// The waypoint marker — a refined diamond gem: a dark outline for contrast on ANY
@@ -338,14 +347,17 @@ public final class WaypointHud {
 		float s = Math.max(0.5f, scale);
 		var pose = g.pose();
 		pose.pushPose();
-		pose.translate(cx, y, 0);
-		pose.scale(s, s, 1f);
-		int tw = font.width(text);
-		if (((bg >>> 24) & 0xFF) > 0) {
-			g.fill(-tw / 2 - 2, -2, tw / 2 + 2, 9, bg);
+		try {
+			pose.translate(cx, y, 0);
+			pose.scale(s, s, 1f);
+			int tw = font.width(text);
+			if (((bg >>> 24) & 0xFF) > 0) {
+				g.fill(-tw / 2 - 2, -2, tw / 2 + 2, 9, bg);
+			}
+			g.drawString(font, text, -tw / 2, 0, color, false);
+		} finally {
+			pose.popPose();
 		}
-		g.drawString(font, text, -tw / 2, 0, color, false);
-		pose.popPose();
 		return Math.round(12 * s);
 	}
 

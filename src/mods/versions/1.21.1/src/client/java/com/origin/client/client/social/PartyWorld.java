@@ -182,13 +182,16 @@ public final class PartyWorld {
 
 	private static void label(GuiGraphics g, Font font, float x, float y, int color, String top, String bottom, int alpha) {
 		g.pose().pushPose();
-		g.pose().translate(x, y, 0);
-		WaypointHud.marker(g, 0, 0, 5, color, alpha);
-		int a = alpha << 24;
-		int ty = 9;
-		ty += WaypointHud.pillText(g, font, 0, ty, top, 1f, a | (color & 0xFFFFFF), (alpha * 0x60 / 255) << 24);
-		WaypointHud.pillText(g, font, 0, ty, bottom, 0.75f, a | 0xE0E0E0, (alpha * 0x60 / 255) << 24);
-		g.pose().popPose();
+		try {
+			g.pose().translate(x, y, 0);
+			WaypointHud.marker(g, 0, 0, 5, color, alpha);
+			int a = alpha << 24;
+			int ty = 9;
+			ty += WaypointHud.pillText(g, font, 0, ty, top, 1f, a | (color & 0xFFFFFF), (alpha * 0x60 / 255) << 24);
+			WaypointHud.pillText(g, font, 0, ty, bottom, 0.75f, a | 0xE0E0E0, (alpha * 0x60 / 255) << 24);
+		} finally {
+			g.pose().popPose();
+		}
 	}
 
 	// ---- F: ping beams (world pass, depth-tested like waypoint beams) ----
