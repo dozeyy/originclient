@@ -282,7 +282,7 @@ public final class MinimapHud {
 		float cx = b[0] / 2f, cy = mh / 2f;
 		var player = mc.player;
 		boolean world = player != null && mc.level != null;
-		float partial = mc.getFrameTime();   // pause-aware partial tick (no DeltaTracker before 1.21)
+		float partial = com.origin.client.client.render.FramePartial.get();
 		double px = 0, pz = 0;
 		float yaw = 180f;
 		if (world) {

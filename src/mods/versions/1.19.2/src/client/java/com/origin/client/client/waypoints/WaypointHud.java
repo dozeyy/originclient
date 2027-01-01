@@ -231,7 +231,7 @@ public final class WaypointHud {
 		String dim = mc.level.dimension().location().toString();
 		float viewYaw = mc.gameRenderer.getMainCamera().getYRot();
 		// where you are this frame, not at the last tick: gems moved 20 times a second while walking
-		float partial = mc.getFrameTime();
+		float partial = com.origin.client.client.render.FramePartial.get();
 		double px = Mth.lerp(partial, mc.player.xo, mc.player.getX());
 		double pz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
 		for (Waypoints.Waypoint w : Waypoints.all()) {

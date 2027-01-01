@@ -157,7 +157,7 @@ public final class PartyWorld {
 	 *  drawn this frame (their tick position moved the marker 20 times a second). */
 	public static List<Mate> mates(Minecraft mc) {
 		List<Mate> out = new ArrayList<>();
-		float partial = mc.getFrameTime();
+		float partial = com.origin.client.client.render.FramePartial.get();
 		SocialState s = SocialClient.state();
 		if (s.party() == null || mc.level == null || !positionsHere(mc)) {
 			return out;
@@ -422,7 +422,7 @@ public final class PartyWorld {
 			} else if (!dim.equals(mate.dim())) {
 				out.add(new Row(m.uuid(), m.name(), dimName(mate.dim()), Double.NaN, hp(mate.health()), true));
 			} else {
-				float partial = mc.getFrameTime();
+				float partial = com.origin.client.client.render.FramePartial.get();
 				double dx = mate.x() - Mth.lerp(partial, mc.player.xo, mc.player.getX());
 				double dz = mate.z() - Mth.lerp(partial, mc.player.zo, mc.player.getZ());
 				double rel = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-dx, dz)) - yaw);

@@ -603,7 +603,7 @@ final class Readouts {
 		if (Mods.bool("directionhud", "showWaypoints") && Mods.on("waypoints")) {
 			String dim = Waypoints.currentDim();
 			// where you are this frame, not at the last tick: the dots moved 20 times a second while walking
-			float partial = mc.getFrameTime();
+			float partial = com.origin.client.client.render.FramePartial.get();
 			double mx = Mth.lerp(partial, mc.player.xo, mc.player.getX());
 			double mz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
 			for (Waypoints.Waypoint wp : Waypoints.all()) {

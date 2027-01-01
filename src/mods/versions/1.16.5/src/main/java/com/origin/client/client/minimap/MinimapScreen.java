@@ -89,7 +89,7 @@ final class MinimapScreen extends Screen {
 		float gx0 = (mapX + 1) * k, gy0 = (mapY + 1) * k, gx1 = (mapX + mapW - 1) * k, gy1 = (mapY + mapH - 1) * k;
 		float halfW = (gx1 - gx0) / 2f, halfH = (gy1 - gy0) / 2f;
 		float cx = gx0 + halfW, cy = gy0 + halfH;
-		float partial = mc.getFrameTime();   // pause-aware partial tick (no DeltaTracker before 1.21)
+		float partial = com.origin.client.client.render.FramePartial.get();
 		net.minecraft.client.player.LocalPlayer p = mc.player;
 		double px = p.xo + (p.getX() - p.xo) * partial, pz = p.zo + (p.getZ() - p.zo) * partial;
 		MinimapRenderer.View v = new MinimapRenderer.View(cx, cy, halfW, halfH, false,

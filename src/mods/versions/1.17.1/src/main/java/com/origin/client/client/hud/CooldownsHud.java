@@ -37,7 +37,7 @@ import java.util.Map;
  *
  * 1.17.1 port: immediate-mode dial geometry the pre-1.19 way -- getBuilder() +
  * vertex().color().endVertex(), void end() + BufferUploader.end(builder) -- and
- * the partial tick from Minecraft.getFrameTime() (no DeltaTracker before 1.21).
+ * the partial tick from render/FramePartial (no DeltaTracker before 1.21).
  *
  * Colours (Lunar's four): the sweep fades from Circle Start to Circle End as
  * the cooldown runs down, Edge rings the dial, Text is the seconds label.
@@ -72,7 +72,7 @@ public final class CooldownsHud {
 		List<Entry> out = new ArrayList<>();
 		if (mc.player != null) {
 			ItemCooldowns cd = mc.player.getCooldowns();
-			float partial = mc.getFrameTime();
+			float partial = com.origin.client.client.render.FramePartial.get();
 			Iterator<Map.Entry<Item, Integer>> it = TOTALS.entrySet().iterator();
 			while (it.hasNext()) {
 				Map.Entry<Item, Integer> e = it.next();

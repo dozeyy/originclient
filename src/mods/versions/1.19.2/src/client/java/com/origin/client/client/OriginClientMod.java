@@ -1302,7 +1302,7 @@ public class OriginClientMod implements ClientModInitializer {
 		if (timeStep <= 1 || !Mods.on("timechanger")) {
 			return;   // at normal speed the sky moves one tick per tick, like vanilla's
 		}
-		timeOverride = (timeAtTick + timeStep * Minecraft.getInstance().getFrameTime()) % 24000;
+		timeOverride = (timeAtTick + timeStep * com.origin.client.client.render.FramePartial.get()) % 24000;
 	}
 
 	// Live sky while dragging the Time slider in the mod menu. applyTimeChanger
