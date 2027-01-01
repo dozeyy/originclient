@@ -95,7 +95,7 @@ public abstract class OriginWindow extends Screen {
 		lastFrameNanos = nanos;
 		scroll = Motion.scroll(scroll, scrollTarget, frameMs);
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += dt) / OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += frameMs) / OPEN_MS));
 
 		var win = Minecraft.getInstance().getWindow();
 		float s = OriginDeck.scale(win.getWidth(), win.getHeight(), W, H);

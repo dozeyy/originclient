@@ -5,9 +5,12 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.origin.client.client.mixin.GameRendererBlurAccessor;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.repository.BuiltInPackSource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
@@ -26,14 +29,24 @@ import org.lwjgl.opengl.GL30;
  * stretch add themselves. Checked on Origin's own panorama at 1920x1080, radius 5: 99% of the colour values
  * within 1 of 255. Plainly halving both is not the same look (the radius rounds).
  *
- * <p>Vanilla's own blur runs instead (this returns false) for radius 0-2, when another mod or pack swapped
- * the blur chain, or after any failure here. Render thread only.
+ * <p>Vanilla's own blur runs instead (this returns false) for radius 0-2, when a resource pack or mod
+ * brings its own blur files or chain, with a blur mod installed, or after any failure here. Render thread only.
  */
 final class TitleBlur {
 	private TitleBlur() {
 	}
 
 	private static final ResourceLocation CHAIN = ResourceLocation.withDefaultNamespace("shaders/post/blur.json");
+	/** The chain and every file it runs: a pack's own version may look different on the smaller copy. */
+	private static final ResourceLocation[] FILES = {
+			CHAIN,
+			ResourceLocation.withDefaultNamespace("shaders/program/box_blur.json"),
+			ResourceLocation.withDefaultNamespace("shaders/program/box_blur.fsh"),
+			ResourceLocation.withDefaultNamespace("shaders/program/blur.vsh"),
+	};
+	/** Blur+ and its fork Blur Perfected (both have the id "blur") hook the screen's and the game's blur
+	 *  methods, which this class skips, so with either one installed those methods must run. */
+	private static final boolean BLUR_MOD = FabricLoader.getInstance().isModLoaded("blur");
 	/** Shrinking further than this would skip pixels: the copy is one linear blit. */
 	private static final double MAX_SHRINK = 2.5;
 
@@ -41,16 +54,25 @@ final class TitleBlur {
 	private static RenderTarget small;
 	private static PostChain chain;
 	private static PostChain vanillaSeen;   // rebuilt with vanilla's (every resource reload makes a new one)
+	private static PostChain filesSeen;     // FILES were checked for this one: once per reload, not per frame
+	private static boolean vanillaFiles;
 
 	/** Blurs the main target in place. False = nothing was drawn, run vanilla's blur. */
 	static boolean draw(float partialTick) {
-		if (broken) {
+		if (broken || BLUR_MOD) {
 			return false;
 		}
 		Minecraft mc = Minecraft.getInstance();
 		int radius = mc.options.getMenuBackgroundBlurriness();
 		PostChain vanilla = ((GameRendererBlurAccessor) mc.gameRenderer).originclient$blurEffect();
 		if (radius < 3 || vanilla == null || !CHAIN.toString().equals(vanilla.getName())) {
+			return false;
+		}
+		if (filesSeen != vanilla) {
+			filesSeen = vanilla;
+			vanillaFiles = allFromVanilla(mc.getResourceManager());
+		}
+		if (!vanillaFiles) {
 			return false;
 		}
 		int r = 1;
@@ -79,6 +101,16 @@ final class TitleBlur {
 			com.origin.client.OriginClient.LOGGER.warn("Origin title blur failed; vanilla's blur for this session", t);
 			return false;
 		}
+	}
+
+	private static boolean allFromVanilla(ResourceManager resources) {
+		for (ResourceLocation file : FILES) {
+			var found = resources.getResource(file);
+			if (found.isEmpty() || !BuiltInPackSource.VANILLA_ID.equals(found.get().sourcePackId())) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static double shrink(int radius, int r) {
