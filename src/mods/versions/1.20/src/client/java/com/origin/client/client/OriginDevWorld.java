@@ -61,6 +61,31 @@ final class OriginDevWorld {
 			if (phase == 0) {
 				// Title is up (OriginDevShots waited for it): open Select World.
 				mc.getWindow().setWindowed(1920, 1080);
+				phase = 80;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 80) {
+				grab(mc, dir, "title_1920x1080.png");
+				mc.setScreen(new net.minecraft.client.gui.screens.OptionsScreen(new TitleScreen(), mc.options));
+				phase = 81;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 81) {
+				grab(mc, dir, "title_options_1920x1080.png");
+				// More pack presets than the row holds: arrows page through them
+				for (String name : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+					com.origin.client.client.packs.PackHub.index().savePreset(name, java.util.List.of());
+				}
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				phase = 82;
+				nextAt = now + 2500;
+				return;
+			}
+			if (phase == 82) {
+				grab(mc, dir, "packs_presets_1920x1080.png");
 				mc.setScreen(new SelectWorldScreen(new TitleScreen()));
 				phase = 1;
 				return;
@@ -1172,7 +1197,12 @@ final class OriginDevWorld {
 				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
 			}
 			case 7 -> mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "armorhud"));
-			case 8 -> mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "shieldtint"));
+			case 8 -> {
+				mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "shieldtint"));
+				// flat open ground for the shield shots: at some spawns a hill hid the other players
+				featServer(mc, server -> java.util.List.of("execute at @p run fill ~-9 ~ ~-9 ~9 ~20 ~9 minecraft:air",
+						"execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block"));
+			}
 			case 9 -> {
 				mc.setScreen(null);
 				featServer(mc, server -> java.util.List.of("item replace entity @a weapon.mainhand with minecraft:shield",
