@@ -71,6 +71,7 @@
 		"BossBarMixin",
 		"TitlesMixin",
 		"GameRendererFrameMixin",
+		"PostPassBlurMixin",
 		"GameRendererPostShadersMixin",
 		"MenuBlurMixin",
 		"IrisBlurOptionMixin",

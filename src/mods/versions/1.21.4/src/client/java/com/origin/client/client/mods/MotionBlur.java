@@ -4,13 +4,20 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.origin.client.client.mixin.GameRendererAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.PostChainConfig;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.List;
 
 // Motion Blur: previous-frame accumulation post chains (the classic
 // "phosphor" technique) loaded through vanilla's own post-effect pipeline.
 // The old private loadEffect + live "Amount" uniform are gone in this era
 // (PostChain uniforms are baked per pass), so the 0..10 slider maps onto the
-// ten baked chains, one per notch (motion_blur_1..10.json). Fully guarded: if the
+// ten baked chains, one per notch (motion_blur_1..10.json). A baked Blend is right at
+// 60 fps only, so PostPassBlurMixin swaps it for live(), which answers with the value for
+// the real frame time (or the baked one if that ever fails). Fully guarded: if the
 // shader fails on some driver, the feature silently no-ops.
 //
 // 1.21.2-1.21.4 only: post-chain targets are frame-graph internals, taken from
@@ -41,11 +48,21 @@ public final class MotionBlur {
 	private static boolean broken = false;
 	private static TextureTarget prev;
 
+	/** The slider, read once a tick; nextFrame() runs every frame. */
+	private static double liveAmount = 0;
+	private static long lastNanos = 0L;
+	private static float liveBlend = -1f;   // below 0 = use the baked value
+
+	// Dev shots only: the frame time and the Blend it gave, twice a second into run.log.
+	private static final boolean DEV_LOG = System.getenv("ORIGIN_SHOTS_SET") != null;
+	private static long devLogAt = 0L;
+
 	private MotionBlur() {
 	}
 
 	public static void tick(Minecraft mc) {
 		double amount = (!broken && Mods.on("motionblur")) ? Mods.num("motionblur", "amount") : 0;
+		liveAmount = amount;
 		int step = amount < 0.5 || mc.level == null ? 0 : (int) Math.min(10, Math.round(amount));
 
 		// The game empties the post-effect slot by itself (F5 and spectating a mob go
@@ -78,6 +95,51 @@ public final class MotionBlur {
 			try { ((GameRendererAccessor) mc.gameRenderer).originclient$clearPostEffect(); releasePrev(); } catch (Throwable ignored) { }
 			com.origin.client.OriginClient.LOGGER.warn("Motion blur shader failed to load; feature disabled this session", t);
 		}
+	}
+
+	/** Is this post pass the one that blends the last frame? 1.21.4 names a pass after its program. */
+	public static boolean isBlurPass(String passName) {
+		return "originclient:post/motion_blur".equals(passName);
+	}
+
+	/** PostPassBlurMixin, each frame before the blur pass is queued: this frame's Blend, from its real length. */
+	public static void nextFrame() {
+		if (liveAmount <= 0) {
+			liveBlend = -1f;
+			return;
+		}
+		long now = System.nanoTime();
+		double seconds = BlurTrail.seconds(lastNanos, now);
+		lastNanos = now;
+		liveBlend = BlurTrail.blend(seconds, liveAmount);
+		if (DEV_LOG && now - devLogAt > 500_000_000L) {
+			devLogAt = now;
+			com.origin.client.OriginClient.LOGGER.info("[dev-shots] motion blur: frame {} ms, blend {}",
+					String.format(java.util.Locale.ROOT, "%.1f", seconds * 1000), String.format(java.util.Locale.ROOT, "%.3f", liveBlend));
+		}
+	}
+
+	/** The pass's uniforms with Blend read live; the pass asks for its values each time it draws. */
+	public static List<PostChainConfig.Uniform> live(List<PostChainConfig.Uniform> baked) {
+		List<PostChainConfig.Uniform> out = new ArrayList<>(baked);
+		for (int i = 0; i < out.size(); i++) {
+			PostChainConfig.Uniform u = out.get(i);
+			if ("Blend".equals(u.name()) && u.values().size() == 1) {
+				Float fixed = u.values().get(0);
+				out.set(i, new PostChainConfig.Uniform("Blend", new AbstractList<Float>() {
+					@Override
+					public Float get(int index) {
+						return liveBlend < 0f ? fixed : (Float) liveBlend;
+					}
+
+					@Override
+					public int size() {
+						return 1;
+					}
+				}));
+			}
+		}
+		return out;
 	}
 
 	// The last-frame texture, matched to the main framebuffer (render thread only:
