@@ -43,12 +43,13 @@ public abstract class CosmeticCapeMixin {
 			}
 			String id = CosmeticsService.lookOf(((AbstractClientPlayer) (Object) this).getUUID()).cape();
 			ResourceLocation cape = id != null ? CapeTextures.current(id) : null;
-			if (cape == null) {
+			if (cape == null && !CapeTextures.loading(id)) {
 				return;
 			}
+			// still loading: no cape for a frame or two, never a flash of the account's own cape
 			ClientAsset.Texture elytra = skin.elytra() != null ? skin.elytra()
 					: new ClientAsset.ResourceTexture(ORIGIN$ELYTRA, ORIGIN$ELYTRA);
-			cir.setReturnValue(new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(cape, cape), elytra,
+			cir.setReturnValue(new PlayerSkin(skin.body(), cape == null ? null : new ClientAsset.ResourceTexture(cape, cape), elytra,
 					skin.model(), skin.secure()));
 		} catch (Throwable t) {
 			// a cosmetic must never break skin lookup

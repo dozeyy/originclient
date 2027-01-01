@@ -108,6 +108,9 @@ public final class MenuPlayerPreview {
 						: new ClientAsset.ResourceTexture(ELYTRA, ELYTRA);
 				skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(cape, cape), elytra,
 						skin.model(), skin.secure());
+			} else if (CapeTextures.loading(capeId)) {
+				// still loading: no cape for a frame or two, never a flash of the account's own cape
+				skin = new PlayerSkin(skin.body(), null, skin.elytra(), skin.model(), skin.secure());
 			}
 			menuLook = look == null ? CosmeticsService.Look.NONE : look;
 

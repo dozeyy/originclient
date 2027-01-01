@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
-import javax.imageio.spi.IIORegistry;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -41,15 +40,6 @@ import java.util.zip.ZipFile;
 // shader browser (Modrinth serves WebP, which Minecraft's STB can't read).
 public final class PackPreviews {
 	private PackPreviews() {
-	}
-
-	static {
-		try {
-			IIORegistry.getDefaultInstance().registerServiceProvider(
-					new com.twelvemonkeys.imageio.plugins.webp.WebPImageReaderSpi());
-		} catch (Throwable t) {
-			com.origin.client.OriginClient.LOGGER.warn("WebP preview decoder unavailable; pack previews fall back", t);
-		}
 	}
 
 	public record Preview(ResourceLocation id, int w, int h) {
@@ -160,6 +150,7 @@ public final class PackPreviews {
 	 * can claim 50000x50000 px and exhaust the heap (pack.png comes from any zip).
 	 */
 	private static BufferedImage decode(byte[] bytes) throws java.io.IOException {
+		com.origin.client.client.gui.WebPImages.install();   // on this decode thread, never the render thread
 		try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
 			if (in == null) {
 				return null;
