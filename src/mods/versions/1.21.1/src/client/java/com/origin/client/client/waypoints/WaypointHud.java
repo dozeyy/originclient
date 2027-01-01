@@ -1,5 +1,6 @@
 package com.origin.client.client.waypoints;
 
+import com.origin.client.client.gui.Motion;
 import com.origin.client.client.mods.Mods;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
@@ -51,27 +52,38 @@ public final class WaypointHud {
 		valid = true;
 	}
 
+	// render thread only, reused every call
+	private static final Vector4f POINT = new Vector4f();
+	private static final float[] AT = new float[2];
+
 	/**
 	 * A world point -> GUI px {x, y}, or null when it's behind the camera or no
 	 * frame has been captured. Shared with the party markers (social/PartyWorld),
 	 * which Social's own world hook keeps captured even with Waypoints off.
+	 *
+	 * The point sits on a real screen pixel, not a whole GUI px: whole GUI px made
+	 * labels shake by 2-4 screen pixels as you moved. Move the pose there and draw
+	 * around 0,0. The array is reused: read it before the next call.
 	 */
-	public static int[] project(double x, double y, double z, int sw, int sh) {
+	public static float[] project(double x, double y, double z, int sw, int sh) {
 		if (!valid) {
 			return null;
 		}
-		Vector4f p = new Vector4f((float) (x - camX), (float) (y - camY), (float) (z - camZ), 1f);
+		Vector4f p = POINT.set((float) (x - camX), (float) (y - camY), (float) (z - camZ), 1f);
 		VIEW.transform(p);
 		PROJ.transform(p);
 		if (p.w <= 0.05f) {
 			return null;
 		}
-		int sx = Math.round((p.x / p.w * 0.5f + 0.5f) * sw);
-		int sy = Math.round((0.5f - p.y / p.w * 0.5f) * sh);
+		double px = Minecraft.getInstance().getWindow().getGuiScale();
+		float sx = Motion.snap((p.x / p.w * 0.5f + 0.5f) * sw, px);
+		float sy = Motion.snap((0.5f - p.y / p.w * 0.5f) * sh, px);
 		if (sx < -60 || sx > sw + 60 || sy < -60 || sy > sh + 60) {
 			return null;
 		}
-		return new int[]{sx, sy};
+		AT[0] = sx;
+		AT[1] = sy;
+		return AT;
 	}
 
 	public static void render(GuiGraphics g) {
@@ -95,32 +107,29 @@ public final class WaypointHud {
 			}
 			// anchor: just above the waypoint block
 			double wx = w.x + 0.5 - camX, wy = w.y + 1.8 - camY, wz = w.z + 0.5 - camZ;
-			Vector4f p = new Vector4f((float) wx, (float) wy, (float) wz, 1f);
-			VIEW.transform(p);
-			PROJ.transform(p);
-			if (p.w <= 0.05f) {
-				continue;   // behind the camera — a waypoint is only shown when looked at
-			}
-			int sx = Math.round((p.x / p.w * 0.5f + 0.5f) * sw);
-			int sy = Math.round((0.5f - p.y / p.w * 0.5f) * sh);
-			if (sx < -60 || sx > sw + 60 || sy < -60 || sy > sh + 60) {
-				continue;
+			float[] at = project(w.x + 0.5, w.y + 1.8, w.z + 0.5, sw, sh);
+			if (at == null) {
+				continue;   // behind the camera (a waypoint is only shown when looked at) or off screen
 			}
 			double dist = Math.sqrt(wx * wx + wy * wy + wz * wz);
 
-			int y = sy;
+			var pose = g.pose();
+			pose.pushPose();
+			pose.translate(at[0], at[1], 0);
+			int y = 0;
 			if (w.showIcon) {
 				int r = Math.max(2, (int) Math.round(6 * w.iconScale));   // floor 2 so 0.25× reads smaller than 0.5×
-				marker(g, sx, y, r, opaque(w.iconColor), 255);   // same refined marker as the locator
+				marker(g, 0, y, r, opaque(w.iconColor), 255);   // same refined marker as the locator
 				y += r + 4;
 			}
 			if (w.showText && !w.name.isEmpty()) {
-				y += pillText(g, font, sx, y, w.name, (float) w.textScale, opaque(w.textColor), w.textBgColor);
+				y += pillText(g, font, 0, y, w.name, (float) w.textScale, opaque(w.textColor), w.textBgColor);
 			}
 			if (w.showDistance) {
-				pillText(g, font, sx, y, (int) Math.round(dist) + "m", (float) w.distScale,
+				pillText(g, font, 0, y, (int) Math.round(dist) + "m", (float) w.distScale,
 						opaque(w.textColor), w.textBgColor);
 			}
+			pose.popPose();
 		}
 
 	}
@@ -217,7 +226,10 @@ public final class WaypointHud {
 
 		String dim = mc.level.dimension().location().toString();
 		float viewYaw = mc.gameRenderer.getMainCamera().getYRot();
-		double px = mc.player.getX(), pz = mc.player.getZ();
+		// where you are this frame, not at the last tick: gems moved 20 times a second while walking
+		float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
+		double px = Mth.lerp(partial, mc.player.xo, mc.player.getX());
+		double pz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
 		for (Waypoints.Waypoint w : Waypoints.all()) {
 			if (!w.enabled || !dim.equals(w.dimension)) {
 				continue;

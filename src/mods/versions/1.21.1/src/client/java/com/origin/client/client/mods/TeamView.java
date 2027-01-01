@@ -1,5 +1,6 @@
 package com.origin.client.client.mods;
 
+import com.origin.client.client.gui.Motion;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -118,7 +119,12 @@ public final class TeamView {
 		for (Marker m : markers) {
 			// 5 px half-width up close, easing to 3 px by ~64 blocks.
 			int r = Math.max(3, Math.round(5f - Math.min(2f, m.dist() / 32f)));
-			triangle(g, Math.round(m.x()), Math.round(m.y()), r, m.color());
+			// on a real screen pixel, not a whole GUI px: that shook by 2-4 screen pixels as you moved
+			double px = mc.getWindow().getGuiScale();
+			g.pose().pushPose();
+			g.pose().translate(Motion.snap(m.x(), px), Motion.snap(m.y(), px), 0);
+			triangle(g, 0, 0, r, m.color());
+			g.pose().popPose();
 		}
 	}
 
