@@ -160,8 +160,10 @@ public final class PartyWorld {
 		return 0xFF000000 | (Mods.color(Social.MOD, "partyColor") & 0xFFFFFF);
 	}
 
-	/** Every other party member on your server, with the best position we have. */
-	public static List<Mate> mates(Minecraft mc, float partial) {
+	/** Every other party member on your server, with the best position we have: a visible one where they are
+	 *  drawn this frame (their tick position moved the marker 20 times a second). */
+	public static List<Mate> mates(Minecraft mc) {
+		float partial = com.origin.client.client.hooks.WorldHooks.partialTicks();
 		List<Mate> out = new ArrayList<>();
 		SocialState s = SocialClient.state();
 		if (s.party() == null || mc.theWorld == null || !positionsHere(mc)) {
@@ -228,7 +230,7 @@ public final class PartyWorld {
 		Vec3 eye = eye(mc);
 		if (Social.on("markers")) {
 			int tint = color();
-			for (Mate m : mates(mc, 1f)) {
+			for (Mate m : mates(mc)) {
 				if (!dim.equals(m.dim())) {
 					continue;
 				}
@@ -236,7 +238,7 @@ public final class PartyWorld {
 				if (dist < 4) {
 					continue;   // the nametag is right there
 				}
-				int[] p = WaypointHud.project(m.x(), m.y() + 2.9, m.z(), sw, sh);
+				float[] p = WaypointHud.project(m.x(), m.y() + 2.9, m.z(), sw, sh);
 				if (p == null) {
 					continue;
 				}
@@ -251,7 +253,7 @@ public final class PartyWorld {
 					continue;
 				}
 				double dist = eye.distanceTo(new Vec3(pg.x() + 0.5, pg.y() + 0.5, pg.z() + 0.5));
-				int[] p = WaypointHud.project(pg.x() + 0.5, pg.y() + 1.6, pg.z() + 0.5, sw, sh);
+				float[] p = WaypointHud.project(pg.x() + 0.5, pg.y() + 1.6, pg.z() + 0.5, sw, sh);
 				if (p == null) {
 					continue;
 				}
@@ -269,12 +271,18 @@ public final class PartyWorld {
 		return sameKey(server, pg.server());
 	}
 
-	private static void label(Gfx g, FontRenderer font, int x, int y, int color, String top, String bottom, int alpha) {
-		WaypointHud.marker(g, x, y, 5, color, alpha);
-		int a = alpha << 24;
-		int ty = y + 9;
-		ty += WaypointHud.pillText(g, font, x, ty, top, 1f, a | (color & 0xFFFFFF), (alpha * 0x60 / 255) << 24);
-		WaypointHud.pillText(g, font, x, ty, bottom, 0.75f, a | 0xE0E0E0, (alpha * 0x60 / 255) << 24);
+	private static void label(Gfx g, FontRenderer font, float x, float y, int color, String top, String bottom, int alpha) {
+		g.pose().pushPose();
+		try {
+			g.pose().translate(x, y, 0);
+			WaypointHud.marker(g, 0, 0, 5, color, alpha);
+			int a = alpha << 24;
+			int ty = 9;
+			ty += WaypointHud.pillText(g, font, 0, ty, top, 1f, a | (color & 0xFFFFFF), (alpha * 0x60 / 255) << 24);
+			WaypointHud.pillText(g, font, 0, ty, bottom, 0.75f, a | 0xE0E0E0, (alpha * 0x60 / 255) << 24);
+		} finally {
+			g.pose().popPose();
+		}
 	}
 
 	// ---- F: ping beams (world pass, depth-tested like waypoint beams) ----
@@ -331,7 +339,7 @@ public final class PartyWorld {
 			return out;
 		}
 		String dim = Social.dim(mc);
-		for (Mate m : mates(mc, 1f)) {
+		for (Mate m : mates(mc)) {
 			if (dim.equals(m.dim())) {
 				out.add(new double[]{m.x(), m.z()});
 			}
@@ -424,7 +432,7 @@ public final class PartyWorld {
 		float yaw = cameraYaw(mc);
 		SocialState s = SocialClient.state();
 		String self = s.me() != null ? s.me().uuid() : "";
-		List<Mate> mates = positionsHere(mc) ? mates(mc, 1f) : java.util.Collections.<Mate>emptyList();
+		List<Mate> mates = positionsHere(mc) ? mates(mc) : java.util.Collections.<Mate>emptyList();
 		for (Member m : s.party().members()) {
 			if (m.uuid().equals(self)) {
 				continue;
@@ -442,7 +450,9 @@ public final class PartyWorld {
 			} else if (!dim.equals(mate.dim())) {
 				out.add(new Row(m.uuid(), m.name(), dimName(mate.dim()), Double.NaN, hp(mate.health()), true));
 			} else {
-				double dx = mate.x() - mc.thePlayer.posX, dz = mate.z() - mc.thePlayer.posZ;
+				float partial = com.origin.client.client.hooks.WorldHooks.partialTicks();
+				double dx = mate.x() - lerp(partial, mc.thePlayer.prevPosX, mc.thePlayer.posX);
+				double dz = mate.z() - lerp(partial, mc.thePlayer.prevPosZ, mc.thePlayer.posZ);
 				double rel = MathHelper.wrapAngleTo180_double(Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
 				int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz + Math.pow(mate.y() - mc.thePlayer.posY, 2)));
 				out.add(new Row(m.uuid(), m.name(), dist + "m", rel, hp(mate.health()), false));

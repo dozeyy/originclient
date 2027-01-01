@@ -1,6 +1,7 @@
 package com.origin.client.client.mods;
 
 import com.origin.client.client.gui.Gfx;
+import com.origin.client.client.gui.Motion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -164,26 +165,29 @@ public final class TeamView {
 		if (!Mods.on(MOD) || mc.gameSettings.hideGUI || mc.thePlayer == null) {
 			return;
 		}
+		double px = Gfx.guiScale();
 		for (Marker m : markers) {
 			// 5 px half-width up close, easing to 3 px by ~64 blocks.
 			int r = Math.max(3, Math.round(5f - Math.min(2f, m.dist() / 32f)));
-			triangle(g, Math.round(m.x()), Math.round(m.y()), r, m.color());
+			// on a real screen pixel, not a whole GUI px: that shook by 2-4 screen pixels as you moved
+			// (1.8.9: float coordinates, so no matrix push per teammate)
+			triangle(g, Motion.snap(m.x(), px), Motion.snap(m.y(), px), r, m.color());
 		}
 	}
 
 	// A filled downward triangle with a 1 px dark rim (readable on sky and snow),
 	// tip at (cx, cy + r).
-	private static void triangle(Gfx g, int cx, int cy, int r, int color) {
+	private static void triangle(Gfx g, float cx, float cy, int r, int color) {
 		int fill = (color >>> 24) == 0 ? (0xFF000000 | color) : color;
 		int rim = 0xC0000000;
 		// rim: the same shape two steps bigger, one row higher and one row lower
 		for (int i = 0; i <= r + 2; i++) {
 			int half = r + 2 - i;
-			g.fill(cx - half, cy - r - 1 + i, cx + half + 1, cy - r + i, rim);
+			g.fillF(cx - half, cy - r - 1 + i, cx + half + 1, cy - r + i, rim);
 		}
 		for (int i = 0; i <= r; i++) {
 			int half = r - i;
-			g.fill(cx - half, cy - r + i, cx + half + 1, cy - r + i + 1, fill);
+			g.fillF(cx - half, cy - r + i, cx + half + 1, cy - r + i + 1, fill);
 		}
 	}
 }

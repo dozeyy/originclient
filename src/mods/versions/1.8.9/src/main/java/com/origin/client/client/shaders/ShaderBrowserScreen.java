@@ -81,6 +81,11 @@ public class ShaderBrowserScreen extends OriginWindow {
 				view.add(i);
 			}
 		}
+	}
+
+	/** A new search starts at the top. init() (a resize, fullscreen) keeps your place instead. */
+	private void searchChanged() {
+		rebuildView();
 		scroll = 0;
 		scrollTarget = 0;
 	}
@@ -282,7 +287,7 @@ public class ShaderBrowserScreen extends OriginWindow {
 	protected void back() {
 		if (!query.isEmpty()) {
 			query = "";
-			rebuildView();
+			searchChanged();
 		} else {
 			beginClose();
 		}
@@ -292,7 +297,7 @@ public class ShaderBrowserScreen extends OriginWindow {
 	public boolean charTyped(char c, int modifiers) {
 		if (c >= ' ' && c != 127) {
 			query += c;
-			rebuildView();
+			searchChanged();
 			return true;
 		}
 		return super.charTyped(c, modifiers);
@@ -302,7 +307,7 @@ public class ShaderBrowserScreen extends OriginWindow {
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (keyCode == Keyboard.KEY_BACK && !query.isEmpty()) {
 			query = OriginTextInput.dropLast(query);
-			rebuildView();
+			searchChanged();
 			return true;
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);

@@ -54,6 +54,9 @@ public class OriginClientMod {
 	private boolean timeIncWasDown = false, timeDecWasDown = false;
 	// static so previewTimeSlider (called from the mod menu) can fold it in too.
 	private static double timePassageAccum = 0;
+	// The sky's time at the last client tick and how far Time Passage moves it per tick, so
+	// timePassageFrame can fill in the frames between two ticks.
+	private static double timeAtTick = 6000, timeStep = 0;
 
 	// Live time-changer output, read by the world area's time hook every frame.
 	public static volatile double timeOverride = 6000;
@@ -892,7 +895,7 @@ public class OriginClientMod {
 		}
 		tabKeyWasDown = rawTab;
 		// Held -> always visible (even solo / mod off); sticky lock only with the mod on.
-		tabListVisible = rawTab || (Mods.on("tablist") && tabStickyOn);
+		tabListVisible = rawTab || OriginDevWorld.showTabList || (Mods.on("tablist") && tabStickyOn);
 	}
 
 	private static int tabCode(int lwjgl) {
@@ -1014,11 +1017,24 @@ public class OriginClientMod {
 		if (Mods.bool("timechanger", "timePassage")) {
 			// speed 1.0 = vanilla day speed (+1 tick per tick), kept transient
 			// so it never spams config saves
-			timePassageAccum = (timePassageAccum + Mods.num("timechanger", "speed")) % 24000;
+			timeStep = Mods.num("timechanger", "speed");
+			timePassageAccum = (timePassageAccum + timeStep) % 24000;
 		} else {
+			timeStep = 0;
 			timePassageAccum = 0;
 		}
-		timeOverride = (base + timePassageAccum) % 24000;
+		timeAtTick = (base + timePassageAccum) % 24000;
+		timeOverride = timeAtTick;
+	}
+
+	/**
+	 * Time Passage between two ticks (HudHooks.onRenderTick): without it the sun and the light jump 20 times a
+	 * second at a high speed. `partial` = how far this frame is into the tick.
+	 */
+	public static void timePassageFrame(float partial) {
+		if (timeStep > 0 && Mods.on("timechanger")) {
+			timeOverride = (timeAtTick + timeStep * partial) % 24000;
+		}
 	}
 
 	// Live sky while dragging the Time slider in the mod menu. applyTimeChanger
@@ -1029,7 +1045,8 @@ public class OriginClientMod {
 		if (Mods.bool("timechanger", "useRealTime")) {
 			return;
 		}
-		timeOverride = (time + timePassageAccum) % 24000;
+		timeAtTick = (time + timePassageAccum) % 24000;
+		timeOverride = timeAtTick;
 	}
 
 	// Chat options. 1.8.9: Scale rides vanilla's chatScale (re-wrapping the chat

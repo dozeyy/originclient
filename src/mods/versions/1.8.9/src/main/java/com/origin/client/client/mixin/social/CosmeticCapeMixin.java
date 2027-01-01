@@ -28,7 +28,8 @@ public abstract class CosmeticCapeMixin {
 		try {
 			String id = CosmeticsService.lookOf(((AbstractClientPlayer) (Object) this).getUniqueID()).cape();
 			ResourceLocation cape = id != null ? CapeTextures.current(id) : null;
-			if (cape != null) {
+			// still being read: no cape for a moment, not the account cape and then a swap
+			if (cape != null || CapeTextures.loading(id)) {
 				cir.setReturnValue(cape);
 			}
 		} catch (Throwable t) {

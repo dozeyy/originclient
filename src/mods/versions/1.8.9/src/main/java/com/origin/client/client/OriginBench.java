@@ -501,6 +501,15 @@ public final class OriginBench {
 				savedFpsOpts.put(k, Mods.bool("fps", k));
 				Mods.set("fps", k, true);
 			}
+			if (sc.equals("hud") && BenchProf.ON) {
+				// profile runs only, so the plain hud scene stays comparable with older runs: the armor slots
+				// beside the hotbar with a full worn set ("armor slots" + the armorhud element in the report)
+				Mods.set("armorhud", "hotbarSlots", true);
+				for (String s : new String[]{"head minecraft:diamond_helmet", "chest minecraft:diamond_chestplate",
+						"legs minecraft:diamond_leggings", "feet minecraft:diamond_boots"}) {
+					mc.thePlayer.sendChatMessage("/replaceitem entity @p slot.armor." + s + " 1 100");
+				}
+			}
 		} else if (sc.equals("menu")) {
 			mc.displayGuiScreen(new GuiContainerCreative(mc.thePlayer));
 		} else if (sc.equals("pause")) {
@@ -533,6 +542,9 @@ public final class OriginBench {
 			restoreMods();
 		} else if (sc.equals("hud")) {
 			restoreMods();
+			if (BenchProf.ON) {
+				Mods.set("armorhud", "hotbarSlots", false);
+			}
 		} else if (sc.equals("menu") || sc.equals("pause") || sc.equals("pvp-ui")) {
 			mc.displayGuiScreen(null);
 		} else if (sc.equals("players") || sc.equals("cosmetics")) {

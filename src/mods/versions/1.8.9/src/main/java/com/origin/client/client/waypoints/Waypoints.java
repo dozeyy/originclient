@@ -186,6 +186,7 @@ public final class Waypoints {
 					Waypoint[] arr = GSON.fromJson(new String(Files.readAllBytes(f), StandardCharsets.UTF_8), Waypoint[].class);
 					if (arr != null) {
 						next.addAll(Arrays.asList(arr));
+						fillMissing(next);
 						markerColourFromBeam(next);
 					}
 				}
@@ -200,6 +201,24 @@ public final class Waypoints {
 			}
 		}
 		ALL = next;
+	}
+
+	// Gson keeps a null written in the file ("name": null, or a null entry from an edited or
+	// half-synced list) over the field's default, and every reader expects text there: such a
+	// waypoint broke the whole overlay. It gets the defaults back, so it still shows.
+	private static void fillMissing(List<Waypoint> list) {
+		list.removeIf(w -> w == null);
+		for (Waypoint w : list) {
+			if (w.id == null) {
+				w.id = UUID.randomUUID().toString();
+			}
+			if (w.name == null) {
+				w.name = "Waypoint";
+			}
+			if (w.group == null) {
+				w.group = "";
+			}
+		}
 	}
 
 	// ONE-TIME repair of waypoints saved before the marker took the beam's colour (MAP-4): their

@@ -95,7 +95,8 @@ public class OriginModMenuScreen extends OriginScreen {
 	}
 
 	private final GuiScreen returnTo;
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
 
 	private Tab tab = Tab.MODS;
 	private Cat cat = Cat.ALL;
@@ -215,7 +216,9 @@ public class OriginModMenuScreen extends OriginScreen {
 	public void removed() {
 		flushSlider();
 		commitText();
-		OriginColorPicker.flushPending();
+		// A forced close (a kick, a server screen) must not leave these open over the next menu.
+		OriginColorPicker.close();
+		OriginMultiSelect.close();
 		HudElements.editorPreview = false;
 		HudElements.suppressScoreboard = false;
 		Keyboard.enableRepeatEvents(false);
@@ -407,7 +410,7 @@ public class OriginModMenuScreen extends OriginScreen {
 				Minecraft.getMinecraft().displayGuiScreen(new com.origin.client.client.waypoints.WaypointScreen());
 				break;
 			case "itemsize":
-				Minecraft.getMinecraft().displayGuiScreen(new OriginItemSizeScreen());
+				Minecraft.getMinecraft().displayGuiScreen(new OriginItemSizeScreen(this));
 				break;
 			case "fpscoach":
 				Minecraft.getMinecraft().displayGuiScreen(new FpsCoachScreen(this));
@@ -480,11 +483,11 @@ public class OriginModMenuScreen extends OriginScreen {
 		long nanos = System.nanoTime();
 		double dt = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
 		lastFrameNanos = nanos;
-		double ease = Math.min(1.0, dt / 60.0);
+		double ease = Motion.rate(dt, Motion.SCROLL_TAU_MS);
 		scroll += (scrollTarget - scroll) * ease;
 		pageScroll += (pageScrollTarget - pageScroll) * ease;
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += dt) / OPEN_MS));
 
 		// 1.8.9: no Window object -- the framebuffer size is mc.displayWidth/Height (Gfx helpers)
 		int winW = Gfx.windowWidth(), winH = Gfx.windowHeight();
@@ -821,7 +824,7 @@ public class OriginModMenuScreen extends OriginScreen {
 		d.textHit(x, y, w, 30, onClick);
 	}
 
-	private static String fitTail(OriginDeck d, String v, float maxW) {
+	static String fitTail(OriginDeck d, String v, float maxW) {
 		while (v.length() > 1 && d.textW(v, 13, false, 0) > maxW) {
 			v = v.substring(1);
 		}
@@ -1094,7 +1097,7 @@ public class OriginModMenuScreen extends OriginScreen {
 				cur = new Section(o.label, new ArrayList<>());
 				continue;
 			}
-			if (o.dependsOn != null && !vBool(id, o.dependsOn)) {
+			if (o.dependsOn != null && !vBool(id, o.dependsOn) || o.hiddenBy != null && vBool(id, o.hiddenBy)) {
 				continue;
 			}
 			if (!q.isEmpty() && !o.label.toLowerCase(Locale.ROOT).contains(q)) {
@@ -1248,7 +1251,7 @@ public class OriginModMenuScreen extends OriginScreen {
 				d.icon("@chev-down", right - 22, cy - 6, 12, MUTE);
 				d.hit(right - bw, cy - 13, bw, 26, () -> {
 					if (isItemPicker(id, o.key)) {
-						Minecraft.getMinecraft().displayGuiScreen(new ItemCounterPickerScreen());
+						Minecraft.getMinecraft().displayGuiScreen(new ItemCounterPickerScreen(this));
 					} else {
 						OriginMultiSelect.open(o.label, java.util.Arrays.asList(o.modes), sel,
 								chosen -> vSetMulti(id, o.key, String.join(", ", chosen)));
