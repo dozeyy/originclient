@@ -222,8 +222,27 @@ public final class Gfx {
 		}
 	}
 
+	/**
+	 * A linear-filtered texture whose pixels never change: unlike a DynamicTexture it keeps no copy of them
+	 * in memory (14 MB for the icon atlas) and uploads in slices. Same GL state as registerTexture(.., true).
+	 */
+	static void registerStatic(ResourceLocation id, java.awt.image.BufferedImage img) {
+		net.minecraft.client.renderer.texture.AbstractTexture tex = new net.minecraft.client.renderer.texture.AbstractTexture() {
+			@Override
+			public void loadTexture(net.minecraft.client.resources.IResourceManager rm) {
+				// from the mod jar, already on the card: a resource reload changes nothing
+			}
+		};
+		net.minecraft.client.renderer.texture.TextureUtil.uploadTextureImageAllocate(tex.getGlTextureId(), img, true, false);
+		Minecraft.getMinecraft().getTextureManager().loadTexture(id, tex);
+	}
+
 	/** Reads a PNG from the mod jar (`/assets/...` path) -- NativeImage.read's stand-in. */
 	public static java.awt.image.BufferedImage readImage(String classpathPath) throws java.io.IOException {
+		java.awt.image.BufferedImage early = com.origin.client.client.render.MenuArt.take(classpathPath);
+		if (early != null) {
+			return early;
+		}
 		try (java.io.InputStream in = Gfx.class.getResourceAsStream(classpathPath)) {
 			if (in == null) {
 				throw new java.io.FileNotFoundException(classpathPath);

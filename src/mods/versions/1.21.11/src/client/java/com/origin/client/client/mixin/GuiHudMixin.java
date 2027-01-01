@@ -43,7 +43,9 @@ public class GuiHudMixin {
 
 	@Inject(method = "render", at = @At("RETURN"), order = 2000)
 	private void originclient$topHud(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		com.origin.client.client.OriginScreenBench.hudBegin();   // dev only, a static-final check when off
 		HudElements.renderAll(guiGraphics);
+		com.origin.client.client.OriginScreenBench.hudEnd();
 
 		// Tab Editor's custom player-list overlay, drawn here (top of the HUD) on our
 		// own visibility schedule so it works even on a solo local server, where vanilla

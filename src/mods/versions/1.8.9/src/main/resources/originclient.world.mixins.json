@@ -8,6 +8,7 @@
 		"defaultRequire": 0
 	},
 	"client": [
+		"ScreenBenchMixin",
 		"ActiveRenderInfoMixin",
 		"ArmorGlintMixin",
 		"BiomeSnowMixin",

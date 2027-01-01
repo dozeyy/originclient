@@ -230,6 +230,8 @@ final class OriginDevWorld {
 	private static boolean iwParticlesWasOn;   // the firework step restores the Particles settings it changed
 	private static String iwParticlesMode = "";
 
+	private static boolean iwBench;   // OriginScreenBench (dev-shots set=screens) is driving the world
+
 	static void inWorldTick(Minecraft mc, String dir, Runnable onEnd) {
 		if (iwDone) {
 			return;
@@ -267,6 +269,15 @@ final class OriginDevWorld {
 					iwFrom = now;
 				}
 				case 1 -> {
+					if (iwBench) {
+						if (OriginScreenBench.worldStep(mc)) {
+							grab(mc, dir, "inworld_hud_" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + ".png");
+							iwBench = false;
+							iw = 4;   // Save and Quit
+							iwAt = now + 1500;
+						}
+						return;
+					}
 					if (now - iwFrom > IW_LOAD_MS) {
 						inWorldEnd(mc, false, "world not playable after " + IW_LOAD_MS / 1000 + " s (screen: "
 								+ (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()) + ", player: "
@@ -288,6 +299,10 @@ final class OriginDevWorld {
 					long passes = com.origin.client.client.hud.HudElements.passes - iwHudFrom;
 					if (passes < 60 || now - iwHudAt < 8000) {
 						iwAt = now + 250;   // 60 real HUD frames, and 8 s for the spawn chunks to draw
+						return;
+					}
+					if (OriginScreenBench.ENABLED) {
+						iwBench = true;   // the timed walk takes over from the next tick
 						return;
 					}
 					grab(mc, dir, "inworld_hud_" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + ".png");
@@ -1580,7 +1595,7 @@ final class OriginDevWorld {
 		return false;
 	}
 
-	private static void grab(Minecraft mc, String dir, String name) {
+	static void grab(Minecraft mc, String dir, String name) {
 		Screenshot.grab(new File(dir), name, mc.getMainRenderTarget(), c -> {
 		});
 		com.origin.client.OriginClient.LOGGER.info("[dev-shots] captured {}", name);

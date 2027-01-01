@@ -145,8 +145,11 @@ public class OriginClientMod {
 		}
 	}
 
-	/** Called once by OriginClient (FMLPostInitializationEvent): nothing yet. */
+	/** Called once by OriginClient (FMLPostInitializationEvent): main thread, loading screen still up. */
 	public static void postInit() {
+		if (!OriginBench.probeOnly()) {
+			com.origin.client.client.render.MenuArt.upload();
+		}
 	}
 
 	// ---- the hub tick ----

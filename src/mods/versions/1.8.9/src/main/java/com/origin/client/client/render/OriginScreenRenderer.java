@@ -1039,6 +1039,11 @@ public final class OriginScreenRenderer {
 		ensureLoaded0();
 	}
 
+	/** The menu backdrop's art, uploaded during the loading screen (MenuArt). */
+	static void preloadMenuArt() {
+		ensureLoaded();
+	}
+
 	private static synchronized void ensureLoaded0() {
 		if (loaded) {
 			return;
