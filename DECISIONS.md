@@ -64,6 +64,7 @@ the day Will gives them (one line). Background: `docs/memory-archive/` (grep, ne
 - 1.8.9 starts on Origin's own loading screen: Forge's splash is switched off (launcher writes enabled=false and the mod forces it) (2026-11-04).
 - While F3 is open the whole Origin HUD steps aside on every version (1.21.1's way), and Origin's own keys ignore a key pressed while F3 is held, so F3 combos (F3+B hitboxes...) never trigger Snaplook/Freelook/Zoom; Snaplook keeps B (2026-11-04).
 - The armor Hotbar Slots strip matches the hotbar beside it in colour on screen, hand or no hand (Will, 2026-12-31).
+- Meant to be this way, don't "fix" (Will, 2027-01-01, "leave them all"): Esc from Waypoints goes to the game even when opened from Origin's menu; Mods in the HUD editor opens a menu that doesn't return to the editor; 1.21.1's own Motion Blur trail is shorter above about 164 FPS; the Party HUD shows over the Tab player list on 1.20 to 1.21.11; on 1.8.9, Esc while dragging a HUD piece cancels the move.
 
 ## Website (originclient.org — served by Vercel, not GitHub Pages, 2026-10-18)
 - Never claim "every version" (2026-10-13).
