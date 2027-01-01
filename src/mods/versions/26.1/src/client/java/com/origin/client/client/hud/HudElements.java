@@ -921,6 +921,7 @@ public final class HudElements {
 			int[] size = e.measure().apply(mc);
 			double w = size[0] * pos.scale, h = size[1] * pos.scale;
 			double x = pos.x(g.guiWidth(), w), y = pos.y(g.guiHeight(), h);
+			y = ToastBand.below(x, y, w, g.guiWidth(), toastSlots(mc));   // the same spot as renderAll, or it draws twice
 			var p = g.pose();
 			p.pushMatrix();
 			p.translate((float) x, (float) y);
