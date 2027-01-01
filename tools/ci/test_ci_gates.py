@@ -1162,7 +1162,8 @@ class MixinTargetGate(unittest.TestCase):
         "net/minecraft/client/gui/Screen.java":
             "package net.minecraft.client.gui; public class Screen extends Base {"
             " private int width; public static final String TITLE = \"t\";"
-            " protected void render(float t) { draw(1); } public static class Inner { void go() {} } }",
+            " protected void render(float t) { draw(1); big = switch ((int) t) { case 1, 2 -> 3L; case 900 -> 4L; default -> 5L; }; }"
+            " public void idle() {} public static class Inner { void go() {} } }",
     }
 
     def _setup(self, mixin_src):
@@ -1202,7 +1203,7 @@ import net.minecraft.client.gui.Screen;
 public class ScreenMixin {
     @Inject(method = "render(F)V", at = @At("HEAD"))
     void a() {}
-    @Redirect(method = {"render", "<init>"}, at = @At(value = "INVOKE",
+    @Redirect(method = "render", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/Screen;draw(I)V"))
     void b() {}
     @Inject(method = "rend*", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Screen;big:J"))
@@ -1237,6 +1238,13 @@ public class ScreenMixin {
         rc, out = self._run(self.GOOD.replace("Screen;draw(I)V", "Screen;paint(I)V"))
         self.assertEqual(rc, 1)
         self.assertIn("Screen.paint", out)
+
+    def test_call_the_method_never_makes_fails(self):
+        # 26.2's old ScreenshotKeyMixin: the method and the call both exist, but not one inside the other
+        rc, out = self._run(self.GOOD.replace('@Redirect(method = "render"', '@Redirect(method = {"render", "idle"}'))
+        self.assertEqual(rc, 1, out)
+        self.assertIn('method "idle" never uses net/minecraft/client/gui/Screen.draw(I)V', out)
+        self.assertNotIn('method "render" never', out)
 
     def test_dead_class_and_accessor_fail(self):
         rc, out = self._run(self.GOOD.replace('@Accessor("width")', '@Accessor("height")'))
