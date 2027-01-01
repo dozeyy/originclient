@@ -267,7 +267,8 @@ jobs:
   # The two portable downloads (AppImage, tar.gz) as a player on another distro runs them, in fresh containers with
   # NOTHING installed for OpenSSL: Fedora 45 has only OpenSSL 4 (libssl.so.4), which .NET 10 can't use, so the
   # launcher must load the OpenSSL 3 the downloads carry (LinuxOpenSsl.Linux.cs) and still go online (--network: TLS
-  # to Mojang, the Java 8 download); Arch has its own OpenSSL 3, which must win. The only package added is ICU: container
+  # to Mojang, the Java 8 download); Arch has only libssl.so.4 now too (it moved to OpenSSL 4), so it gets the same bundled
+  # OpenSSL 3. The only package added is ICU: container
   # base images strip it, every desktop install has it (GNOME and KDE depend on it), and .NET won't start without it.
   portable:
     name: portable (${{ matrix.image }})
@@ -281,7 +282,7 @@ jobs:
           - image: "fedora:latest"
             openssl: "bundled OpenSSL 3"
           - image: "archlinux:latest"
-            openssl: "system libssl.so.3"
+            openssl: "bundled OpenSSL 3"
     steps:
       - name: Download the packages
         uses: actions/download-artifact@v8
