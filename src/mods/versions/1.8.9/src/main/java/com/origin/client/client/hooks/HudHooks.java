@@ -90,6 +90,12 @@ public final class HudHooks {
 			com.origin.client.client.mods.MenuBlur.onFrame();
 			com.origin.client.client.mods.PerfSettings.refresh();
 			com.origin.client.client.hud.FrameWatch.onFrame(mc());
+			try {
+				com.origin.client.client.cosmetics.CapeTextures.onFrame();
+				OriginClientMod.timePassageFrame(e.renderTickTime);
+			} catch (Throwable ignored) {
+				// fail soft: a cape arrives a frame later, the sky keeps the tick's time
+			}
 			// Motion Blur's per-frame blend: it must use this frame's duration, not the tick's
 			try {
 				com.origin.client.client.mods.MotionBlur.frame(mc());
@@ -194,6 +200,8 @@ public final class HudHooks {
 				g.pose().popAll();
 				Gfx.resetColor();
 			}
+		} else {
+			OriginTabList.closed();   // its own "list not showing" spot: drops the shortened names
 		}
 	}
 

@@ -116,6 +116,13 @@ final class OriginDevWorld {
 				if (armorStep(mc, dir)) {
 					return;
 				}
+				phase = 71;
+				return;
+			}
+			if (phase == 71) {
+				if (smoothStep(mc, dir)) {
+					return;
+				}
 				phase = 30;
 				return;
 			}
@@ -251,6 +258,133 @@ final class OriginDevWorld {
 				}
 			}
 		});
+	}
+
+	// ---- the smoothness fixes that only show in a world: a full player list, markers on real screen pixels,
+	// the potion list under two pop-ups, the sky between two ticks ----
+	/** Dev shots only: the player list as if Tab were held (OriginClientMod.tickTabList). */
+	static volatile boolean showTabList = false;
+	private static final String[] SMOOTH_SHOTS = {"tablist_70", "markers", "potions_under_popups"};
+	private static int smoothStep = 0;
+	private static int smoothGuiScale;
+	private static final java.util.List<java.util.UUID> SMOOTH_FAKES = new java.util.ArrayList<java.util.UUID>();
+	private static com.origin.client.client.waypoints.Waypoints.Waypoint smoothMark;
+	private static final java.util.Map<String, Boolean> SMOOTH_ON = new java.util.HashMap<String, Boolean>();
+
+	private static void smoothOn(String mod, boolean on) {
+		if (!SMOOTH_ON.containsKey(mod)) {
+			SMOOTH_ON.put(mod, Mods.on(mod));
+		}
+		Mods.setOn(mod, on);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static java.util.Map<java.util.UUID, net.minecraft.client.network.NetworkPlayerInfo> playerInfos(Minecraft mc) {
+		return com.origin.client.client.util.Reflect.get(mc.thePlayer.sendQueue,
+				new java.util.HashMap<java.util.UUID, net.minecraft.client.network.NetworkPlayerInfo>(), "playerInfoMap", "field_147310_i");
+	}
+
+	private static boolean smoothStep(Minecraft mc, String dir) {
+		if (mc.currentScreen instanceof GuiIngameMenu) {
+			mc.displayGuiScreen(null);
+		}
+		if (smoothStep > 0 && smoothStep <= SMOOTH_SHOTS.length) {
+			OriginDevShots.grab(mc, dir, SMOOTH_SHOTS[smoothStep - 1] + "_1920x1080.png");
+		}
+		switch (smoothStep++) {
+			case 0:
+				smoothGuiScale = mc.gameSettings.guiScale;
+				mc.gameSettings.guiScale = 3;
+				for (int i = 0; i < 70; i++) {
+					java.util.UUID id = new java.util.UUID(0x4000L, 0x8000000000000000L + i);
+					net.minecraft.client.network.NetworkPlayerInfo info = new net.minecraft.client.network.NetworkPlayerInfo(
+							new com.mojang.authlib.GameProfile(id, "LongPlayerName" + i));
+					info.setDisplayName(new net.minecraft.util.ChatComponentText("\u00a76[MVP++] LongPlayerName" + i));
+					playerInfos(mc).put(id, info);
+					SMOOTH_FAKES.add(id);
+				}
+				showTabList = true;
+				break;
+			case 1:
+				showTabList = false;
+				for (java.util.UUID id : SMOOTH_FAKES) {
+					playerInfos(mc).remove(id);
+				}
+				mc.gameSettings.guiScale = 4;
+				smoothOn("directionhud", true);
+				smoothOn("waypoints", true);
+				net.minecraft.util.Vec3 look = mc.thePlayer.getLook(1f);
+				smoothMark = new com.origin.client.client.waypoints.Waypoints.Waypoint();
+				smoothMark.name = "Base";
+				smoothMark.iconColor = 0xFFFFAA00;
+				smoothMark.x = (int) Math.floor(mc.thePlayer.posX + look.xCoord * 14);
+				smoothMark.y = (int) Math.floor(mc.thePlayer.posY + 2);
+				smoothMark.z = (int) Math.floor(mc.thePlayer.posZ + look.zCoord * 14);
+				com.origin.client.client.waypoints.Waypoints.add(smoothMark);
+				break;
+			case 2:
+				com.origin.client.client.waypoints.Waypoints.remove(smoothMark);
+				smoothOn("potionhud", true);
+				asRun(mc, "effect @a minecraft:speed 60 1", "effect @a minecraft:strength 60 0");
+				com.origin.client.client.social.SocialToast.message(mc, "00000000000040008000000000000001", "Steve", "gg");
+				com.origin.client.client.social.SocialToast.invite(mc, "00000000000040008000000000000002", "Alex");
+				break;
+			default:
+				asRun(mc, "effect @a clear");
+				com.origin.client.client.social.SocialToast.clearAll();
+				skyCheck(mc);
+				for (java.util.Map.Entry<String, Boolean> e : SMOOTH_ON.entrySet()) {
+					Mods.setOn(e.getKey(), e.getValue());
+				}
+				mc.gameSettings.guiScale = smoothGuiScale;
+				return false;
+		}
+		nextAt = System.currentTimeMillis() + 2500;
+		return true;
+	}
+
+	/** Time Passage at speed 20: the sky's angle over the frames of two ticks must only ever go up. */
+	private static void skyCheck(Minecraft mc) {
+		boolean on = Mods.on("timechanger"), passage = Mods.bool("timechanger", "timePassage");
+		double speed = Mods.num("timechanger", "speed");
+		try {
+			Mods.setOn("timechanger", true);
+			Mods.set("timechanger", "timePassage", true);
+			Mods.set("timechanger", "speed", 20.0);
+			java.lang.reflect.Method tick = OriginClientMod.class.getDeclaredMethod("applyTimeChanger", Minecraft.class);
+			tick.setAccessible(true);
+			java.lang.reflect.Field self = null;
+			for (java.lang.reflect.Field f : OriginClientMod.class.getDeclaredFields()) {
+				if (f.getType() == OriginClientMod.class) {
+					self = f;
+				}
+			}
+			Object mod = null;
+			if (self != null) {
+				self.setAccessible(true);
+				mod = self.get(null);
+			}
+			StringBuilder out = new StringBuilder();
+			float last = -1;
+			boolean up = true;
+			for (int t = 0; t < 2; t++) {
+				tick.invoke(mod, mc);
+				for (int f = 0; f < 4; f++) {
+					OriginClientMod.timePassageFrame(f / 4f);
+					float a = mc.theWorld.getCelestialAngle(f / 4f);
+					up &= a > last;
+					last = a;
+					out.append(String.format(java.util.Locale.ROOT, " %.6f", a));
+				}
+			}
+			log("[dev-shots] sky angle over two ticks:" + out + (up ? " (only goes up)" : " (JUMPS BACK)"));
+		} catch (Throwable t) {
+			log("[dev-shots] sky check: " + t);
+		} finally {
+			Mods.set("timechanger", "speed", speed);
+			Mods.set("timechanger", "timePassage", passage);
+			Mods.setOn("timechanger", on);
+		}
 	}
 
 	// ---- Armor Status -> Hotbar Slots (1.21.1's armorShieldStep without what 1.8.9 doesn't have: shields, the

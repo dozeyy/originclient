@@ -1573,6 +1573,9 @@ public final class Mods {
 
 	public static void setMetaBool(String key, boolean v) {
 		ModsConfig.ensureLoaded();
+		if (new JsonPrimitive(v).equals(ModsConfig.META.get(key))) {
+			return;   // already saved: no file write
+		}
 		ModsConfig.META.put(key, new JsonPrimitive(v));
 		ModsConfig.save();
 	}
