@@ -85,7 +85,8 @@ public class OriginModMenuScreen extends Screen {
 	}
 
 	private final Screen returnTo;
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
 
 	private Tab tab = Tab.MODS;
 	private Cat cat = Cat.ALL;
@@ -437,7 +438,7 @@ public class OriginModMenuScreen extends Screen {
 		scroll += (scrollTarget - scroll) * ease;
 		pageScroll += (pageScrollTarget - pageScroll) * ease;
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += dt) / OPEN_MS));
 
 		var win = Minecraft.getInstance().getWindow();
 		float s = OriginDeck.scale(win.getWidth(), win.getHeight(), W, H);
