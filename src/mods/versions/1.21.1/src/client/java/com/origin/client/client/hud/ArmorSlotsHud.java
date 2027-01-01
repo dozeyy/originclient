@@ -54,9 +54,10 @@ public final class ArmorSlotsHud {
 	// where the strip's cells were last drawn (GUI px), until matchHotbar() uses it
 	private static boolean drawn;
 	private static double drawnX, drawnY, drawnScale;
-	// which cells of the hotbar sprite have something drawn on every pixel, worked out once per resource pack
-	private static SpriteContents solidOf;
-	private static final boolean[] SOLID = new boolean[4];
+	// per 20 x 20 cell of the hotbar sprite: how far in from its edges every pixel has something drawn on it
+	// (0 to 2), or -1 = the pack left a hole in the cell; worked out once per resource pack
+	private static SpriteContents insetOf;
+	private static final int[] INSET = new int[4];
 	/** Latched after a failure: the cells then simply show what is behind them (dev shots set it for a "before"). */
 	public static boolean matchBroken;
 
@@ -168,12 +169,13 @@ public final class ArmorSlotsHud {
 			RenderSystem.disableScissor();   // the one thing that would clip a copy; off here in vanilla too
 			main.bindWrite(false);           // read from and write to the game's picture (the HUD draws there next)
 			for (int i = 0; i < 4; i++) {
-				if (!SOLID[i]) {
+				int in = 1 + INSET[i], size = CELL - 2 * INSET[i];
+				if (in == 0) {
 					continue;   // a pack left (part of) this cell empty: a copied square would show by itself
 				}
-				double from = bar + 3 + (i + 2) * CELL, to = drawnX + (3 + i * CELL) * drawnScale;
-				copy(main, gs, from, sh - H + 3, from + 16, sh - H + 19,
-						to, drawnY + 3 * drawnScale, to + 16 * drawnScale, drawnY + 19 * drawnScale);
+				double from = bar + in + (i + 2) * CELL, to = drawnX + (in + i * CELL) * drawnScale;
+				copy(main, gs, from, sh - H + in, from + size, sh - H + in + size,
+						to, drawnY + in * drawnScale, to + size * drawnScale, drawnY + (in + size) * drawnScale);
 			}
 		} catch (Throwable t) {
 			matchBroken = true;
@@ -193,23 +195,34 @@ public final class ArmorSlotsHud {
 		return (int) Math.round(gui * gs);
 	}
 
-	/** Finds the cells whose 16 x 16 inside has no fully see-through pixel, when the hotbar's sprite changed. */
+	/** Finds how much of each cell has no fully see-through pixel, when the hotbar's sprite changed. */
 	private static void readSprite(Minecraft mc) {
 		SpriteContents c = mc.getGuiSprites().getSprite(HOTBAR).contents();
-		if (c == solidOf) {
+		if (c == insetOf) {
 			return;
 		}
 		int k = Math.max(1, c.width() / HOTBAR_W);   // a pack's sprite may be 2x, 4x, ... the size
 		for (int i = 0; i < 4; i++) {
-			boolean solid = c.width() >= HOTBAR_W && c.height() >= H;
-			for (int y = 3 * k; solid && y < 19 * k; y++) {
-				for (int x = (3 + i * CELL) * k; solid && x < (19 + i * CELL) * k; x++) {
-					solid = !c.isTransparent(0, x, y);
+			INSET[i] = -1;
+			for (int inset = 2; inset >= 0 && solid(c, k, 1 + inset + i * CELL, 1 + inset, CELL - 2 * inset); inset--) {
+				INSET[i] = inset;
+			}
+		}
+		insetOf = c;
+	}
+
+	private static boolean solid(SpriteContents c, int k, int x0, int y0, int size) {
+		if (c.width() < HOTBAR_W || c.height() < H) {
+			return false;
+		}
+		for (int y = y0 * k; y < (y0 + size) * k; y++) {
+			for (int x = x0 * k; x < (x0 + size) * k; x++) {
+				if (c.isTransparent(0, x, y)) {
+					return false;
 				}
 			}
-			SOLID[i] = solid;
 		}
-		solidOf = c;
+		return true;
 	}
 
 	public static void render(GuiGraphics g, Minecraft mc, int w, int h) {
