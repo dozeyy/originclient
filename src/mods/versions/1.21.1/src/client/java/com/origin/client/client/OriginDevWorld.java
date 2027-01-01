@@ -48,6 +48,11 @@ final class OriginDevWorld {
 		if (asSwinging && mc.player != null) {
 			mc.player.resetAttackStrengthTicker();   // holds the attack indicator on screen for its shot
 		}
+		if (asMidSwing && mc.player != null) {
+			mc.player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
+			mc.player.swinging = true;
+			mc.player.swingTime = 2;   // holds the arm half way through its swing
+		}
 		if (now < nextAt) {
 			return;
 		}
@@ -1132,7 +1137,10 @@ final class OriginDevWorld {
 		if (mc.screen instanceof PauseScreen) {
 			mc.setScreen(null);
 		}
-		if (asStep > 0) {
+		if (mc.getOverlay() != null) {
+			return true;   // resource packs are reloading: ask again in a second
+		}
+		if (asStep > 0 && asStep <= AS_SHOTS.length) {
 			grab(mc, dir, AS_SHOTS[asStep - 1] + "_1920x1080.png");
 		}
 		int step = asStep++;
@@ -1214,9 +1222,14 @@ final class OriginDevWorld {
 				wait = 1000;
 			}
 			default -> {
-				mc.level.removeEntity(asBroken.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-				mc.level.removeEntity(asFine.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-				asBroken = asFine = null;
+				if (asMatch == 0) {
+					mc.level.removeEntity(asBroken.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+					mc.level.removeEntity(asFine.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+					asBroken = asFine = null;
+				}
+				if (armorMatchStep(mc, dir)) {
+					return true;
+				}
 				featServer(mc, server -> java.util.List.of("clear @a"));
 				Mods.setOn("shieldtint", false);
 				Mods.set("armorhud", "hotbarSlots", false);
@@ -1229,6 +1242,74 @@ final class OriginDevWorld {
 		}
 		nextAt = System.currentTimeMillis() + wait;
 		return true;
+	}
+
+	/** The strip against the hotbar: {shot, ground, sword in hand, what else}. "before" = the match switched off. */
+	private static final String[][] AS_MATCH = {
+			{"grass_hand_before", "grass_block", "", "before"}, {"grass_hand", "grass_block", "", ""},
+			{"grass_sword_before", "grass_block", "sword", "before"}, {"grass_sword", "grass_block", "sword", ""},
+			{"snow_hand_before", "snow_block", "", "before"}, {"snow_hand", "snow_block", "", ""},
+			{"snow_sword_before", "snow_block", "sword", "before"}, {"snow_sword", "snow_block", "sword", ""},
+			{"snow_sword_midswing", "snow_block", "sword", "swing"}, {"snow_lefthanded", "snow_block", "sword", "left"},
+			{"snow_f5", "snow_block", "sword", "f5"}, {"snow_clear_pack", "snow_block", "", "pack"},
+			{"dark_hand_before", "deepslate", "", "before"}, {"dark_hand", "deepslate", "", ""},
+			{"dark_sword_before", "deepslate", "sword", "before"}, {"dark_sword", "deepslate", "sword", ""}};
+	private static final String CLEAR_PACK = "file/origin-dev-clear-hotbar";
+	private static int asMatch;
+	private static boolean asMidSwing;
+
+	/** One step of the colour shots: only a helmet worn, so three of the strip's cells are empty. False when done. */
+	private static boolean armorMatchStep(Minecraft mc, String dir) {
+		if (asMatch > 0) {
+			grab(mc, dir, "armorslots_match_" + AS_MATCH[asMatch - 1][0] + "_1920x1080.png");
+			if (AS_MATCH[asMatch - 1][3].equals("pack")) {
+				mc.getResourcePackRepository().removePack(CLEAR_PACK);
+				mc.reloadResourcePacks();
+			}
+		}
+		boolean end = asMatch == AS_MATCH.length;
+		String[] s = end ? new String[]{"", "grass_block", "", ""} : AS_MATCH[asMatch++];
+		com.origin.client.client.hud.ArmorSlotsHud.matchBroken = s[3].equals("before");
+		asMidSwing = s[3].equals("swing");
+		mc.options.mainHand().set(s[3].equals("left") ? net.minecraft.world.entity.HumanoidArm.LEFT
+				: net.minecraft.world.entity.HumanoidArm.RIGHT);
+		mc.options.broadcastOptions();
+		mc.options.setCameraType(s[3].equals("f5") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+				: net.minecraft.client.CameraType.FIRST_PERSON);
+		mc.player.setXRot(end ? 0f : 30f);   // flat ground behind the whole bottom row
+		oldAnimItems(mc, s[2].equals("sword"), false);
+		boolean dark = s[1].equals("deepslate");   // a closed room with no light in it
+		featServer(mc, server -> java.util.List.of(
+				"item replace entity @a armor.chest with minecraft:air", "item replace entity @a armor.legs with minecraft:air",
+				"item replace entity @a armor.feet with minecraft:air",
+				"execute at @p run fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air",
+				"execute at @p run fill ~-9 ~-1 ~-9 ~9 " + (dark ? "~6 ~9 minecraft:deepslate hollow" : "~-1 ~9 minecraft:" + s[1])));
+		if (s[3].equals("pack")) {
+			clearHotbarPack(mc);
+		}
+		nextAt = System.currentTimeMillis() + 2000;
+		return !end;
+	}
+
+	/** Switches on a pack whose hotbar has nothing at all in its first two cells: no copied square may show there. */
+	private static void clearHotbarPack(Minecraft mc) {
+		try (var img = new com.mojang.blaze3d.platform.NativeImage(182, 22, true)) {
+			for (int x = 41; x < 182; x++) {
+				for (int y = 0; y < 22; y++) {
+					img.setPixelRGBA(x, y, (x - 1) % 20 == 0 || y == 0 || y == 21 ? 0xFFFFFFFF : 0xBA201010);
+				}
+			}
+			var root = mc.getResourcePackDirectory().resolve("origin-dev-clear-hotbar");
+			var art = root.resolve("assets/minecraft/textures/gui/sprites/hud");
+			java.nio.file.Files.createDirectories(art);
+			java.nio.file.Files.writeString(root.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":34,\"description\":\"dev\"}}");
+			img.writeToFile(art.resolve("hotbar.png"));
+			mc.getResourcePackRepository().reload();
+			log("[dev-shots] clear hotbar pack on: " + mc.getResourcePackRepository().addPack(CLEAR_PACK));
+			mc.reloadResourcePacks();
+		} catch (java.io.IOException e) {
+			log("[dev-shots] clear hotbar pack failed: " + e);
+		}
 	}
 
 	private static void asGui(Minecraft mc, int scale) {

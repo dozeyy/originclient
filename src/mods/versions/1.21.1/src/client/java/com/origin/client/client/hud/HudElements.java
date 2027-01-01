@@ -1133,6 +1133,9 @@ public final class HudElements {
 			p.translate(x, y, 0);
 			p.scale((float) pos.scale, (float) pos.scale, 1f);
 			try {
+				if (e.id().equals(ArmorSlotsHud.ID)) {
+					ArmorSlotsHud.drawnAt(x, y, pos.scale, size[1]);
+				}
 				e.renderer().render(g, mc, size[0], size[1]);
 			} catch (Throwable t) {
 				// One bad element must never take the HUD down.
