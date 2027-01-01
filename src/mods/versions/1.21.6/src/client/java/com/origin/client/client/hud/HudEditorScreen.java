@@ -37,6 +37,7 @@ public class HudEditorScreen extends Screen {
 
 	private String draggingId = null;
 	private double dragOffX, dragOffY, dragX, dragY;
+	private boolean dragMoved;   // the mouse moved more than DRAG_DEADZONE since the grab
 	private double dragW, dragH; // dragged element's size, for the edge clamp
 	private String selectedId = null;
 	private String hoveredId = null;
@@ -56,6 +57,8 @@ public class HudEditorScreen extends Screen {
 	// Resize feel: cursor must move this far from the grab distance before the
 	// element starts scaling (forgiving grab), per B2.
 	private static final double RESIZE_DEADZONE = 3.0;
+	// A press that moves the mouse less than this is a click, not a drag: it must not save a spot.
+	private static final double DRAG_DEADZONE = 2.0;
 	// Snap assist: an element center within this many px of a screen center line
 	// snaps to it; dragging further than this pulls it back off (B1).
 	private static final double SNAP = 6.0;
@@ -200,6 +203,9 @@ public class HudEditorScreen extends Screen {
 			p.translate((float) x, (float) y);
 			p.scale((float) pos.scale, (float) pos.scale);
 			try {
+				if (e.id().equals(ArmorSlotsHud.ID)) {
+					ArmorSlotsHud.drawnAt(x, y, pos.scale, size[1]);
+				}
 				e.renderer().render(g, mc, size[0], size[1]);
 			} catch (Throwable ignored) {
 				// keep editing even if one element can't preview
@@ -368,7 +374,8 @@ public class HudEditorScreen extends Screen {
 				// centred axis (anchor column/row 1) HudPos keeps the element's
 				// CENTRE fixed as it scales, so the pivot there is the centre:
 				// measuring from the near edge made the box drift off the cursor.
-				resizeFixedX = pos.anchor % 3 == 1 ? x + w / 2.0 : freeLeft(pos.anchor) ? x + w : x;
+				// (A piece that grows right from the centre column pivots on its left edge.)
+				resizeFixedX = HudLayout.pivotX(e.id(), pos.anchor, x, w);
 				resizeFixedY = pos.anchor / 3 == 1 ? y + h / 2.0 : freeTop(pos.anchor) ? y + h : y;
 				resizeBaseW = size[0];
 				resizeBaseH = size[1];
@@ -386,6 +393,7 @@ public class HudEditorScreen extends Screen {
 				dragOffY = my - y;
 				dragX = x;
 				dragY = y;
+				dragMoved = false;
 				dragW = w;
 				dragH = h;
 				return true;
@@ -415,8 +423,7 @@ public class HudEditorScreen extends Screen {
 				double raw = resizeStartScale * (d / resizeGrabDist);
 				// cap so the growing edge can't leave the screen either (a centred
 				// axis grows both ways, so it gets twice the nearer side)
-				double availW = pos.anchor % 3 == 1 ? 2 * Math.min(resizeFixedX, width - resizeFixedX)
-						: freeLeft(pos.anchor) ? resizeFixedX : (width - resizeFixedX);
+				double availW = HudLayout.roomX(e.id(), pos.anchor, resizeFixedX, width);
 				double availH = pos.anchor / 3 == 1 ? 2 * Math.min(resizeFixedY, height - resizeFixedY)
 						: freeTop(pos.anchor) ? resizeFixedY : (height - resizeFixedY);
 				double maxS = Math.min(2.5, Math.min(availW / resizeBaseW, availH / resizeBaseH));
@@ -427,11 +434,22 @@ public class HudEditorScreen extends Screen {
 			return true;
 		}
 		if (draggingId != null) {
+			if (!dragMoved) {
+				double mvx = mx - dragOffX - dragX, mvy = my - dragOffY - dragY, moved = Math.hypot(mvx, mvy);
+				if (moved < DRAG_DEADZONE) {
+					return true;
+				}
+				dragMoved = true;
+				// follow from the edge of the deadzone, so the piece doesn't jump by it
+				dragOffX += mvx / moved * DRAG_DEADZONE;
+				dragOffY += mvy / moved * DRAG_DEADZONE;
+			}
 			// locked fully on-screen: the whole element AND its 4px outline stay
 			// inside the window — it hits the edge and stops, never slipping
 			// partway off. (Elements may still overlap each other freely.)
 			double maxX = Math.max(4, width - dragW - 4);
-			double maxY = Math.max(4, height - dragH - 4);
+			// (the armor strip may touch the bottom: its place is level with the hotbar)
+			double maxY = Math.max(4, height - dragH - (draggingId.equals(ArmorSlotsHud.ID) ? 0 : 4));
 			dragX = Math.max(4, Math.min(maxX, mx - dragOffX));
 			dragY = Math.max(4, Math.min(maxY, my - dragOffY));
 			// Assistive snap-to-center: if the element's center is within SNAP of a
@@ -460,7 +478,7 @@ public class HudEditorScreen extends Screen {
 		}
 		if (draggingId != null) {
 			var e = byId(draggingId);
-			if (e != null) {
+			if (e != null && dragMoved) {   // a click that didn't move it is no new spot: saving one pins a default
 				Minecraft mc = Minecraft.getInstance();
 				HudPos pos = e.pos();
 				int[] size = e.measure().apply(mc);
@@ -480,7 +498,13 @@ public class HudEditorScreen extends Screen {
 			var e = byId(target);
 			if (e != null) {
 				HudPos pos = e.pos();
-				pos.scale = Math.max(0.5, Math.min(2.5, pos.scale + sy * 0.05));
+				double maxS = 2.5;
+				int[] size = e.measure().apply(Minecraft.getInstance());
+				if (HudLayout.growsRight(target, pos.anchor) && size[0] > 0) {
+					// past the right edge it would slide left, the armor strip over the hotbar
+					maxS = Math.min(maxS, (width - pos.x(width, size[0] * pos.scale)) / size[0]);
+				}
+				pos.scale = Math.max(0.5, Math.min(maxS, pos.scale + sy * 0.05));
 				pos.save(e.id());
 				return true;
 			}
