@@ -55,7 +55,7 @@ public final class OriginTabList {
 		if (mc.player == null || mc.player.connection == null) {
 			return list;
 		}
-		list.addAll(mc.player.connection.getOnlinePlayers());
+		list.addAll(mc.player.connection.getListedOnlinePlayers());   // 1.19.3+: servers can keep a player off the list
 		list.sort(new java.util.Comparator<PlayerInfo>() {
 			@Override
 			public int compare(PlayerInfo a, PlayerInfo b) {
