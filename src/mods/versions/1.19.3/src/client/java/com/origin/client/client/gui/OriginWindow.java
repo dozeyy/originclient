@@ -49,6 +49,8 @@ public abstract class OriginWindow extends Screen {
 	protected final List<OriginDeck.Hit> hits = new ArrayList<>();
 	private final long openedAt = System.currentTimeMillis();
 	private long lastFrameNanos = 0;
+	/** This frame's length (ms, capped), for a window's own eased lists (Motion.scroll). */
+	protected double frameMs = 16.7;
 	protected float lastS = 1, lastOx = 0, lastOy = 0;
 
 	/** Body scroll (design px), eased toward {@link #scrollTarget}; max set by the window. */
@@ -94,9 +96,9 @@ public abstract class OriginWindow extends Screen {
 		}
 		long now = System.currentTimeMillis();
 		long nanos = System.nanoTime();
-		double dt = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
+		frameMs = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
 		lastFrameNanos = nanos;
-		scroll += (scrollTarget - scroll) * Math.min(1.0, dt / 60.0);
+		scroll = Motion.scroll(scroll, scrollTarget, frameMs);
 
 		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
 
@@ -236,7 +238,9 @@ public abstract class OriginWindow extends Screen {
 			tx += 22;
 		}
 		boolean empty = text == null || text.isEmpty();
-		String shown = empty ? placeholder : d.fit(text, w - (tx - x) - 16, 13, false, 0);
+		float room = w - (tx - x) - 16;
+		// Typing: keep the end you are typing in view; a field you left shows its start.
+		String shown = empty ? placeholder : focused ? OriginModMenuScreen.fitTail(d, text, room) : d.fit(text, room, 13, false, 0);
 		// The placeholder starts a caret's width in, so a focused empty field's
 		// blinking caret sits in front of it, not over its first letter ("|earch").
 		float textX = empty ? tx + 5 : tx;

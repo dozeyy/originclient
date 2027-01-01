@@ -93,7 +93,7 @@ public class QuickplayScreen extends OriginWindow {
 		float contentH = games.size() * (ROW_H + ROW_GAP) - ROW_GAP;
 		listMax = Math.max(0, contentH - (BOTTOM - TOP));
 		listScrollTarget = Math.max(0, Math.min(listMax, listScrollTarget));
-		listScroll += (listScrollTarget - listScroll) * 0.3;
+		listScroll = Motion.scroll(listScroll, listScrollTarget, frameMs);
 		listScroll = Math.max(0, Math.min(listMax, listScroll));
 
 		d.clip(BODY_X, TOP, LIST_W, BOTTOM - TOP);
