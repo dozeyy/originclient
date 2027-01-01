@@ -24,5 +24,12 @@ public class GameRendererFrameMixin {
 		com.origin.client.client.hud.FrameStats.frame(System.nanoTime());
 		// background mode flag + hitch log (hud/FrameWatch)
 		com.origin.client.client.hud.FrameWatch.onFrame(net.minecraft.client.Minecraft.getInstance());
+		// Upload a cape the loader thread finished (at most one a frame), and move Time Passage's sky
+		try {
+			com.origin.client.client.cosmetics.CapeTextures.onFrame();
+			com.origin.client.client.OriginClientMod.timePassageFrame();
+		} catch (Throwable ignored) {
+			// fail soft: a cape shows later, the sky steps once a tick
+		}
 	}
 }

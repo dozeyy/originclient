@@ -166,6 +166,9 @@ public final class MenuPlayerPreview {
 		if (cape != null) {
 			// What CosmeticCapeMixin does to a real player's skin.
 			skin = new PlayerSkin(skin.texture(), skin.textureUrl(), cape, skin.elytraTexture(), skin.model(), skin.secure());
+		} else if (CapeTextures.loading(capeId)) {
+			// still loading: no cape for a frame or two, never a flash of the account's own cape
+			skin = new PlayerSkin(skin.texture(), skin.textureUrl(), null, skin.elytraTexture(), skin.model(), skin.secure());
 		}
 		boolean capeHidden = wear != null && wear.hidesCape();   // wings / a backpack replace it
 
