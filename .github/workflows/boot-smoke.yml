@@ -208,7 +208,7 @@ jobs:
               picked.append(row)
           # A 1.16.5 covers row is a production boot (covers.py PRODUCTION), which runs on the players' Java 8.
           for row in picked:
-              if False:
+              if row["cover"] and row["version"] == "1.16.5":
                   row["run_java"] = "8"
           if not picked:
               raise SystemExit("boot-smoke: nothing to boot (modules=none and no covers)")
