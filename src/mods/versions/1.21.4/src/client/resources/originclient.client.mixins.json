@@ -15,6 +15,7 @@
 		"SpriteIconButtonMixin",
 		"SpriteIconButtonAccessor",
 		"GameRendererMixin",
+		"GameRendererPoolAccessor",
 		"PostChainPrevTargetMixin",
 		"GuiHudMixin",
 		"RealmsConnectMixin",
