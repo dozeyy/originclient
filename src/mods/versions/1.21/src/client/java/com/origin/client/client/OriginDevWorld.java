@@ -165,6 +165,25 @@ final class OriginDevWorld {
 					mc.setScreen(null);
 				}
 				grab(mc, dir, "party_world_1920x1080.png");
+				// A big server's player list: 70 players with long ranked names must stay inside the screen
+				var listed = mc.getConnection().getListedOnlinePlayers();
+				for (int i = listed.size(); i < 70; i++) {
+					var p = new net.minecraft.client.multiplayer.PlayerInfo(new com.mojang.authlib.GameProfile(
+							java.util.UUID.nameUUIDFromBytes(("dev" + i).getBytes()), "LongPlayerName" + (10 + i)), false);
+					p.setTabListDisplayName(net.minecraft.network.chat.Component.literal(i % 3 == 0 ? "[MVP++] " : "")
+							.withStyle(net.minecraft.ChatFormatting.GOLD).append(p.getProfile().getName()));
+					listed.add(p);
+				}
+				showTabList = true;
+				phase = 91;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 91) {
+				if (mc.screen instanceof PauseScreen) {
+					mc.setScreen(null);
+				}
+				grab(mc, dir, "tablist_70_1920x1080.png");
 				com.origin.client.OriginClient.LOGGER.info("[dev-shots] done — world set in {}", dir);
 				phase = 7;
 				mc.stop();
@@ -189,6 +208,8 @@ final class OriginDevWorld {
 	//   [origin-smoke] in-world: PASS      or      [origin-smoke] in-world: FAIL <reason>
 	// A throw or a missed deadline is a FAIL, never a hang. It always ends with onEnd + mc.stop().
 	static final String SMOKE_WORLD = "origin-smoke";
+	/** The world set's player-list shot holds the list open, as if the key were down. */
+	static boolean showTabList;
 	private static final long IW_LOAD_MS = 240_000, IW_QUIT_MS = 90_000;
 	private static int iw = 0;
 	private static long iwAt = 0, iwFrom = 0, iwHudFrom = -1, iwHudAt = 0;

@@ -871,7 +871,7 @@ public class OriginClientMod implements ClientModInitializer {
 		}
 		tabKeyWasDown = rawTab;
 		// Held → always visible (even solo / mod off); sticky lock only with the mod on.
-		tabListVisible = rawTab || (Mods.on("tablist") && tabStickyOn);
+		tabListVisible = rawTab || OriginDevWorld.showTabList || (Mods.on("tablist") && tabStickyOn);
 
 		// Toggle Zoom: in toggle mode the key latches instead of holding. The
 		// FOV easing itself lives in GameRendererMixin (frame-side); here we only
