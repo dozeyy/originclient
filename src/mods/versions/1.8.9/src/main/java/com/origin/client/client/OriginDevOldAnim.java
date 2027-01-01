@@ -2,17 +2,21 @@ package com.origin.client.client;
 
 import com.origin.client.client.mods.Mods;
 import com.origin.client.client.mods.OldAnimations;
+import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.play.client.C0APacketAnimation;
+import net.minecraft.network.play.server.S0BPacketAnimation;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.WorldSettings;
@@ -58,7 +62,7 @@ final class OriginDevOldAnim {
 		final Script script;
 		int lagMs, view;
 		float pitch = -15F;
-		boolean armor;
+		boolean armor, pig;
 
 		Scene(String name, boolean on, ItemStack held, int[] shots, Script script) {
 			this.name = name + (on ? "_on" : "_off");
@@ -79,6 +83,8 @@ final class OriginDevOldAnim {
 	private static long from;
 	private static String label;          // non-null = the next rendered frame is a moment of the strip
 	private static volatile int lagMs = 0;
+	private static int clicks = 0;                    // left clicks the script made in this strip
+	private static volatile int swingPackets = 0;     // arm swings the server was told about in this strip
 
 	// ---- what gets filmed ----
 
@@ -92,8 +98,18 @@ final class OriginDevOldAnim {
 	private static void attack(Minecraft mc, boolean down) {
 		KeyBinding.setKeyBindState(mc.gameSettings.keyBindAttack.getKeyCode(), down);
 		if (down) {
+			clicks++;
 			KeyBinding.onTick(mc.gameSettings.keyBindAttack.getKeyCode());
 		}
+	}
+
+	/** Use and attack each held from one tick to another. */
+	private static Script both(final int use, final int attackFrom, final int attackTo) {
+		return (mc, k) -> {
+			if (k == use) use(mc, true);
+			if (k == attackFrom) attack(mc, true);
+			if (k == attackTo) attack(mc, false);
+		};
 	}
 
 	private static int[] ticks(int... fromTo) {
@@ -145,7 +161,52 @@ final class OriginDevOldAnim {
 			add("eat_lag200", on, apple, bite, hold).lagMs = 200;
 			add("eat_lag300", on, apple, bite, hold).lagMs = 300;
 			add("eat_click_air", on, apple, ticks(6, 17), holdAndClick);
-			add("eat_hold_attack_block", on, apple, ticks(6, 20), holdBoth).pitch = 60F;
+			add("eat_hold_block", on, apple, ticks(6, 20), holdBoth).pitch = 60F;
+			if (on) {
+				// Will's rule (2027-01-01): eating swings only while left click is clicked or held
+				add("eat_no_click_at_block", on, apple, bite, hold).pitch = 60F;
+				// swings that were running, or that something else starts, without a left click in the bite
+				add("eat_after_hit_0", on, apple, ticks(3, 14), (mc, k) -> {
+					if (k == 2) {
+						attack(mc, true);
+						attack(mc, false);   // down and up between two ticks: only the queued click is left
+						use(mc, true);
+					}
+				});
+				add("eat_after_mining", on, apple, ticks(8, 19), both(9, 0, 8)).pitch = 60F;
+				add("eat_after_place", on, apple, ticks(2, 13), (mc, k) -> {
+					if (k == 0) mc.thePlayer.inventory.currentItem = 2;
+					if (k == 2 || k == 4) use(mc, true);
+					if (k == 3) {
+						use(mc, false);
+						mc.thePlayer.inventory.currentItem = 0;
+					}
+				}).pitch = 60F;
+				add("eat_after_place_held", on, apple, ticks(2, 13), (mc, k) -> {
+					if (k == 0) mc.thePlayer.inventory.currentItem = 2;
+					if (k == 2) use(mc, true);
+					if (k == 4) mc.thePlayer.inventory.currentItem = 0;
+				}).pitch = 60F;
+				add("eat_server_swing", on, apple, ticks(6, 17), (mc, k) -> {
+					if (k == 0) use(mc, true);
+					if (k == 8) server(mc, sp -> sp.playerNetServerHandler.sendPacket(new S0BPacketAnimation(sp, 0)));
+				});
+				add("eat_after_hit_1", on, apple, ticks(3, 14), both(3, 2, 3));
+				add("eat_after_hit_2", on, apple, ticks(3, 14), both(4, 2, 3));
+				add("eat_hold_air", on, apple, ticks(6, 20, 26, 35), both(0, 8, 26));
+				add("eat_hold_from_before", on, apple, ticks(1, 20), both(4, 0, 18));
+				Scene m = add("eat_hold_mob", on, apple, ticks(6, 20), both(0, 8, 24));
+				m.pitch = 32F;
+				m.pig = true;
+				add("eat_hold_second_bite", on, apple, ticks(28, 47), both(0, 20, 44));
+				add("eat_hold_lag200", on, apple, ticks(28, 47), both(0, 20, 44)).lagMs = 200;
+				add("eat_after_screen", on, apple, ticks(3, 17), (mc, k) -> {
+					if (k == 2) attack(mc, true);
+					if (k == 4) mc.displayGuiScreen(new GuiChat());   // step() closes it; the button never came up
+					if (k == 6) use(mc, true);
+				});
+				add("drink_hold_air", on, new ItemStack(Items.potionitem, 1, 8193), ticks(6, 20), both(0, 8, 24));
+			}
 			add("eat_bread", on, new ItemStack(Items.bread, 8), ticks(1, 3, 17, 17, 29, 38), hold);
 			add("drink_potion", on, new ItemStack(Items.potionitem, 1, 8193), ticks(1, 3, 17, 17, 29, 38), hold);
 			add("drink_milk", on, new ItemStack(Items.milk_bucket), ticks(1, 3, 17, 17, 29, 38), hold);
@@ -254,6 +315,8 @@ final class OriginDevOldAnim {
 		}
 		if (t == -5) {
 			lagMs = s.lagMs;
+			clicks = 0;
+			swingPackets = 0;
 			mc.thePlayer.rotationYaw = 0F;
 			mc.thePlayer.rotationPitch = s.pitch;
 			mc.gameSettings.fovSetting = s.view == 0 ? 70F : 30F;   // third person: closer to the player
@@ -315,12 +378,21 @@ final class OriginDevOldAnim {
 		server(mc, sp -> {
 			sp.mcServer.getCommandManager().executeCommand(sp.mcServer, "time set 6000");
 			sp.mcServer.getCommandManager().executeCommand(sp.mcServer, "difficulty peaceful");   // no slimes in the shot
+			sp.mcServer.getCommandManager().executeCommand(sp.mcServer, "kill @e[type=Pig]");
+			sp.mcServer.getCommandManager().executeCommand(sp.mcServer, String.format(java.util.Locale.ROOT,
+					"fill %1$d %2$d %3$d %4$d %5$d %6$d air", (int) Math.floor(sp.posX) - 3, (int) Math.floor(sp.posY),
+					(int) Math.floor(sp.posZ) - 3, (int) Math.floor(sp.posX) + 3, (int) Math.floor(sp.posY) + 3, (int) Math.floor(sp.posZ) + 3));
+			if (s.pig) {
+				sp.mcServer.getCommandManager().executeCommand(sp.mcServer, String.format(java.util.Locale.ROOT,
+						"summon Pig %.2f %.2f %.2f {NoAI:1,Silent:1}", sp.posX, sp.posY, sp.posZ + 2.0));
+			}
 			sp.clearItemInUse();
 			sp.clearActivePotions();
 			sp.inventory.clear();
 			sp.inventory.setInventorySlotContents(0, s.held.copy());
 			sp.inventory.setInventorySlotContents(20, new ItemStack(Items.arrow, 64));
 			sp.inventory.setInventorySlotContents(1, new ItemStack(Items.iron_sword));
+			sp.inventory.setInventorySlotContents(2, new ItemStack(Blocks.wool, 16));
 			if (s.armor) {
 				sp.inventory.armorInventory[3] = new ItemStack(Items.iron_helmet);
 				sp.inventory.armorInventory[2] = new ItemStack(Items.iron_chestplate);
@@ -347,6 +419,10 @@ final class OriginDevOldAnim {
 		return "using=" + p.isUsingItem() + " use=" + p.getItemInUseCount() + " swinging=" + p.isSwingInProgress
 				+ " swing=" + p.swingProgressInt + " equip=" + String.format("%.2f", equip(mc)) + " pose=" + OldAnimations.pose(p, drawn)
 				+ " held=" + inHand + " drawn=" + drawn + (drawn == inHand ? " (same stack)" : " (another stack)")
+				+ " attack=" + (mc.gameSettings.keyBindAttack.isKeyDown() ? "down" : "up") + " clicks=" + clicks
+				+ " foodSwing=" + (OldAnimations.pose(p, drawn) == OldAnimations.EAT ? String.format("%.2f", p.getSwingProgress(1F)) : "-")
+				+ " swingPackets=" + swingPackets
+				+ " over=" + (mc.objectMouseOver == null ? null : mc.objectMouseOver.typeOfHit)
 				+ " eye=" + p.getEyeHeight() + " hurt=" + p.hurtTime;
 	}
 
@@ -408,9 +484,17 @@ final class OriginDevOldAnim {
 		FRAMES.clear();
 	}
 
-	/** Every packet from the server arrives this much later, in order. */
+	/** Every packet from the server arrives this much later, in order; counts the swings sent to it. */
 	@ChannelHandler.Sharable
-	private static final class Lag extends ChannelInboundHandlerAdapter {
+	private static final class Lag extends ChannelDuplexHandler {
+		@Override
+		public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+			if (msg instanceof C0APacketAnimation) {
+				swingPackets++;
+			}
+			super.write(ctx, msg, promise);
+		}
+
 		@Override
 		public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
 			int ms = lagMs;
