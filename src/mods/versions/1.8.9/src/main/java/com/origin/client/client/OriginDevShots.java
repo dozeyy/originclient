@@ -529,6 +529,8 @@ public final class OriginDevShots {
 	private static final boolean WORLD = "world".equals(System.getenv("ORIGIN_SHOTS_SET"));
 	/** ORIGIN_SHOTS_SET=panorama: OriginDevPanorama renders one title panorama (.github/workflows/panoramas.yml). */
 	private static final boolean PANORAMA = "panorama".equals(System.getenv("ORIGIN_SHOTS_SET"));
+	/** ORIGIN_SHOTS_SET=oldanim: OriginDevOldAnim films each 1.7 animation as a strip of moments. */
+	private static final boolean OLDANIM = "oldanim".equals(System.getenv("ORIGIN_SHOTS_SET"));
 	/**
 	 * ORIGIN_SHOTS_SET=handoff: the startup hand-off film. 1.8.9 has no OriginFrameLog
 	 * to wait on, so the first resize waits out the title's startup intro instead
@@ -538,7 +540,7 @@ public final class OriginDevShots {
 	private static final boolean HANDOFF = "handoff".equals(System.getenv("ORIGIN_SHOTS_SET"));
 
 	static {
-		if (WORLD || PANORAMA) {
+		if (WORLD || PANORAMA || OLDANIM) {
 			// no screen matrix: OriginDevWorld takes over once the title is up
 		} else if ("style".equals(System.getenv("ORIGIN_SHOTS_SET"))) {
 			// Button Style / Main Menu Style: the title, the Origin windows (which must stay Origin in every
@@ -733,6 +735,10 @@ public final class OriginDevShots {
 		}
 		if (PANORAMA) {
 			OriginDevPanorama.tick(mc, DIR);
+			return;
+		}
+		if (OLDANIM) {
+			OriginDevOldAnim.tick(mc, DIR);
 			return;
 		}
 		if (now < nextAt) {
