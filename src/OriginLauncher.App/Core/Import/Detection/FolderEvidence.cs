@@ -294,8 +294,10 @@ public sealed class ModsEvidence
 public sealed record OptionsEvidence(string? McVersion, int DataVersion, DateTimeOffset ModifiedUtc)
 {
     // Mirrors Core/Sync/OptionsTxtFormat.DataVersions (the vanilla data version of each Origin-supported version,
-    // from each version's own version.json); keep the two in step. Nothing here is guessed: a DataVersion not in
-    // this table (a snapshot, an unsupported version) gives no version evidence.
+    // from each version's own version.json); keep the two in step, except 26.1.x: that class reads it
+    // from the jar Origin installed, and a folder being imported has no such jar, so the numbers stand here.
+    // Nothing here is guessed: a DataVersion not in this table (a snapshot, an unsupported version) gives no
+    // version evidence.
     private static readonly Dictionary<int, string> VersionByDataVersion = new()
     {
         [2586] = "1.16.5", [2730] = "1.17.1", [2975] = "1.18.2", [3120] = "1.19.2",
@@ -303,7 +305,7 @@ public sealed record OptionsEvidence(string? McVersion, int DataVersion, DateTim
         [3578] = "1.20.2", [3700] = "1.20.4", [3953] = "1.21", [3955] = "1.21.1",
         [4080] = "1.21.2", [4082] = "1.21.3", [4189] = "1.21.4", [4435] = "1.21.6",
         [4438] = "1.21.7", [4440] = "1.21.8", [4556] = "1.21.10", [4671] = "1.21.11",
-        [4903] = "26.2", [5023] = "26.3",
+        [4786] = "26.1", [4788] = "26.1.1", [4790] = "26.1.2", [4903] = "26.2", [5023] = "26.3",
     };
 
     public static string? VersionFor(int dataVersion) => VersionByDataVersion.GetValueOrDefault(dataVersion);

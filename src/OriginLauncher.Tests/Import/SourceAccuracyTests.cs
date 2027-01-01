@@ -762,6 +762,9 @@ public class SourceAccuracyTests : IDisposable
     [Theory]
     [InlineData("version:3955\nfov:0.5", "1.21.1")]
     [InlineData("fov:0.5\nversion:4671\n", "1.21.11")]
+    [InlineData("version:4786\n", "26.1")]
+    [InlineData("version:4788\n", "26.1.1")]
+    [InlineData("version:4790\n", "26.1.2")]
     [InlineData("version:9999\n", null)]                                    // unknown DataVersion: no evidence
     [InlineData("version:abc\n", null)]
     [InlineData("fov:0.5\n", null)]
