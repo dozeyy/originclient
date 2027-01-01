@@ -141,7 +141,7 @@ public final class MenuPlayerPreview {
 			st.showRightSleeve = mc.options.isModelPartEnabled(PlayerModelPart.RIGHT_SLEEVE);
 			// A thumbnail shows only its own item: no account cape.
 			st.showCape = mc.options.isModelPartEnabled(PlayerModelPart.CAPE) && !capeHidden
-					&& (cape != null || accountCape);
+					&& (cape != null || accountCape && !CapeTextures.loading(capeId));   // its own cape still loading: none yet
 
 			// InventoryScreen.renderEntityInInventory (x, y, 50; scale; offset; pose)
 			pose.translate(cx, cy, 50.0f);
