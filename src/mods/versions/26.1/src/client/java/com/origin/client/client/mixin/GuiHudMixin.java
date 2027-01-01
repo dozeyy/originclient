@@ -64,6 +64,8 @@ public class GuiHudMixin {
 			} catch (Throwable ignored) {
 				// never take the HUD down over the tab overlay
 			}
+		} else {
+			com.origin.client.client.hud.OriginTabList.closed();
 		}
 	}
 
