@@ -60,8 +60,12 @@ public class OldAnimationsKeysMixin {
 	@Inject(method = "startUseItem", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
 	private void originclient$beforeUse(CallbackInfo ci, @Local InteractionHand hand) {
-		originclient$usedStack = player.getItemInHand(hand);
-		originclient$usedCount = originclient$usedStack.getCount();
+		try {
+			originclient$usedStack = player.getItemInHand(hand);
+			originclient$usedCount = originclient$usedStack.getCount();
+		} catch (Throwable t) {
+			OldAnimations.fail("before a use", t);
+		}
 	}
 
 	@WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", ordinal = 1,

@@ -82,7 +82,12 @@ public final class HitColor {
 	/** 1.7 Animations' Red Armor Flash is drawing this armor piece with the player's own red hurt overlay
 	 *  (HumanoidArmorLayerMixin). Not while Hit Color is on: that repaints the overlay its own colour. */
 	public static boolean oldRedArmor() {
-		return armorHurt && !Mods.on(MOD) && OldAnimations.on("redArmor");
+		try {
+			return armorHurt && !Mods.on(MOD) && OldAnimations.on("redArmor");
+		} catch (Throwable t) {
+			OldAnimations.fail("red armor", t);
+			return false;
+		}
 	}
 
 	/** Color Armor: the armor layer's vertex colour, pulled toward the hit colour

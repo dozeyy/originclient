@@ -67,8 +67,12 @@ public class OldAnimationsHandMixin {
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void originclient$heldSlot(CallbackInfo ci) {
-		if (mainHandItem == minecraft.player.getMainHandItem()) {
-			originclient$slot = minecraft.player.getInventory().selected;
+		try {
+			if (mainHandItem == minecraft.player.getMainHandItem()) {
+				originclient$slot = minecraft.player.getInventory().selected;
+			}
+		} catch (Throwable t) {
+			OldAnimations.fail("held slot", t);
 		}
 	}
 
