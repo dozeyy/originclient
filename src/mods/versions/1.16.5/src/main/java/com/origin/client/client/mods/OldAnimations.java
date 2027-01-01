@@ -311,31 +311,34 @@ public final class OldAnimations {
 
 	/** {target class, handler method name} for every hook. Mixin keeps the handler's name as the
 	 *  suffix of the merged method ("handler$zbc000$originclient$oldHand"), so a class without
-	 *  it means the mixin silently didn't apply (defaultRequire 0). */
-	public static final String[][] HOOKS = {
-			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$oldHand"},
-			{"net.minecraft.client.renderer.ItemInHandRenderer", "originclient$noHitDip"},
-			{"net.minecraft.client.Camera", "originclient$instantSneak"},
-			{"net.minecraft.client.Minecraft", "originclient$swingWhileUsing"},
-			{"net.minecraft.client.Minecraft", "originclient$holdSwingWhileUsing"},
-			{"net.minecraft.client.renderer.entity.player.PlayerRenderer", "originclient$oldArmPose"},
-			{"net.minecraft.client.renderer.entity.layers.ItemInHandLayer", "originclient$blockTurn"},
-	};
+	 *  it means the mixin silently didn't apply (defaultRequire 0). Class literals, not names in
+	 *  strings: a player's game has intermediary class names, and only literals are remapped. */
+	public static Object[][] hooks() {
+		return new Object[][] {
+			{ItemInHandRenderer.class, "originclient$oldHand"},
+			{ItemInHandRenderer.class, "originclient$noHitDip"},
+			{net.minecraft.client.Camera.class, "originclient$instantSneak"},
+			{Minecraft.class, "originclient$swingWhileUsing"},
+			{Minecraft.class, "originclient$holdSwingWhileUsing"},
+			{net.minecraft.client.renderer.entity.player.PlayerRenderer.class, "originclient$oldArmPose"},
+			{net.minecraft.client.renderer.entity.layers.ItemInHandLayer.class, "originclient$blockTurn"},
+		};
+	}
 
 	/** Names of the hooks missing from their (already loaded) target classes; "" when all applied. */
 	public static String missingHooks() {
 		StringBuilder missing = new StringBuilder();
-		for (String[] h : HOOKS) {
+		for (Object[] h : hooks()) {
 			boolean found = false;
 			try {
-				for (java.lang.reflect.Method m : Class.forName(h[0]).getDeclaredMethods()) {
+				for (java.lang.reflect.Method m : ((Class<?>) h[0]).getDeclaredMethods()) {
 					if (m.getName().equals(h[1]) || m.getName().endsWith("$" + h[1])) {
 						found = true;
 						break;
 					}
 				}
 			} catch (Throwable ignored) {
-				// class not found counts as missing
+				// an unreadable class counts as missing
 			}
 			if (!found) {
 				missing.append(missing.length() == 0 ? "" : ", ").append(h[1]);

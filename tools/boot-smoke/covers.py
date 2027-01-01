@@ -350,6 +350,8 @@ def prepare(module_dir, mc_version, out, run_java=0, pair=None, player=None):
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "mods"))
+    # The launcher makes config/ before every launch (VersionManager.cs); FerriteCore crashes the boot without it.
+    os.makedirs(os.path.join(out, "run", "config"))
     # Same Gradle (wrapper), plugin repositories and Loom as the covering module.
     shutil.copytree(os.path.join(module_dir, "gradle"), os.path.join(out, "gradle"))
     for fn in ("gradlew", "gradlew.bat", "settings.gradle"):
