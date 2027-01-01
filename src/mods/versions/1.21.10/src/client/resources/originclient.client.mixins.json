@@ -121,7 +121,12 @@
 		"OldAnimationsKeysMixin",
 		"OldAnimationsThirdPersonMixin",
 		"OldAnimationsHandLayerMixin",
-		"OldAnimationsAvatarStateMixin"
+		"OldAnimationsAvatarStateMixin",
+		"ShieldTintStateMixin",
+		"ShieldTintResolverMixin",
+		"ShieldTintDrawMixin",
+		"ShieldTintPlayerMixin",
+		"ShieldTintSoundMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
