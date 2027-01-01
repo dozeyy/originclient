@@ -481,7 +481,7 @@ public final class OriginDevShots {
 	/** ORIGIN_SHOTS_SET=panorama: OriginDevPanorama renders the title panorama's 6 faces (panoramas.yml). */
 	private static final boolean PANORAMA = "panorama".equals(System.getenv("ORIGIN_SHOTS_SET"));
 	static {
-		if (WORLD || PANORAMA) {
+		if (WORLD || PANORAMA || OriginDevOldAnim.ENABLED) {
 			// no screen matrix: OriginDevWorld takes over once the title is up
 		} else if ("style".equals(System.getenv("ORIGIN_SHOTS_SET"))) {
 			// Button Style / Main Menu Style: the title, the Origin windows (which must stay Origin in every
@@ -773,6 +773,10 @@ public final class OriginDevShots {
 		}
 		if (PANORAMA) {
 			OriginDevPanorama.tick(mc, DIR);
+			return;
+		}
+		if (OriginDevOldAnim.ENABLED) {
+			OriginDevOldAnim.tick(mc, DIR);   // set=oldanim: 1.7 Animations, moment by moment
 			return;
 		}
 		if (now < nextAt) {
