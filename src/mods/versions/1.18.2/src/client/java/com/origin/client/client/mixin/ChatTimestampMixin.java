@@ -128,6 +128,7 @@ public abstract class ChatTimestampMixin {
 	@ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V",
 			at = @At("HEAD"), argsOnly = true)
 	private Component originclient$transform(Component message) {
+		long slideBefore = originclient$lastMessageMs;
 		originclient$lastMessageMs = Util.getMillis();
 		if (!Mods.on("chat")) {
 			// Stacking skipped: the line remembered for Stack Spam is no longer the newest one,
@@ -141,6 +142,8 @@ public abstract class ChatTimestampMixin {
 			String base = message.getString();
 			if (base.equals(originclient$lastBase) && !allMessages.isEmpty()) {
 				originclient$lastCount++;
+				// The repeat takes the old line's place and adds none: nothing to slide in.
+				originclient$lastMessageMs = slideBefore;
 				// drop the previous identical line in place; a full rescale would re-wrap
 				// every line and throw the player's scroll position back to the bottom
 				boolean dropped = false;

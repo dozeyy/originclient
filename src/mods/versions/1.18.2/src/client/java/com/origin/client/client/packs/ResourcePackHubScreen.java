@@ -984,10 +984,46 @@ public class ResourcePackHubScreen extends OriginWindow {
 		label(d, "Presets", x, y + 22);
 		float cx = x + d.textW("PRESETS", 11, true, CAPS_TRACK) + 14;
 		float saveW = buttonW(d, "Save preset", "@plus");
-		for (String name : PackHub.index().presetNames()) {
+		List<String> names = PackHub.index().presetNames();
+		float all = 0;
+		for (String name : names) {
+			all += presetW(d, name) + 6;
+		}
+		float limit = end - saveW - 8;
+		// More presets than fit: arrows on both sides page through them, so each can be used and deleted.
+		boolean paged = cx + all - 6 > limit;
+		if (paged) {
+			float room = limit - cx - 2 * PRESET_ARROW;
+			int last = names.size() - 1;   // the furthest page: the first preset from which the rest all fit
+			for (float used = presetW(d, names.get(last)); last > 0; last--) {
+				used += presetW(d, names.get(last - 1)) + 6;
+				if (used > room) {
+					break;
+				}
+			}
+			presetFirst = Math.max(0, Math.min(presetFirst, last));
+			limit -= PRESET_ARROW;
+			presetArrow(d, "@chev-left", cx, y, presetFirst > 0, () -> {
+				// one page back: as many as fit before the first one showing now
+				int first = presetFirst - 1;
+				for (float used = presetW(d, names.get(first)); first > 0; first--) {
+					used += presetW(d, names.get(first - 1)) + 6;
+					if (used > room) {
+						break;
+					}
+				}
+				presetFirst = first;
+			});
+			cx += PRESET_ARROW;
+		} else {
+			presetFirst = 0;
+		}
+		int next = presetFirst;
+		for (; next < names.size(); next++) {
+			String name = names.get(next);
 			String t = d.fit(name, 140, 12, true, 0);
-			float w = d.textW(t, 12, true, 0) + 40;
-			if (cx + w > end - saveW - 8) {
+			float w = presetW(d, name);
+			if (cx + w > limit + 0.5f) {
 				break;
 			}
 			boolean hov = d.over(cx, y + 4, w, 28);
@@ -1003,7 +1039,29 @@ public class ResourcePackHubScreen extends OriginWindow {
 			});
 			cx += w + 6;
 		}
+		if (paged) {
+			int page = next;
+			cx = limit;
+			presetArrow(d, "@chev-right", cx, y, next < names.size(), () -> presetFirst = page);
+			cx += PRESET_ARROW + 2;
+		}
 		button(d, "Save preset", "@plus", cx, y + 2, saveW, 32, Style.GHOST, true, () -> presetName = "");
+	}
+
+	private static final float PRESET_ARROW = 26;
+	/** The first preset showing when they don't all fit. */
+	private int presetFirst = 0;
+
+	private static float presetW(OriginDeck d, String name) {
+		return d.textW(d.fit(name, 140, 12, true, 0), 12, true, 0) + 40;
+	}
+
+	private void presetArrow(OriginDeck d, String icon, float x, float y, boolean enabled, Runnable action) {
+		boolean hov = enabled && d.over(x, y + 4, 20, 28);
+		d.icon(icon, x + 3, y + 11, 14, !enabled ? 0x30F1E9D2 : hov ? TEXT : DIM);
+		if (enabled) {
+			d.hit(x, y + 4, 20, 28, action);
+		}
 	}
 
 	private void savePreset() {
@@ -1013,6 +1071,7 @@ public class ResourcePackHubScreen extends OriginWindow {
 		}
 		PackHub.index().savePreset(n, new ArrayList<>(order));
 		presetName = null;
+		presetFirst = Integer.MAX_VALUE;   // show the new one (drawPresets brings it into range)
 		say("Saved preset \"" + n + "\"");
 	}
 
