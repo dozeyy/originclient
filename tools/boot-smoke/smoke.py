@@ -510,7 +510,7 @@ def _thread_dump(proc, label):
         print(f"boot-smoke: thread dump failed: {e}", flush=True)
 
 
-def _print_tail(proc, lines=150, seconds=10):
+def _print_tail(proc, lines=500, seconds=10):
     """The matched line is often only the exception's name; its message and stack are printed after it."""
     stop = threading.Timer(seconds, _kill_tree, [proc])
     stop.start()
