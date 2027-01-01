@@ -164,6 +164,11 @@ PUBLIC_IDS.update({
     "oldanimations": "client.oldanimations",
 })
 
+# Broken Shield Tint (2026-12-31), appended after every earlier cell.
+PUBLIC_IDS.update({
+    "shieldtint": "client.shieldtint",
+})
+
 # Menu chrome added by the 2026-10 mod-menu redesign (design/menu-redesign).
 # Same 24-grid + stroke as the rest of the set; drawn here because they are
 # plain UI symbols, not mod concepts, so they don't belong in the icon masters.

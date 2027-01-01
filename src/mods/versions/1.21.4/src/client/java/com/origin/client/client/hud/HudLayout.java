@@ -49,6 +49,15 @@ public final class HudLayout {
 	// row of dials grew back over the hotbar with each new cooldown.
 	private static final java.util.Set<String> GROWS_RIGHT = new java.util.HashSet<String>();
 
+	// Armor Status -> Hotbar Slots ("armorslots"): an 82 px cut of the hotbar standing on its level, 7 px right
+	// of it. Vanilla draws two things there at times; the strip starts past whichever is on.
+	private static final String ARMOR_SLOTS = "armorslots";
+	private static final double[] SLOTS_PAST_OFFHAND = {7, 122, 0, 1.0};     // left-handed offhand slot, centre +91..+120
+	private static final double[] SLOTS_PAST_INDICATOR = {7, 117, 0, 1.0};   // Hotbar attack indicator, centre +97..+115
+	// Where other pieces start while that strip stands at its default: Cooldowns above it, clear of the chat's
+	// right edge at 1366x768, and the Bed Wars resources above Cooldowns.
+	private static final Map<String, double[]> BESIDE_SLOTS = new HashMap<String, double[]>();
+
 	static {
 		// top left: one column down the edge, Armor beside Keystrokes
 		spot("fps", 0, 4, 4, 1.0);
@@ -97,6 +106,10 @@ public final class HudLayout {
 		// 3 px up from the bottom, so two dials still clear Reach / Combo / Memory at 1366x768.
 		spot("cooldowns", 7, 122, -3, 1.0);
 		GROWS_RIGHT.add("cooldowns");
+		spot(ARMOR_SLOTS, 7, 98, 0, 1.0);
+		GROWS_RIGHT.add(ARMOR_SLOTS);
+		BESIDE_SLOTS.put("cooldowns", new double[]{7, 101, -35, 1.0});
+		BESIDE_SLOTS.put("bwresources", new double[]{8, -84, -70, 1.0});
 
 		// bottom right: a right-aligned column, the two lowest rows narrow enough to clear Cooldowns
 		spot("ping", 8, -4, -55, 1.0);
@@ -148,6 +161,16 @@ public final class HudLayout {
 		return (s != null ? s : UNKNOWN).clone();
 	}
 
+	/** The armor strip's default, past what vanilla draws right of the hotbar now (read-only array). */
+	public static double[] armorSlots(boolean offhandOnRight, boolean attackIndicatorOnRight) {
+		return offhandOnRight ? SLOTS_PAST_OFFHAND : attackIndicatorOnRight ? SLOTS_PAST_INDICATOR : SPOTS.get(ARMOR_SLOTS);
+	}
+
+	/** This piece's default while the armor strip stands at its own, or null when it stays put (read-only array). */
+	public static double[] besideArmorSlots(String id) {
+		return BESIDE_SLOTS.get(id);
+	}
+
 	/** True when the table has a default spot for this piece. */
 	public static boolean has(String id) {
 		return SPOTS.containsKey(id);
@@ -186,7 +209,7 @@ public final class HudLayout {
 	/** left() for a known piece: a GROWS_RIGHT piece in the centre column keeps its left edge as it widens. */
 	public static double left(String id, int anchor, double dx, int screenW, double w) {
 		if (anchor % 3 == 1 && id != null && GROWS_RIGHT.contains(id)) {
-			return onScreen(screenW / 2.0 + dx, screenW - w);
+			return onScreen(growsFrom(id, screenW) + dx, screenW - w);
 		}
 		return left(anchor, dx, screenW, w);
 	}
@@ -195,9 +218,14 @@ public final class HudLayout {
 	 *  editor turns a drop position back into dx with it, so a dropped piece stays where it was let go. */
 	public static double baseX(String id, int col, int screenW, double w) {
 		if (col == 1 && id != null && GROWS_RIGHT.contains(id)) {
-			return screenW / 2.0;
+			return growsFrom(id, screenW);
 		}
 		return col == 0 ? 0 : col == 1 ? (screenW - w) / 2.0 : screenW - w;
+	}
+
+	// The armor strip lines up with the hotbar, which vanilla centres on a whole pixel (screenW / 2 rounded down).
+	private static double growsFrom(String id, int screenW) {
+		return id.equals(ARMOR_SLOTS) ? screenW / 2 : screenW / 2.0;
 	}
 
 	/** Top edge in GUI px of an h-tall piece at (anchor, dy) on a screenH-tall screen, kept fully on screen. */

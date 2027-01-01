@@ -22,6 +22,8 @@ import java.util.Map;
  * toast (160 x 32, top right; see UNDER_TOAST).
  * Allowed: pieces that are never on screen together (CONTEXTS), and the few listed in AUTO_SCALE_CHAT that
  * reach into the chat area at the auto GUI scale only (no free space left there; see HudLayout's plan).
+ * Everything is checked once with Armor Status in its classic look and once per spot of its Hotbar Slots look
+ * ("armorslots", which replaces "armorhud"); SLOTS_AUTO_SCALE lists the few pairs that can't both fit then.
  */
 public final class HudLayoutTests {
 	private static int failures;
@@ -90,6 +92,7 @@ public final class HudLayoutTests {
 		plan("coords", fw("XYZ: -1234 / 64 / -1234") + 2, 12, 0, 'E'); // starter: one Horizontal line
 		plan("keystrokes", 70 * 0.99, 78 * 0.99, 0, 'E');           // 70 x (64 + spacebar 10 + 4) x scale 1.1 x box 0.9
 		plan("armorhud", 19 + 34, 5 * 19, 0, 'E');                  // Vertical, durability Right: 4 armour + held item
+		plan("armorslots", 82, 32, 0, 'E');                         // 4 hotbar cells + the row of numbers (instead of armorhud)
 		plan("serveraddress", 15 + fw("Singleplayer") + 2, 13, 3, 'E');
 		plan("potionhud", 22 + fw("Fire Resistance 9:28"), 2 * 20, 0, 'E'); // two effects (the Edit HUD sample)
 		text("clock", "12:59 PM");
@@ -124,10 +127,28 @@ public final class HudLayoutTests {
 	// pieces allowed into the chat / hotbar area at the auto GUI scale only, and why: see HudLayout's plan
 	static final String[] AUTO_SCALE_CHAT = {"party", "portalcalc", "bwteammates"};
 
+	// With the Hotbar Slots look there are ~225 GUI px right of the hotbar's centre at the auto GUI scale: the
+	// strip reaches the two lowest readouts of the corner column, and the Bed Wars resources (moved up for the
+	// dials) touch the Item Counter's lower corner. All of these are opt-in mods; from 640x360 up they clear.
+	static final String[] SLOTS_AUTO_SCALE = {"armorslots+combo", "armorslots+memory", "itemcounter+bwresources"};
+
+	static boolean slotsAutoScale(String a, String b) {
+		for (String s : SLOTS_AUTO_SCALE) {
+			if (s.equals(a + "+" + b) || s.equals(b + "+" + a)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// ---- geometry ------------------------------------------------------------------------------------------
 
-	static double[] rect(Plan p, int sw, int sh) {
+	/** slots = the armor strip's spot now, or null with Armor Status in its classic look. */
+	static double[] rect(Plan p, int sw, int sh, double[] slots) {
 		double[] s = HudLayout.spot(p.id);
+		if (slots != null) {
+			s = p.id.equals("armorslots") ? slots : HudLayout.besideArmorSlots(p.id) != null ? HudLayout.besideArmorSlots(p.id) : s;
+		}
 		double w = p.w * s[3], h = p.h * s[3];
 		double x = HudLayout.left(p.id, (int) s[0], s[1], sw, w), y = HudLayout.top((int) s[0], s[2], sh, h);
 		return new double[]{x - p.m, y - p.m, x + w + p.m, y + h + p.m};
@@ -160,6 +181,14 @@ public final class HudLayoutTests {
 	}
 
 	static void layout(int sw, int sh, boolean autoScale) {
+		layout(sw, sh, autoScale, null, 0, 0);
+		// the strip's three spots, each against what vanilla draws beside the hotbar then (centre + from..to)
+		layout(sw, sh, autoScale, HudLayout.armorSlots(false, false), 91, 93);
+		layout(sw, sh, autoScale, HudLayout.armorSlots(false, true), 97, 115);
+		layout(sw, sh, autoScale, HudLayout.armorSlots(true, false), 91, 120);
+	}
+
+	static void layout(int sw, int sh, boolean autoScale, double[] slots, int from, int to) {
 		Map<String, double[]> zones = new LinkedHashMap<String, double[]>();
 		zones.put("chat", new double[]{0, sh - 130, 328, sh - 40});
 		zones.put("hotbar", new double[]{sw / 2.0 - 91 - 29, sh - 59, sw / 2.0 + 91 + 2, sh});
@@ -168,20 +197,20 @@ public final class HudLayoutTests {
 		zones.put("toast", new double[]{sw - 160, 0, sw, 32});   // one vanilla toast (advancement, recipe, tutorial)
 		List<Plan> ps = new ArrayList<Plan>();
 		for (Plan p : PLAN.values()) {
-			if (p.context != 'T') {
+			if (p.context != 'T' && !p.id.equals(slots == null ? "armorslots" : "armorhud")) {
 				ps.add(p);
 			}
 		}
-		String at = sw + "x" + sh;
+		String at = sw + "x" + sh + (slots == null ? "" : " armor strip at " + (int) slots[1]);
 		for (int i = 0; i < ps.size(); i++) {
 			Plan a = ps.get(i);
-			double[] ra = rect(a, sw, sh);   // left/top keep every box on screen, so only overlaps can fail
+			double[] ra = rect(a, sw, sh, slots);   // left/top keep every box on screen, so only overlaps can fail
 			for (int j = i + 1; j < ps.size(); j++) {
 				Plan b = ps.get(j);
-				if (neverTogether(a.context, b.context)) {
+				if (neverTogether(a.context, b.context) || (slots != null && autoScale && slotsAutoScale(a.id, b.id))) {
 					continue;
 				}
-				double[] rb = rect(b, sw, sh);
+				double[] rb = rect(b, sw, sh, slots);
 				if (hit(ra, rb)) {
 					fail(at + " " + a.id + " " + box(ra) + " overlaps " + b.id + " " + box(rb));
 				}
@@ -193,7 +222,11 @@ public final class HudLayoutTests {
 				if (z.getKey().equals("toast") && UNDER_TOAST.contains(a.id)) {
 					continue;
 				}
-				if (hit(ra, z.getValue())) {
+				double[] zone = z.getValue();
+				if (a.id.equals("armorslots") && z.getKey().startsWith("offhand")) {
+					zone = new double[]{sw / 2 + from, zone[1], sw / 2 + to, zone[3]};
+				}
+				if (hit(ra, zone)) {
 					fail(at + " " + a.id + " " + box(ra) + " sits on the " + z.getKey());
 				}
 			}
@@ -257,6 +290,18 @@ public final class HudLayoutTests {
 		num("cooldowns: baseX is the screen centre", 455 / 2.0, HudLayout.baseX("cooldowns", 1, 455, 48));
 		num("other pieces: baseX centres the box", (455 - 48) / 2.0, HudLayout.baseX("clock", 1, 455, 48));
 		double[] cdNew = {cd[0], cd[1], cd[2], cd[3], 0};
+		// Armor's hotbar slots: whole pixels beside the hotbar at any width, and a player's own spot wins over
+		// every default that depends on what else is showing
+		num("armorslots: lines up with the hotbar at an odd width", 227 + 98, HudLayout.left("armorslots", 7, 98, 455, 82));
+		num("armorslots: on the hotbar's level", 256 - 32, HudLayout.top(7, HudLayout.spot("armorslots")[2], 256, 32));
+		num("armorslots: a narrow screen keeps it on screen", 320 - 82, HudLayout.left("armorslots", 7, 98, 320, 82));
+		num("armorslots: drop -> dx -> same x", 300, HudLayout.left("armorslots", 7, 300 - HudLayout.baseX("armorslots", 1, 455, 82), 455, 82));
+		double[] own = {7, 130, -3, 1.0, 0};
+		eq("cooldowns: the player's spot wins beside the armor strip", own, HudLayout.resolve("cooldowns", own, HudLayout.besideArmorSlots("cooldowns")));
+		eq("armorslots: the player's spot wins", own, HudLayout.resolve("armorslots", own, HudLayout.armorSlots(true, false)));
+		if (HudLayout.besideArmorSlots("fps") != null || HudLayout.besideArmorSlots("armorslots") != null) {
+			fail("only the listed pieces move for the armor strip");
+		}
 		eq("cooldowns: the old right-of-hotbar default moves", cdNew, HudLayout.resolve("cooldowns", new double[]{7, 119, -4, 1.0, 0}, cd));
 	}
 
@@ -284,7 +329,7 @@ public final class HudLayoutTests {
 
 	static void toastBand() {
 		Plan potions = PLAN.get("potionhud");
-		double[] r = rect(potions, 455, 256);   // the default spot at 1366x768
+		double[] r = rect(potions, 455, 256, null);   // the default spot at 1366x768
 		double x = r[0], y = r[1], w = r[2] - r[0];
 		num("no toasts: potions stay", y, ToastBand.below(x, y, w, 455, 0));
 		num("one toast (the slot HudLayout keeps free): potions stay", y, ToastBand.below(x, y, w, 455, 1));

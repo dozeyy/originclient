@@ -1,0 +1,159 @@
+package com.origin.client.client.hud;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.origin.client.client.mods.Mods;
+import com.origin.client.client.mods.ModsConfigAccess;
+import net.minecraft.client.AttackIndicatorStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Armor Status -> Hotbar Slots (Will, 2026-12-31): the four worn pieces in a 4-cell cut of the game's own
+ * hotbar, standing beside it, each piece's durability above its cell in the colour of its durability bar.
+ *
+ * A HUD piece of its own ("armorslots", owned by the armorhud mod), so this look and the classic one each
+ * keep their own saved spot: the one that is switched off measures 0x0, which hides it in the game, in
+ * Edit HUD and in the Mod Menu preview.
+ *
+ * The strip is cut from the hud/hotbar sprite, so a resource pack that restyles the hotbar restyles it too.
+ * All four cells show while any piece is worn (a missing piece leaves its cell empty), so pieces never shift.
+ */
+public final class ArmorSlotsHud {
+	public static final String ID = "armorslots";
+	private static final String MOD = "armorhud";
+
+	private static final ResourceLocation HOTBAR = ResourceLocation.withDefaultNamespace("hud/hotbar");
+	private static final int HOTBAR_W = 182, H = 22;   // the whole sprite
+	private static final int CELL = 20;                // one slot's pitch; its item sits 3 px in and 3 px down
+	private static final int W = 4 * CELL + 2;         // four cells + the 2 px the sprite ends with
+	private static final int NUMBERS = 10;             // the row of numbers above the strip
+
+	// The measured box is exactly what is drawn. Shared arrays: callers only read them.
+	private static final int[] NOTHING = {0, 0}, SLOTS = {W, H}, SLOTS_AND_NUMBERS = {W, NUMBERS + H};
+
+	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+	private static final ItemStack[] STACKS = new ItemStack[4];   // refilled per call: nothing allocated per frame
+	private static ItemStack[] sample;
+
+	// each cell's number, rebuilt only when its piece wears down or the option changes
+	private static final String[] TEXT = new String[4];
+	private static final long[] TEXT_OF = {-1, -1, -1, -1};
+
+	private ArmorSlotsHud() {
+	}
+
+	/** True when Armor Status uses this look (the classic piece then stays hidden). */
+	public static boolean on() {
+		return Mods.bool(MOD, "hotbarSlots");
+	}
+
+	/** Helmet to boots, or null when there is nothing to show (no armor worn; Edit HUD shows a sample set). */
+	private static ItemStack[] pieces(Minecraft mc) {
+		boolean any = false;
+		if (mc.player != null) {
+			for (int i = 0; i < 4; i++) {
+				STACKS[i] = mc.player.getItemBySlot(WORN[i]);
+				any |= !STACKS[i].isEmpty();
+			}
+		}
+		if (any) {
+			return STACKS;
+		}
+		if (!HudElements.editorPreview) {
+			return null;
+		}
+		if (sample == null) {
+			sample = new ItemStack[]{new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE),
+					new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_BOOTS)};
+		}
+		return sample;
+	}
+
+	public static int[] size(Minecraft mc) {
+		if (!on() || pieces(mc) == null) {
+			return NOTHING;
+		}
+		return Mods.mode(MOD, "durabilityPos").equals("Hidden") ? SLOTS : SLOTS_AND_NUMBERS;
+	}
+
+	/**
+	 * Where a piece starts while this look is in use, or null for its usual default: the strip itself (right
+	 * of whatever vanilla draws beside the hotbar right now), and the pieces that step out of its way while it
+	 * stands at that default. A spot the player chose always wins (HudPos.load reads it first).
+	 */
+	static double[] defaultSpot(String id) {
+		Minecraft mc = Minecraft.getInstance();
+		if (id.equals(ID)) {
+			if (mc.player == null) {
+				return null;
+			}
+			boolean leftHanded = mc.player.getMainArm() == HumanoidArm.LEFT;
+			return HudLayout.armorSlots(leftHanded && !mc.player.getOffhandItem().isEmpty(),
+					!leftHanded && mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR);
+		}
+		double[] aside = HudLayout.besideArmorSlots(id);
+		return aside != null && Mods.on(MOD) && on() && pieces(mc) != null && ModsConfigAccess.hud(ID) == null ? aside : null;
+	}
+
+	public static void render(GuiGraphics g, Minecraft mc, int w, int h) {
+		ItemStack[] pieces = on() ? pieces(mc) : null;
+		if (pieces == null) {
+			return;
+		}
+		int top = h - H;   // 0 when the numbers are hidden
+		RenderSystem.enableBlend();   // the cells are see-through, like the hotbar's
+		g.blitSprite(HOTBAR, HOTBAR_W, H, 0, 0, 0, top, 4 * CELL, H);
+		g.blitSprite(HOTBAR, HOTBAR_W, H, HOTBAR_W - 2, 0, 4 * CELL, top, 2, H);
+		RenderSystem.disableBlend();
+		for (int i = 0; i < 4; i++) {
+			if (!pieces[i].isEmpty()) {
+				g.renderItem(pieces[i], 3 + i * CELL, top + 3);
+				g.renderItemDecorations(mc.font, pieces[i], 3 + i * CELL, top + 3);   // the durability bar
+			}
+		}
+		if (top > 0) {
+			numbers(g, mc, pieces);
+		}
+	}
+
+	private static void numbers(GuiGraphics g, Minecraft mc, ItemStack[] pieces) {
+		boolean percent = Mods.mode(MOD, "damageDisplay").equals("Percent");
+		boolean shadow = Mods.bool(MOD, "textShadow");
+		int widest = 1;
+		for (int i = 0; i < 4; i++) {
+			if (pieces[i].isDamageableItem()) {
+				widest = Math.max(widest, mc.font.width(text(i, pieces[i], percent)));
+			}
+		}
+		// "100%" and 4-digit numbers are wider than a cell: the whole row shrinks so neighbours never touch
+		float s = Math.min(1f, CELL / (float) widest);
+		var p = g.pose();
+		for (int i = 0; i < 4; i++) {
+			if (!pieces[i].isDamageableItem()) {
+				continue;
+			}
+			String t = text(i, pieces[i], percent);
+			p.pushPose();
+			p.translate(11 + i * CELL - mc.font.width(t) * s / 2f, NUMBERS - 9 * s, 0);
+			p.scale(s, s, 1f);
+			g.drawString(mc.font, t, 0, 0, 0xFF000000 | pieces[i].getBarColor(), shadow);
+			p.popPose();
+		}
+	}
+
+	private static String text(int i, ItemStack stack, boolean percent) {
+		int max = stack.getMaxDamage(), left = max - stack.getDamageValue();
+		int shown = percent ? (int) Math.round(left * 100.0 / max) : left;
+		long of = (long) shown << 1 | (percent ? 1 : 0);
+		if (TEXT_OF[i] != of) {
+			TEXT_OF[i] = of;
+			TEXT[i] = percent ? shown + "%" : String.valueOf(shown);
+		}
+		return TEXT[i];
+	}
+}

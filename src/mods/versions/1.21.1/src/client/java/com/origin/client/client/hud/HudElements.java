@@ -60,7 +60,9 @@ public final class HudElements {
 		}
 
 		public HudPos pos() {
-			return HudPos.load(id, new HudPos(defaults.anchor, defaults.dx, defaults.dy, defaults.scale));
+			double[] d = ArmorSlotsHud.defaultSpot(id);   // pieces beside the hotbar make room for each other
+			return HudPos.load(id, d != null ? new HudPos((int) d[0], d[1], d[2], d[3])
+					: new HudPos(defaults.anchor, defaults.dx, defaults.dy, defaults.scale));
 		}
 	}
 
@@ -493,6 +495,9 @@ public final class HudElements {
 
 		// ---- Armor Status ----
 		add("armorhud", "armorhud", "Armor", HudPos.ofDefault("armorhud"), mc -> {
+			if (ArmorSlotsHud.on()) {
+				return new int[]{0, 0};   // the other look is in use (next piece)
+			}
 			var items = armorItems(mc);
 			int n = Math.max(1, items.size());
 			boolean vertical = Mods.mode("armorhud", "listMode").equals("Vertical");
@@ -504,6 +509,9 @@ public final class HudElements {
 			}
 			return vertical ? new int[]{19 + (dur ? 34 : 0), n * 19} : new int[]{n * 19, 17 + (dur ? 10 : 0)};
 		}, HudElements::renderArmor);
+		// Armor Status -> Hotbar Slots: the same mod's other look, with its own saved spot
+		add(ArmorSlotsHud.ID, "armorhud", "Armor", HudPos.ofDefault("armorslots"),
+				ArmorSlotsHud::size, ArmorSlotsHud::render);
 
 		// ---- Server Address ----
 		add("serveraddress", "serveraddress", "Server IP", HudPos.ofDefault("serveraddress"), mc -> {
@@ -743,7 +751,7 @@ public final class HudElements {
 	// ---- armor ----
 
 	private static void renderArmor(GuiGraphics g, Minecraft mc, int w, int h) {
-		if (mc.player == null) {
+		if (mc.player == null || ArmorSlotsHud.on()) {
 			return;
 		}
 		List<ItemStack> items = armorItems(mc);
@@ -877,7 +885,7 @@ public final class HudElements {
 	}
 
 	public static void drawBacking(net.minecraft.client.gui.GuiGraphics g, int x, int y, int w, int h, double bg) {
-		if (bg <= 0.01) {
+		if (bg <= 0.01 || w <= 0 || h <= 0) {   // 0x0 = a hidden piece: no backing either
 			return;
 		}
 		int a = (int) (bg * 255);

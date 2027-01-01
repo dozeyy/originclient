@@ -19,7 +19,8 @@ import java.io.File;
  * World" -- by pressing the buttons by their translated label (the same keys
  * on every version), waits for the world to draw, then captures it with Color
  * Saturation off and on, then the in-world features (DevFeatureShots: every HUD
- * readout, Hitbox, Rain and Snow, Nametags in F5), then your player in third person wearing head, face
+ * readout, Hitbox, Rain and Snow, Nametags in F5), Armor Status' hotbar slots and
+ * Broken Shield Tint (armorShieldStep), then your player in third person wearing head, face
  * and back items from every side (with and without the skin's outer layer:
  * the cosmetics fit over it), the pause menu, the Cosmetics window and a demo
  * party (Party HUD, markers, a ping), and quits. With a shader pack active it
@@ -43,6 +44,9 @@ final class OriginDevWorld {
 			// Half-Rate Shadows "moving camera" window: slide sideways 0.1 block every client tick, height fixed.
 			mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 			mc.player.setPos(mc.player.getX() + hrDx, hrY, mc.player.getZ() + hrDz);
+		}
+		if (asSwinging && mc.player != null) {
+			mc.player.resetAttackStrengthTicker();   // holds the attack indicator on screen for its shot
 		}
 		if (now < nextAt) {
 			return;
@@ -110,11 +114,18 @@ final class OriginDevWorld {
 					return;
 				}
 				// With a shader pack on (dev-shots shaderpack=true), measure the shader speed-ups first.
-				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 30;
+				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 70;
 				return;
 			}
 			if (phase >= 40 && phase < 70) {
 				if (phase < 45 ? shadowLimitStep(mc, dir) : smartTerrainStep(mc, dir)) {
+					return;
+				}
+				phase = 70;
+				return;
+			}
+			if (phase == 70) {
+				if (armorShieldStep(mc, dir)) {
 					return;
 				}
 				phase = 30;
@@ -1102,6 +1113,161 @@ final class OriginDevWorld {
 				server.getCommands().performPrefixedCommand(src, c);
 			}
 		});
+	}
+
+	// ---- Armor Status -> Hotbar Slots, and Broken Shield Tint ----
+	/** Each shot's name; armorShieldStep sets a shot up, waits, then grabs it on its next call. */
+	private static final String[] AS_SHOTS = {"armorslots_gui4", "armorslots_gui2", "armorslots_cooldowns",
+			"armorslots_indicator", "armorslots_lefthanded", "armorslots_one_missing_percent", "armorslots_edit_hud",
+			"armorslots_page", "shieldtint_page", "shieldtint_own_first_person", "shieldtint_own_f5",
+			"shieldtint_own_back_to_normal", "shieldtint_others", "shieldtint_others_raised_again"};
+	private static int asStep = 0;
+	private static boolean asSwinging;
+	private static int asGuiScale;
+	private static boolean asArmorOn, asLimit;
+	private static AsPlayer asBroken, asFine;
+
+	/** One step of these shots; false once every one is taken and everything they changed is put back. */
+	private static boolean armorShieldStep(Minecraft mc, String dir) {
+		if (mc.screen instanceof PauseScreen) {
+			mc.setScreen(null);
+		}
+		if (asStep > 0) {
+			grab(mc, dir, AS_SHOTS[asStep - 1] + "_1920x1080.png");
+		}
+		int step = asStep++;
+		long wait = 2500;
+		var cooldowns = mc.player.getCooldowns();
+		switch (step) {
+			case 0 -> {
+				asGuiScale = mc.options.guiScale().get();
+				asArmorOn = Mods.on("armorhud");
+				asLimit = Mods.bool(Mods.PERFORMANCE_ID, "limitUnfocusedFps");
+				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", false);   // no focused window on Xvfb: the HUD would skip itself
+				Mods.setOn("armorhud", true);
+				Mods.set("armorhud", "hotbarSlots", true);
+				Mods.setOn("shieldtint", true);
+				featServer(mc, server -> java.util.List.of(
+						"item replace entity @a armor.head with minecraft:diamond_helmet[minecraft:damage=70]",
+						"item replace entity @a armor.chest with minecraft:diamond_chestplate[minecraft:damage=150]",
+						"item replace entity @a armor.legs with minecraft:diamond_leggings[minecraft:damage=330]",
+						"item replace entity @a armor.feet with minecraft:diamond_boots[minecraft:damage=390]"));
+				asGui(mc, 4);
+			}
+			case 1 -> asGui(mc, 2);
+			case 2 -> {
+				asGui(mc, 4);
+				cooldowns.addCooldown(net.minecraft.world.item.Items.ENDER_PEARL, 400);
+				cooldowns.addCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT, 300);
+			}
+			case 3 -> {
+				mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.HOTBAR);
+				asSwinging = true;
+			}
+			case 4 -> {
+				asSwinging = false;
+				mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.CROSSHAIR);
+				mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.LEFT);
+				mc.options.broadcastOptions();
+				oldAnimItems(mc, true, true);
+			}
+			case 5 -> {
+				mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.RIGHT);
+				mc.options.broadcastOptions();
+				oldAnimItems(mc, false, false);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.ENDER_PEARL);
+				cooldowns.removeCooldown(net.minecraft.world.item.Items.CHORUS_FRUIT);
+				Mods.set("armorhud", "damageDisplay", "Percent");
+				featServer(mc, server -> java.util.List.of("item replace entity @a armor.chest with minecraft:air",
+						"item replace entity @a armor.head with minecraft:diamond_helmet"));   // unworn: 100%, no bar
+			}
+			case 6 -> {
+				Mods.set("armorhud", "damageDisplay", "Value");
+				mc.setScreen(new com.origin.client.client.hud.HudEditorScreen());
+			}
+			case 7 -> mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "armorhud"));
+			case 8 -> mc.setScreen(new com.origin.client.client.gui.OriginModMenuScreen(null, "shieldtint"));
+			case 9 -> {
+				mc.setScreen(null);
+				featServer(mc, server -> java.util.List.of("item replace entity @a weapon.mainhand with minecraft:shield",
+						"item replace entity @a weapon.offhand with minecraft:shield[minecraft:base_color=\"blue\","
+								+ "minecraft:banner_patterns=[{pattern:\"minecraft:creeper\",color:\"white\"}]]"));
+				asBreakOwn(mc);
+			}
+			case 10 -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+				asBreakOwn(mc);
+			}
+			case 11 -> wait = 9000;   // longer than the 100 ticks a shield is out for
+			case 12 -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				oldAnimItems(mc, false, false);
+				asBroken = asPlayer(mc, -7101, "Knocked", -1.2);
+				asFine = asPlayer(mc, -7102, "Blocking", 1.2);
+				asBroken.handleEntityEvent((byte) 30);
+			}
+			case 13 -> {
+				// past the settle time by now: a raised shield means it works again
+				asBroken.raise();
+				log("[dev-shots] raised again " + asBroken.tickCount + " ticks in, using " + asBroken.isUsingItem());
+				wait = 1000;
+			}
+			default -> {
+				mc.level.removeEntity(asBroken.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+				mc.level.removeEntity(asFine.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+				asBroken = asFine = null;
+				featServer(mc, server -> java.util.List.of("clear @a"));
+				Mods.setOn("shieldtint", false);
+				Mods.set("armorhud", "hotbarSlots", false);
+				Mods.setOn("armorhud", asArmorOn);
+				Mods.set(Mods.PERFORMANCE_ID, "limitUnfocusedFps", asLimit);
+				asGui(mc, asGuiScale);
+				log("[dev-shots] armor slots + shield tint shots done");
+				return false;
+			}
+		}
+		nextAt = System.currentTimeMillis() + wait;
+		return true;
+	}
+
+	private static void asGui(Minecraft mc, int scale) {
+		mc.options.guiScale().set(scale);
+		mc.resizeDisplay();
+	}
+
+	/** Breaks the real player's shield the way an axe hit does, on the server. */
+	private static void asBreakOwn(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		java.util.UUID id = mc.player.getUUID();
+		server.execute(() -> server.getPlayerList().getPlayer(id).disableShield());
+	}
+
+	private static final class AsPlayer extends net.minecraft.client.player.RemotePlayer {
+		AsPlayer(net.minecraft.client.multiplayer.ClientLevel level, com.mojang.authlib.GameProfile profile) {
+			super(level, profile);
+		}
+
+		/** The synced "using an item" flag, as the server sends it when a player raises a shield. */
+		void raise() {
+			setLivingEntityFlag(1, true);
+		}
+	}
+
+	/** Another player, client side only, 3 blocks ahead and turned to the camera, a shield in the main hand. */
+	private static AsPlayer asPlayer(Minecraft mc, int entityId, String name, double side) {
+		var p = new AsPlayer(mc.level,
+				new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
+		double yaw = Math.toRadians(mc.player.getYRot());
+		double fx = -Math.sin(yaw), fz = Math.cos(yaw);
+		float face = mc.player.getYRot() + 180f;
+		p.setId(entityId);
+		p.moveTo(mc.player.getX() + fx * 3 - fz * side, mc.player.getY(), mc.player.getZ() + fz * 3 + fx * side, face, 0f);
+		p.setYHeadRot(face);
+		p.setYBodyRot(face);
+		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
+		mc.level.addEntity(p);
+		return p;
 	}
 
 	// ---- cosmetics on your own player, orbited by the freelook camera (toggle mode keeps it latched) ----
