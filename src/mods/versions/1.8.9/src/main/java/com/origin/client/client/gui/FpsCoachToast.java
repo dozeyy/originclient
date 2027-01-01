@@ -39,6 +39,16 @@ public final class FpsCoachToast {
 		shownAt = shownAt >= 0 && now - shownAt < SHOW_MS ? now - SLIDE_MS : now;
 	}
 
+	/** How far the card reaches: its height with its margin, 0 when it isn't showing. */
+	public static int height() {
+		return shownAt < 0 ? 0 : MARGIN + H;
+	}
+
+	/** How much of the right edge the card takes, margin included. */
+	public static int width() {
+		return W + MARGIN;
+	}
+
 	/** End of every frame: draws the card while it's showing. */
 	public static void render() {
 		if (shownAt < 0) {

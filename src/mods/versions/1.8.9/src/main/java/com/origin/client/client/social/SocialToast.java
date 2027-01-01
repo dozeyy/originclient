@@ -144,6 +144,26 @@ public final class SocialToast {
 		return Math.min(TOASTS.size(), MAX_VISIBLE) * H;
 	}
 
+	/**
+	 * The top the Potion HUD is drawn at so this column never covers it (1.21.1's ToastBand.below):
+	 * under the lowest pop-up when the piece reaches into the column and starts higher, else y unchanged.
+	 * The piece's own spot leaves room for the achievement pop-up only; two friend pop-ups, or one and
+	 * the FPS Coach card, would sit on top of it.
+	 */
+	public static double below(Minecraft mc, double x, double y, double w, int sw) {
+		int bottom = columnTop(mc), wide = bottom > 0 ? 160 : 0;
+		if (!TOASTS.isEmpty()) {
+			bottom += stackHeight();
+			wide = W;
+		}
+		int coach = com.origin.client.client.gui.FpsCoachToast.height();
+		if (coach > 0) {
+			bottom += coach;
+			wide = Math.max(wide, com.origin.client.client.gui.FpsCoachToast.width());
+		}
+		return bottom <= 0 || x + w <= sw - wide || y >= bottom ? y : bottom + 4;
+	}
+
 	// ---- drawing (SocialHooks, end of every render tick) ----
 
 	/** Draws the stack in GUI px over everything. Client thread; fail-soft. */

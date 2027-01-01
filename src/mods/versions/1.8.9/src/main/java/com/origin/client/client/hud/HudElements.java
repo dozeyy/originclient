@@ -1122,6 +1122,7 @@ public final class HudElements {
 			int[] size = e.measure().apply(mc);
 			double w = size[0] * pos.scale, h = size[1] * pos.scale;
 			double x = pos.x(g.guiWidth(), w), y = pos.y(g.guiHeight(), h);
+			y = com.origin.client.client.social.SocialToast.below(mc, x, y, w, g.guiWidth());   // the same spot as renderAll
 			Pose p = g.pose();
 			int depth = p.depth();
 			p.pushPose();
@@ -1225,6 +1226,9 @@ public final class HudElements {
 	/** renderAll passes that got past the skips (the in-world smoke step waits for real HUD frames). Render thread only. */
 	public static long passes;
 
+	/** The scale of the piece being drawn, for the ones that place things on real screen pixels. */
+	static double drawScale = 1;
+
 	/** Main in-game dispatcher: draws every enabled element at its anchored,
 	 *  scaled position. Skipped entirely while the HUD editor is open (the
 	 *  editor draws its own draggable versions), with the HUD hidden (F1), and while
@@ -1268,6 +1272,10 @@ public final class HudElements {
 			}
 			double w = size[0] * pos.scale, h = size[1] * pos.scale;
 			double x = pos.x(sw, w), y = pos.y(sh, h);
+			if (e.id().equals("potionhud")) {
+				y = com.origin.client.client.social.SocialToast.below(mc, x, y, w, sw);   // step below any pop-ups showing
+			}
+			drawScale = pos.scale;
 			if (com.origin.client.client.BenchProf.ON) {
 				com.origin.client.client.BenchProf.begin(com.origin.client.client.BenchProf.S_HUD_BACKING);
 			}
