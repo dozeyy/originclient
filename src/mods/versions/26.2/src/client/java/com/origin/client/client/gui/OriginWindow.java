@@ -55,8 +55,11 @@ public abstract class OriginWindow extends Screen {
 
 	protected final Screen returnTo;
 	protected final List<OriginDeck.Hit> hits = new ArrayList<>();
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
 	private long lastFrameNanos = 0;
+	/** This frame's length (ms, capped), for a window's own eased lists (Motion.scroll). */
+	protected double frameMs = 16.7;
 	protected float lastS = 1, lastOx = 0, lastOy = 0;
 
 	/** Body scroll (design px), eased toward {@link #scrollTarget}; max set by the window. */
@@ -95,13 +98,12 @@ public abstract class OriginWindow extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		// NO backdrop here: renderBackground below already ran for this frame.
-		long now = System.currentTimeMillis();
 		long nanos = System.nanoTime();
-		double dt = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
+		frameMs = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
 		lastFrameNanos = nanos;
-		scroll += (scrollTarget - scroll) * Math.min(1.0, dt / 60.0);
+		scroll = Motion.scroll(scroll, scrollTarget, frameMs);
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += frameMs) / OPEN_MS));
 
 		var win = Minecraft.getInstance().getWindow();
 		float s = OriginDeck.scale(win.getWidth(), win.getHeight(), W, H);
@@ -245,7 +247,9 @@ public abstract class OriginWindow extends Screen {
 			tx += 22;
 		}
 		boolean empty = text == null || text.isEmpty();
-		String shown = empty ? placeholder : d.fit(text, w - (tx - x) - 16, 13, false, 0);
+		float room = w - (tx - x) - 16;
+		// Typing: keep the end you are typing in view; a field you left shows its start.
+		String shown = empty ? placeholder : focused ? OriginModMenuScreen.fitTail(d, text, room) : d.fit(text, room, 13, false, 0);
 		// The placeholder starts just after the caret, like vanilla EditBox hint
 		// text: drawn at the caret's x, the blinking caret covered its first letter.
 		float sx = empty ? tx + 4 : tx;

@@ -70,8 +70,17 @@ public final class ColorGrade {
 				0, 0, 0, 0, main.width, main.height);
 	}
 	private static boolean broken = false;
+	private static final int NEUTRAL = pack(1f, 1f, 1f);
+	private static int amounts = NEUTRAL;
+
+	/** The grade on the world in the frame being put together, packed for {@link OriginShaders#grade()} (the armor
+	 *  slots draw a piece of the world again and must match it). */
+	public static int amounts() {
+		return amounts;
+	}
 
 	public static void process(GuiGraphicsExtractor guiGraphics) {
+		amounts = NEUTRAL;
 		if (broken || OriginShaders.grade() == null || !Mods.on("colorsaturation")) {
 			return;
 		}
@@ -120,6 +129,7 @@ public final class ColorGrade {
 			guiGraphics.guiRenderState.addGuiElement(new GradeRenderState(
 					new Matrix3x2f(guiGraphics.pose()), w, h, pack(sat, bri, con), view,
 					new ScreenRectangle(0, 0, w, h)));
+			amounts = pack(sat, bri, con);
 		} catch (Throwable t) {
 			broken = true;
 			com.origin.client.OriginClient.LOGGER.warn("Color Saturation grade failed; disabling for this session", t);

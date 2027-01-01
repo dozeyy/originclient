@@ -36,7 +36,7 @@ public abstract class CameraMixin {
 				return;
 			}
 			double vanilla = cir.getReturnValueF();
-			double tfov = com.origin.client.client.mods.Mods.num("zoom", "fov") * com.origin.client.client.OriginClientMod.zoomScrollFactor;
+			double tfov = com.origin.client.client.mods.Mods.num("zoom", "fov") * com.origin.client.client.OriginClientMod.zoomScroll;
 			tfov = Math.max(1.0, Math.min(vanilla, tfov));   // zoom only narrows the FOV
 			cir.setReturnValue((float) (vanilla + (tfov - vanilla) * anim));
 		} catch (Throwable t) {

@@ -124,7 +124,7 @@ public final class MenuPlayerPreview {
 						: new ClientAsset.ResourceTexture(ELYTRA, ELYTRA);
 				skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(cape, cape), elytra,
 						skin.model(), skin.secure());
-			} else if (!accountCape && skin.cape() != null) {
+			} else if ((!accountCape || CapeTextures.loading(capeId)) && skin.cape() != null) {
 				skin = new PlayerSkin(skin.body(), null, skin.elytra(), skin.model(), skin.secure());
 			}
 			int stateId = STATE_ID - nextSlot;
