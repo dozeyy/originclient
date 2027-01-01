@@ -476,6 +476,9 @@ public final class OriginDevShots {
 					}
 				}
 			}
+		} else if (OriginScreenBench.ENABLED) {
+			// OriginScreenBench: one title shot, then the timed walk (title screens, a flat world, the HUD).
+			SHOTS.add(new Shot(1920, 1080, 2, Kind.TITLE));
 		} else if ("handoff".equals(System.getenv("ORIGIN_SHOTS_SET"))) {
 			// The loading -> title hand-off measurement (OriginFrameLog): one title
 			// shot, taken only once the frame log has printed, then quit.
@@ -679,9 +682,12 @@ public final class OriginDevShots {
 	public static void tick(Minecraft mc) {
 		if (done) {
 			if (inWorld) {
+				if (OriginScreenBench.ENABLED && !OriginScreenBench.titleStep(mc)) {
+					return;   // the title-screen walk first, then the world
+				}
 				// The in-world shots count towards the done line (check_shots.py needs them on disk).
 				OriginDevWorld.inWorldTick(mc, DIR, () -> com.origin.client.OriginClient.LOGGER.info(
-						"[dev-shots] done — {} shots in {}", SHOTS.size() + 2, DIR));
+						"[dev-shots] done — {} shots in {}", SHOTS.size() + (OriginScreenBench.ENABLED ? 1 : 2), DIR));
 			}
 			return;
 		}
@@ -914,7 +920,7 @@ public final class OriginDevShots {
 			}
 		} catch (Throwable ignored) {
 		}
-		if (INWORLD) {
+		if (INWORLD || OriginScreenBench.ENABLED) {
 			inWorld = true;   // tick() drives the in-world step; it prints the done line and stops the game
 			return;
 		}

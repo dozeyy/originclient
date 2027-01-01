@@ -593,6 +593,9 @@ public final class OriginDevShots {
 				SHOTS.add(new Shot(s[0], s[1], 0, Kind.STEP_ROW));
 				SHOTS.add(new Shot(s[0], s[1], 0, Kind.STEP_PAGE));
 			}
+		} else if (OriginScreenBench.ENABLED) {
+			// OriginScreenBench: one title shot, then the timed walk (title screens, a flat world, the HUD).
+			SHOTS.add(new Shot(1920, 1080, 2, Kind.TITLE));
 		} else if ("design".equals(System.getenv("ORIGIN_SHOTS_SET"))) {
 			// Design review: every screen at the two most common desktop sizes, auto GUI scale.
 			for (int[] s : new int[][]{{1920, 1080}, {1366, 768}}) {
@@ -691,10 +694,13 @@ public final class OriginDevShots {
 	public static void tick(Minecraft mc) {
 		if (done) {
 			if (inWorld) {
+				if (OriginScreenBench.ENABLED && !OriginScreenBench.titleStep(mc)) {
+					return;   // the title-screen walk first, then the world
+				}
 				// The design set's last step: the in-world smoke (OriginDevWorld.inWorldTick); its two shots count
 				// toward the "done" line check_shots.py reads, printed only once the step has ended.
 				OriginDevWorld.inWorldTick(mc, DIR, () -> com.origin.client.OriginClient.LOGGER.info(
-						"[dev-shots] done — {} shots in {}", SHOTS.size() + 2, DIR));
+						"[dev-shots] done — {} shots in {}", SHOTS.size() + (OriginScreenBench.ENABLED ? 1 : 2), DIR));
 			}
 			return;
 		}
@@ -822,7 +828,7 @@ public final class OriginDevShots {
 		} catch (Throwable ignored) {
 			// dev only
 		}
-		if (INWORLD) {
+		if (INWORLD || OriginScreenBench.ENABLED) {
 			// dev-shots.yml sets ORIGIN_INWORLD=1 for "inworld": true modules: the in-world step runs next
 			// (tick hands over) and prints the done line + quits when it ends.
 			inWorld = true;

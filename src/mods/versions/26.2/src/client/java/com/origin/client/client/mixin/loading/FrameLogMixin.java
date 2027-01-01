@@ -1,6 +1,7 @@
 package com.origin.client.client.mixin.loading;
 
 import com.origin.client.client.OriginFrameLog;
+import com.origin.client.client.OriginScreenBench;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class FrameLogMixin {
 	@Inject(method = "runTick", at = @At("HEAD"))
 	private void originclient$frameStart(boolean advanceGameTime, CallbackInfo ci) {
+		OriginScreenBench.frame();
 		if (OriginFrameLog.ENABLED) {
 			Minecraft mc = (Minecraft) (Object) this;
 			OriginFrameLog.frame(mc.gui.overlay() != null);
@@ -39,20 +41,24 @@ public abstract class FrameLogMixin {
 			target = "Lnet/minecraft/client/renderer/GameRenderer;extract(Lnet/minecraft/client/DeltaTracker;Z)V"))
 	private void originclient$renderBegin(boolean advanceGameTime, CallbackInfo ci) {
 		OriginFrameLog.renderBegin();
+		OriginScreenBench.renderBegin();
 	}
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V", shift = At.Shift.AFTER))
 	private void originclient$renderEnd(boolean advanceGameTime, CallbackInfo ci) {
 		OriginFrameLog.renderEnd();
+		OriginScreenBench.renderEnd();
 	}
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/GpuSurface;present()V"))
 	private void originclient$swapBegin(boolean advanceGameTime, CallbackInfo ci) {
 		OriginFrameLog.swapBegin();
+		OriginScreenBench.swapBegin();
 	}
 
 	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/GpuSurface;present()V", shift = At.Shift.AFTER))
 	private void originclient$swapEnd(boolean advanceGameTime, CallbackInfo ci) {
 		OriginFrameLog.swapEnd();
+		OriginScreenBench.swapEnd();
 	}
 }

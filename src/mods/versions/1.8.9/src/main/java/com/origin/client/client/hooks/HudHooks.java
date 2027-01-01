@@ -167,7 +167,9 @@ public final class HudHooks {
 	private void onOverlayPostAll() {
 		Gfx g = new Gfx();
 		try {
+			com.origin.client.client.OriginScreenBench.hudBegin();   // dev only, a static-final check when off
 			HudElements.renderAll(g);
+			com.origin.client.client.OriginScreenBench.hudEnd();
 		} catch (Throwable t) {
 			// the HUD must never take the frame down
 		} finally {
