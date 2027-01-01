@@ -40,6 +40,8 @@ public class GuiHudMixin {
 			} catch (Throwable ignored) {
 				// never take the HUD down over the tab overlay
 			}
+		} else {
+			com.origin.client.client.hud.OriginTabList.closed();
 		}
 	}
 
@@ -51,6 +53,9 @@ public class GuiHudMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void originclient$colorGrade(PoseStack poseStack, float partialTick, CallbackInfo ci) {
 		com.origin.client.client.render.ColorGrade.process(partialTick);
+		// Armor Status -> Hotbar Slots: needs the finished (and graded) world with no HUD on it yet. If it stops
+		// applying, the strip's cells show the player's hand and look lighter than the hotbar.
+		com.origin.client.client.hud.ArmorSlotsHud.matchHotbar(net.minecraft.client.Minecraft.getInstance());
 	}
 
 	// Waypoint Locator Bar. In Survival the gems go on right after vanilla's own XP

@@ -82,7 +82,8 @@ public class OriginModMenuScreen extends Screen {
 	}
 
 	private final Screen returnTo;
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
 
 	private Tab tab = Tab.MODS;
 	private Cat cat = Cat.ALL;
@@ -197,7 +198,9 @@ public class OriginModMenuScreen extends Screen {
 	public void removed() {
 		flushSlider();
 		commitText();
-		OriginColorPicker.flushPending();
+		// A forced close (a kick, a server screen) must not leave these open over the next menu.
+		OriginColorPicker.close();
+		OriginMultiSelect.close();
 		HudElements.editorPreview = false;
 		HudElements.suppressScoreboard = false;
 		super.removed();
@@ -227,7 +230,7 @@ public class OriginModMenuScreen extends Screen {
 		}
 		for (String id : new String[]{"zoom", "fullbright", "blockoverlay", "crosshair", "chunkborders", "hitboxes",
 				"nametags", "itemsize", "weather", "timechanger", "motionblur", "colorsaturation", "particles",
-				"hurtcam", "hitcolor", "oldanimations", "glintcolorizer", "menublur", "shinypots", "tntcountdown", "itemphysics",
+				"hurtcam", "hitcolor", "shieldtint", "oldanimations", "glintcolorizer", "menublur", "shinypots", "tntcountdown", "itemphysics",
 				"worldeditcui"}) {
 			CATS.put(id, Cat.VISUAL);
 		}
@@ -244,7 +247,7 @@ public class OriginModMenuScreen extends Screen {
 
 	// The NEW filter + badge: this release's additions. The badge clears once the
 	// player has opened that mod's page (meta "seen:<id>").
-	private static final Set<String> NEW_IDS = Set.of("portalcalc", "fpscoach", "hypixelbedwars", "friends", "oldanimations");
+	private static final Set<String> NEW_IDS = Set.of("portalcalc", "fpscoach", "hypixelbedwars", "friends", "oldanimations", "shieldtint");
 
 	private static Cat catOf(Mods.Mod m) {
 		return CATS.getOrDefault(m.id(), Cat.GAMEPLAY);
@@ -393,7 +396,7 @@ public class OriginModMenuScreen extends Screen {
 		Mods.setMetaBool("seen:" + mod.id(), true);
 		switch (mod.id()) {
 			case "waypoints" -> Minecraft.getInstance().setScreen(new com.origin.client.client.waypoints.WaypointScreen());
-			case "itemsize" -> Minecraft.getInstance().setScreen(new OriginItemSizeScreen());
+			case "itemsize" -> Minecraft.getInstance().setScreen(new OriginItemSizeScreen(this));
 			case "fpscoach" -> Minecraft.getInstance().setScreen(new FpsCoachScreen(this));
 			default -> goPage(mod.id());
 		}
@@ -456,11 +459,11 @@ public class OriginModMenuScreen extends Screen {
 		long nanos = System.nanoTime();
 		double dt = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
 		lastFrameNanos = nanos;
-		double ease = Math.min(1.0, dt / 60.0);
+		double ease = Motion.rate(dt, Motion.SCROLL_TAU_MS);
 		scroll += (scrollTarget - scroll) * ease;
 		pageScroll += (pageScrollTarget - pageScroll) * ease;
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += dt) / OPEN_MS));
 
 		var win = Minecraft.getInstance().getWindow();
 		float s = OriginDeck.scale(win.getWidth(), win.getHeight(), W, H);
@@ -788,7 +791,7 @@ public class OriginModMenuScreen extends Screen {
 		d.textHit(x, y, w, 30, onClick);
 	}
 
-	private static String fitTail(OriginDeck d, String v, float maxW) {
+	static String fitTail(OriginDeck d, String v, float maxW) {
 		while (v.length() > 1 && d.textW(v, 13, false, 0) > maxW) {
 			v = v.substring(1);
 		}
@@ -1046,7 +1049,7 @@ public class OriginModMenuScreen extends Screen {
 				cur = new Section(o.label, new ArrayList<>());
 				continue;
 			}
-			if (o.dependsOn != null && !vBool(id, o.dependsOn)) {
+			if (o.dependsOn != null && !vBool(id, o.dependsOn) || o.hiddenBy != null && vBool(id, o.hiddenBy)) {
 				continue;
 			}
 			if (!q.isEmpty() && !o.label.toLowerCase(Locale.ROOT).contains(q)) {
@@ -1199,7 +1202,7 @@ public class OriginModMenuScreen extends Screen {
 				d.icon("@chev-down", right - 22, cy - 6, 12, MUTE);
 				d.hit(right - bw, cy - 13, bw, 26, () -> {
 					if (isItemPicker(id, o.key)) {
-						Minecraft.getInstance().setScreen(new ItemCounterPickerScreen());
+						Minecraft.getInstance().setScreen(new ItemCounterPickerScreen(this));
 					} else {
 						OriginMultiSelect.open(o.label, java.util.Arrays.asList(o.modes), sel,
 								chosen -> vSetMulti(id, o.key, String.join(", ", chosen)));

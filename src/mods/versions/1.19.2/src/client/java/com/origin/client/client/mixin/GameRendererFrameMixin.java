@@ -18,12 +18,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class GameRendererFrameMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void originclient$syncTextures(CallbackInfo ci) {
+		// remember this frame's partial tick before anything needs it: it is what a pause freezes (render/FramePartial)
+		com.origin.client.client.render.FramePartial.get();
 		HitColor.sync();
 		GlintColorizer.sync();
 		// frame-time ring for the FPS module's 1% low / frame time / graph
 		com.origin.client.client.hud.FrameStats.frame(System.nanoTime());
 		// background mode flag + hitch log (hud/FrameWatch)
 		com.origin.client.client.hud.FrameWatch.onFrame(net.minecraft.client.Minecraft.getInstance());
+		// Upload a cape the loader thread finished (at most one a frame), and move Time Passage's sky
+		try {
+			com.origin.client.client.cosmetics.CapeTextures.onFrame();
+			com.origin.client.client.OriginClientMod.timePassageFrame();
+		} catch (Throwable ignored) {
+			// fail soft: a cape shows later, the sky steps once a tick
+		}
 		// Motion Blur's per-frame blend: it must use this frame's duration, not the tick's
 		try {
 			com.origin.client.client.mods.MotionBlur.frame(net.minecraft.client.Minecraft.getInstance());

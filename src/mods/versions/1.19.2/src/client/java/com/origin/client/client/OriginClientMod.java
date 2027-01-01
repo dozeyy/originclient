@@ -39,6 +39,8 @@ public class OriginClientMod implements ClientModInitializer {
 	private boolean timeIncWasDown = false, timeDecWasDown = false;
 	// static so previewTimeSlider (called from the mod menu) can fold it in too.
 	private static double timePassageAccum = 0;
+	// Time Passage between ticks: the sky's time at the last tick and how far this tick moves it (0 = it doesn't).
+	private static double timeAtTick = 6000, timeStep = 0;
 
 	// Live time-changer output, read by LevelTimeMixin every frame.
 	public static volatile double timeOverride = 6000;
@@ -102,6 +104,7 @@ public class OriginClientMod implements ClientModInitializer {
 		// Origin's own textures + metadata decode in the startup reload's prepare
 		// stage, on its worker threads, instead of on the render thread at first draw.
 		OriginAssets.register();
+		com.origin.client.client.mods.ShieldTint.register();   // its white sprite, before the atlases are stitched
 		ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
 		// Tells Origin Launcher the game is past its loading screen (OriginHandoff).
 		ClientTickEvents.END_CLIENT_TICK.register(OriginHandoff::tick);
@@ -990,7 +993,7 @@ public class OriginClientMod implements ClientModInitializer {
 		}
 		tabKeyWasDown = rawTab;
 		// Held → always visible (even solo / mod off); sticky lock only with the mod on.
-		tabListVisible = rawTab || (Mods.on("tablist") && tabStickyOn);
+		tabListVisible = rawTab || OriginDevWorld.showTabList || (Mods.on("tablist") && tabStickyOn);
 
 		// Toggle Zoom: in toggle mode the key latches instead of holding. The
 		// FOV easing itself lives in GameRendererMixin (frame-side); here we only
@@ -1283,11 +1286,23 @@ public class OriginClientMod implements ClientModInitializer {
 		if (Mods.bool("timechanger", "timePassage")) {
 			// speed 1.0 = vanilla day speed (+1 tick per tick), kept transient
 			// so it never spams config saves
-			timePassageAccum = (timePassageAccum + Mods.num("timechanger", "speed")) % 24000;
+			timeStep = Mods.num("timechanger", "speed");
+			timePassageAccum = (timePassageAccum + timeStep) % 24000;
 		} else {
+			timeStep = 0;
 			timePassageAccum = 0;
 		}
-		timeOverride = (base + timePassageAccum) % 24000;
+		timeAtTick = (base + timePassageAccum) % 24000;
+		timeOverride = timeAtTick;
+	}
+
+	/** Once a frame (GameRendererFrameMixin): above normal speed the sky moved several minutes at once, 20
+	 *  times a second, so the frames between two ticks fill in the way. */
+	public static void timePassageFrame() {
+		if (timeStep <= 1 || !Mods.on("timechanger")) {
+			return;   // at normal speed the sky moves one tick per tick, like vanilla's
+		}
+		timeOverride = (timeAtTick + timeStep * com.origin.client.client.render.FramePartial.get()) % 24000;
 	}
 
 	// Live sky while dragging the Time slider in the mod menu. applyTimeChanger
@@ -1300,7 +1315,8 @@ public class OriginClientMod implements ClientModInitializer {
 		if (Mods.bool("timechanger", "useRealTime")) {
 			return;
 		}
-		timeOverride = (time + timePassageAccum) % 24000;
+		timeAtTick = (time + timePassageAccum) % 24000;
+		timeOverride = timeAtTick;
 	}
 
 	// Chat options ride the vanilla accessibility options. IMPORTANT mapping:

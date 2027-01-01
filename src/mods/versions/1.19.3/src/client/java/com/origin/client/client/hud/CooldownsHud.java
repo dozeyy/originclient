@@ -68,7 +68,7 @@ public final class CooldownsHud {
 		List<Entry> out = new ArrayList<>();
 		if (mc.player != null) {
 			ItemCooldowns cd = mc.player.getCooldowns();
-			float partial = mc.getFrameTime();
+			float partial = com.origin.client.client.render.FramePartial.get();
 			Iterator<Map.Entry<Item, Integer>> it = TOTALS.entrySet().iterator();
 			while (it.hasNext()) {
 				Map.Entry<Item, Integer> e = it.next();

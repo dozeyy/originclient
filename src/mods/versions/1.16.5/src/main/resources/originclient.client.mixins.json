@@ -107,7 +107,10 @@
 		"OldAnimationsCameraMixin",
 		"OldAnimationsKeysMixin",
 		"OldAnimationsThirdPersonMixin",
-		"OldAnimationsHandLayerMixin"
+		"OldAnimationsHandLayerMixin",
+		"ShieldTintHeldMixin",
+		"ShieldTintDrawMixin",
+		"ShieldTintPlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

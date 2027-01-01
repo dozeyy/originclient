@@ -222,7 +222,7 @@ final class CuiRenderer {
 		if (eye == null) {
 			return;
 		}
-		float partial = mc.getFrameTime();
+		float partial = com.origin.client.client.render.FramePartial.get();
 		for (CuiRegion r : regions) {
 			for (int id = 0; id < r.latches.size(); id++) {
 				Double dist = r.latches.get(id);

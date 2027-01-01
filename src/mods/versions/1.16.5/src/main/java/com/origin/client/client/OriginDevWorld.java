@@ -48,6 +48,7 @@ final class OriginDevWorld {
 			mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 			mc.player.setPos(mc.player.getX() + hrDx, hrY, mc.player.getZ() + hrDz);
 		}
+		DevArmorShots.tick(mc);
 		if (now < nextAt) {
 			return;
 		}
@@ -104,11 +105,21 @@ final class OriginDevWorld {
 				grab(mc, dir, "world_bright_1920x1080.png");
 				Mods.setOn("colorsaturation", false);
 				// With a shader pack on (dev-shots shaderpack=true), measure the shader speed-ups first.
-				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 30;
+				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 70;
 				return;
 			}
 			if (phase >= 40 && phase < 70) {
 				if (phase < 45 ? shadowLimitStep(mc, dir) : smartTerrainStep(mc, dir)) {
+					return;
+				}
+				phase = 70;
+				return;
+			}
+			if (phase == 70) {
+				// Armor Status' hotbar slots and Broken Shield Tint
+				long wait = DevArmorShots.step(mc, dir);
+				if (wait >= 0) {
+					nextAt = System.currentTimeMillis() + wait;
 					return;
 				}
 				phase = 30;
@@ -146,6 +157,47 @@ final class OriginDevWorld {
 					mc.setScreen(null);
 				}
 				grab(mc, dir, "party_world_1920x1080.png");
+				fillTabList(mc);
+				phase = 91;
+				nextAt = now + 2000;
+				return;
+			}
+			if (phase == 91) {
+				if (mc.screen instanceof PauseScreen) {
+					mc.setScreen(null);
+				}
+				grab(mc, dir, "tablist_70_1920x1080.png");
+				showTabList = false;
+				// More pack presets than the row holds: arrows page through them
+				for (String p : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+					com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.Collections.emptyList());
+				}
+				// the presets row needs Minecraft's pack screen behind it
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(
+						new net.minecraft.client.gui.screens.packs.PackSelectionScreen(null, mc.getResourcePackRepository(), r -> { },
+								mc.getResourcePackDirectory(), new net.minecraft.network.chat.TextComponent("Resource Packs"))).devTab("installed"));
+				phase = 92;
+				nextAt = now + 4000;
+				return;
+			}
+			if (phase == 92) {
+				grab(mc, dir, "pack_presets_1920x1080.png");
+				// Live covers: the WebP decoder is set up off the render thread (gui/WebPImages)
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("browse"));
+				phase = 93;
+				nextAt = now + 9000;
+				return;
+			}
+			if (phase == 93) {
+				grab(mc, dir, "pack_browse_1920x1080.png");
+				mc.setScreen(new com.origin.client.client.shaders.ShaderBrowserScreen(null));
+				phase = 94;
+				nextAt = now + 9000;
+				return;
+			}
+			if (phase == 94) {
+				grab(mc, dir, "shader_browser_1920x1080.png");
 				com.origin.client.OriginClient.LOGGER.info("[dev-shots] done — world set in {}", dir);
 				phase = 7;
 				mc.stop();
@@ -155,6 +207,32 @@ final class OriginDevWorld {
 			phase = 7;
 			mc.stop();
 		}
+	}
+
+	/** The world set's player-list shot holds the list open, as if the key were down. */
+	static boolean showTabList;
+
+	/** A big server's player list: 70 players with long ranked names must stay inside the screen. */
+	@SuppressWarnings("unchecked")
+	private static void fillTabList(Minecraft mc) throws Exception {
+		java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo> players = null;
+		for (java.lang.reflect.Field f : net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredFields()) {
+			f.setAccessible(true);   // by what it holds: its name differs between the dev and the real game
+			Object o = java.lang.reflect.Modifier.isStatic(f.getModifiers()) ? null : f.get(mc.getConnection());
+			if (o instanceof java.util.Map && !((java.util.Map<?, ?>) o).isEmpty()
+					&& ((java.util.Map<?, ?>) o).values().iterator().next() instanceof net.minecraft.client.multiplayer.PlayerInfo) {
+				players = (java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo>) o;
+			}
+		}
+		for (int i = players.size(); i < 70; i++) {
+			com.mojang.authlib.GameProfile profile = new com.mojang.authlib.GameProfile(
+					java.util.UUID.nameUUIDFromBytes(("dev" + i).getBytes()), "LongPlayerName" + (10 + i));
+			net.minecraft.client.multiplayer.PlayerInfo p = new net.minecraft.client.multiplayer.PlayerInfo(new net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket().new PlayerUpdate(profile, 50, net.minecraft.world.level.GameType.SURVIVAL, null));
+			p.setTabListDisplayName(new net.minecraft.network.chat.TextComponent(i % 3 == 0 ? "[MVP++] " : "")
+					.withStyle(net.minecraft.ChatFormatting.GOLD).append(profile.getName()));
+			players.put(profile.getId(), p);
+		}
+		showTabList = true;
 	}
 
 	// ---- Limit Far Shadows measurement (only with a shader pack active) ----
@@ -971,7 +1049,7 @@ final class OriginDevWorld {
 	}
 
 	/** Sword in the main hand and a shield in the off hand (each or both cleared), set on the integrated server. */
-	private static void oldAnimItems(Minecraft mc, final boolean sword, final boolean shield) {
+	static void oldAnimItems(Minecraft mc, final boolean sword, final boolean shield) {
 		final net.minecraft.client.server.IntegratedServer server = mc.getSingleplayerServer();
 		if (server == null || mc.player == null) {
 			return;
@@ -1026,14 +1104,14 @@ final class OriginDevWorld {
 		throw new IllegalStateException("no generator.flat WorldPreset");
 	}
 
-	private static void grab(Minecraft mc, String dir, String name) {
+	static void grab(Minecraft mc, String dir, String name) {
 		Screenshot.grab(new File(dir), name, mc.getWindow().getWidth(), mc.getWindow().getHeight(),
 				mc.getMainRenderTarget(), c -> {
 				});
 		com.origin.client.OriginClient.LOGGER.info("[dev-shots] captured {}", name);
 	}
 
-	private static void log(String msg) {
+	static void log(String msg) {
 		com.origin.client.OriginClient.LOGGER.info(msg);
 	}
 }

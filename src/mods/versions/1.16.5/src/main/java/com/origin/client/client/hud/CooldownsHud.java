@@ -38,7 +38,7 @@ import java.util.Map;
  * begin(GL mode int) + vertex().color().endVertex(), void end() +
  * BufferUploader.end(builder), drawn with FIXED-FUNCTION state (texturing and
  * the alpha test off, no shaders) -- and the partial tick from
- * Minecraft.getFrameTime() (no DeltaTracker before 1.21).
+ * render/FramePartial (no DeltaTracker before 1.21).
  *
  * Colours (Lunar's four): the sweep fades from Circle Start to Circle End as
  * the cooldown runs down, Edge rings the dial, Text is the seconds label.
@@ -115,7 +115,7 @@ public final class CooldownsHud {
 		List<Entry> out = new ArrayList<>();
 		if (mc.player != null) {
 			ItemCooldowns cd = mc.player.getCooldowns();
-			float partial = mc.getFrameTime();
+			float partial = com.origin.client.client.render.FramePartial.get();
 			Iterator<Map.Entry<Item, Integer>> it = TOTALS.entrySet().iterator();
 			while (it.hasNext()) {
 				Map.Entry<Item, Integer> e = it.next();

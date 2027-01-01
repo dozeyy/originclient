@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
-import javax.imageio.spi.IIORegistry;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -43,18 +42,9 @@ import java.util.concurrent.TimeUnit;
 //
 // Decoding goes through ImageIO, not NativeImage/STB: Modrinth serves covers as
 // lossless WebP, which STB can't read. TwelveMonkeys' WebP reader is registered
-// with ImageIO once below so ImageIO.read handles WebP (and png/jpeg) uniformly.
+// with ImageIO once (gui/WebPImages, off the render thread) so it handles WebP, png and jpeg alike.
 public final class ShaderPreviews {
 	private ShaderPreviews() {
-	}
-
-	static {
-		try {
-			IIORegistry.getDefaultInstance().registerServiceProvider(
-					new com.twelvemonkeys.imageio.plugins.webp.WebPImageReaderSpi());
-		} catch (Throwable t) {
-			com.origin.client.OriginClient.LOGGER.warn("WebP preview decoder unavailable; covers will fall back", t);
-		}
 	}
 
 	// a decoded preview image (Java-8 final class, was a record).
@@ -201,6 +191,7 @@ public final class ShaderPreviews {
 	 * claim 50000x50000 px) is not decoded at all.
 	 */
 	private static BufferedImage decode(byte[] bytes) throws java.io.IOException {
+		com.origin.client.client.gui.WebPImages.install();   // on this decode thread, never the render thread
 		try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
 			if (in == null) {
 				return null;

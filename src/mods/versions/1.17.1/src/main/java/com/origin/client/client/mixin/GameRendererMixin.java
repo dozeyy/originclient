@@ -1,6 +1,7 @@
 package com.origin.client.client.mixin;
 
 import com.origin.client.client.OriginClientMod;
+import com.origin.client.client.gui.Motion;
 import com.origin.client.client.mods.Mods;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
@@ -18,6 +19,9 @@ public class GameRendererMixin {
 	// the old tick-side easing that only updated 20x/sec and looked choppy.
 	@Unique private static double originclient$zoomAnim = 0;
 	@Unique private static long originclient$lastNanos = 0;
+	// The scroll-zoom depth as drawn: it follows OriginClientMod.zoomScrollFactor on the same curve, so a
+	// wheel notch (15%) glides like zooming in and out does instead of jumping the view in one frame.
+	@Unique private static double originclient$zoomScroll = 1.0;
 
 	// The ease advances ONCE per frame, here, and getFov below only READS it.
 	// It used to advance inside getFov, but getFov runs several times a frame
@@ -36,18 +40,21 @@ public class GameRendererMixin {
 		originclient$lastNanos = now;
 
 		if (Mods.on("zoom") && Mods.bool("zoom", "smoothZoom")) {
-			double rate = 1.0 - Math.exp(-dt / 70.0);   // ~70ms time constant, per-frame
+			double rate = Motion.rate(dt, 70.0);   // ~70ms time constant, per-frame
 			originclient$zoomAnim += (target - originclient$zoomAnim) * rate;
 			if (Math.abs(target - originclient$zoomAnim) < 0.0015) {
 				originclient$zoomAnim = target;
 			}
+			originclient$zoomScroll += (OriginClientMod.zoomScrollFactor - originclient$zoomScroll) * rate;
 		} else {
 			originclient$zoomAnim = target;
+			originclient$zoomScroll = OriginClientMod.zoomScrollFactor;
 		}
 		// The scroll-zoom depth stays until the zoom-out ease is over (it was reset on the
 		// release tick, so the FOV jumped mid-ease); a fresh zoom starts at the normal depth.
 		if (!active && originclient$zoomAnim <= 0.001) {
 			OriginClientMod.zoomScrollFactor = 1.0;
+			originclient$zoomScroll = 1.0;
 		}
 	}
 
@@ -60,7 +67,7 @@ public class GameRendererMixin {
 			return;
 		}
 		double vanilla = cir.getReturnValue();
-		double tfov = Mods.num("zoom", "fov") * OriginClientMod.zoomScrollFactor;
+		double tfov = Mods.num("zoom", "fov") * originclient$zoomScroll;
 		tfov = Math.max(1.0, Math.min(vanilla, tfov));   // zoom only narrows the FOV
 		cir.setReturnValue(vanilla + (tfov - vanilla) * originclient$zoomAnim);
 	}

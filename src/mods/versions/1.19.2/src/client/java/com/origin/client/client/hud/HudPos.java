@@ -40,8 +40,8 @@ public final class HudPos {
 	 *  the element re-anchors to whichever screen region it was dropped in. */
 	public void setFromAbsolute(double absX, double absY, int screenW, int screenH, double w, double h) {
 		double cx = absX + w / 2.0, cy = absY + h / 2.0;
-		int col = cx < screenW / 3.0 ? 0 : cx < screenW * 2 / 3.0 ? 1 : 2;
 		int row = cy < screenH / 3.0 ? 0 : cy < screenH * 2 / 3.0 ? 1 : 2;
+		int col = HudLayout.column(id, cx, row, screenW);
 		anchor = row * 3 + col;
 		double baseX = HudLayout.baseX(id, col, screenW, w);
 		double baseY = row == 0 ? 0 : row == 1 ? (screenH - h) / 2.0 : screenH - h;

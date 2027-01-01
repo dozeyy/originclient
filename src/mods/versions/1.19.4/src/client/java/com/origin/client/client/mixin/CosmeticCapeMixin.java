@@ -39,6 +39,16 @@ public abstract class CosmeticCapeMixin {
 		}
 	}
 
+	/** True while the Origin cape is still being read (asked after originCape(), which starts it). */
+	@Unique
+	private boolean originclient$capeLoading() {
+		try {
+			return CapeTextures.loading(CosmeticsService.lookOf(((AbstractClientPlayer) (Object) this).getUUID()).cape());
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
 	@Inject(method = "isCapeLoaded", at = @At("RETURN"), cancellable = true)
 	private void originclient$capeLoaded(CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ() && originclient$originCape() != null) {
@@ -49,8 +59,8 @@ public abstract class CosmeticCapeMixin {
 	@Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true)
 	private void originclient$cosmeticCape(CallbackInfoReturnable<ResourceLocation> cir) {
 		ResourceLocation cape = originclient$originCape();
-		if (cape != null) {
-			cir.setReturnValue(cape);
+		if (cape != null || originclient$capeLoading()) {
+			cir.setReturnValue(cape);   // still loading: no cape for a frame or two, never a flash of the account's own
 		}
 	}
 

@@ -10,7 +10,10 @@ import com.origin.client.client.gui.Gfx;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.ChatFormatting;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.GameType;
 import net.minecraft.resources.ResourceLocation;
@@ -20,7 +23,9 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -50,7 +55,7 @@ public final class OriginTabList {
 		if (mc.player == null || mc.player.connection == null) {
 			return list;
 		}
-		list.addAll(mc.player.connection.getOnlinePlayers());
+		list.addAll(mc.player.connection.getListedOnlinePlayers());   // 1.19.3+: servers can keep a player off the list
 		list.sort(new java.util.Comparator<PlayerInfo>() {
 			@Override
 			public int compare(PlayerInfo a, PlayerInfo b) {
@@ -171,14 +176,23 @@ public final class OriginTabList {
 
 		int pingW = hidePing ? 0 : (pingNum ? font.width("999ms") : 11);
 		int healthW = showHealth ? font.width("20") + 4 : 0; // widest number + a hair of gap
-		int cellW = headW + badgeW + maxName + 6 + healthW + scoreW + pingW;
-
 		// columns: <=20 per column, then widen
 		int rows = n, cols = 1;
 		while (rows > 20) {
 			cols++;
 			rows = (n + cols - 1) / cols;
 		}
+		// Like vanilla, all columns together fit the screen (TabColumns); a name too long for its share is cut.
+		int others = headW + badgeW + 6 + healthW + pingW;
+		if (hearts && !TabColumns.heartsFit(screenWidth, cols, maxName, others + scoreW)) {
+			hearts = false;   // no room for ten hearts beside the names: the number instead
+			scoreW = 0;
+			for (int score : scores) {
+				scoreW = Math.max(scoreW, font.width(Integer.toString(score)) + 8);
+			}
+		}
+		int cellW = TabColumns.cellWidth(screenWidth, cols, others + maxName + scoreW);
+		int nameW = TabColumns.nameRoom(screenWidth, cols, maxName, others + scoreW);
 		int gap = 5;
 		int totalW = cols * cellW + (cols - 1) * gap;
 		int cx = screenWidth / 2;
@@ -218,11 +232,15 @@ public final class OriginTabList {
 			int nameCol = fighting ? combatCol
 					: (isSelf && highlightSelf) ? Mods.color("tablist", "selfColor") : 0xFFFFFFFF;
 			// like vanilla: names with a shadow; spectators dimmed and in italics
-			if (info.getGameMode() == GameType.SPECTATOR) {
-				g.drawString(font, names[i].copy().withStyle(ChatFormatting.ITALIC), px, ry,
-						(nameCol & 0x00FFFFFF) | 0x90000000, true);
+			boolean spectator = info.getGameMode() == GameType.SPECTATOR;
+			Component name = spectator ? names[i].copy().withStyle(ChatFormatting.ITALIC) : names[i];
+			if (spectator) {
+				nameCol = (nameCol & 0x00FFFFFF) | 0x90000000;
+			}
+			if (font.width(name) > nameW) {
+				g.drawString(font, shorten(font, name, nameW), px, ry, nameCol, true);
 			} else {
-				g.drawString(font, names[i], px, ry, nameCol, true);
+				g.drawString(font, name, px, ry, nameCol, true);
 			}
 
 			// Live health readout, packed tight against the objective/ping column.
@@ -256,6 +274,41 @@ public final class OriginTabList {
 			int fy = listTop + rows * ROW_H + 1;
 			drawCentered(g, font, footer, cx, fy, footerCol, screenWidth);
 		}
+	}
+
+	// Cut names, kept while the list is open (80 of them were cut again every frame). The key is
+	// the whole styled name, so a new rank or colour is a new entry; emptied when the list closes
+	// and when names keep changing (an animated server list).
+	private record CutKey(Component name, int width) {
+	}
+
+	private static final int MAX_CUT = 256;
+	private static final Map<CutKey, FormattedCharSequence> CUT = new HashMap<>();
+
+	/** The list is not on screen (GuiHudMixin, every frame): forget the cut names. */
+	public static void closed() {
+		if (!CUT.isEmpty()) {
+			CUT.clear();
+		}
+	}
+
+	/** The start of a name that is too wide for its column, its colours kept, ending in "...". */
+	private static FormattedCharSequence shorten(Font font, Component name, int width) {
+		CutKey key = new CutKey(name, width);
+		FormattedCharSequence made = CUT.get(key);
+		if (made == null) {
+			if (CUT.size() >= MAX_CUT) {
+				CUT.clear();
+			}
+			made = cut(font, name, width);
+			CUT.put(key, made);
+		}
+		return made;
+	}
+
+	private static FormattedCharSequence cut(Font font, Component name, int width) {
+		FormattedText cut = font.substrByWidth(name, Math.max(0, width - font.width(CommonComponents.ELLIPSIS)));
+		return Language.getInstance().getVisualOrder(FormattedText.composite(cut, CommonComponents.ELLIPSIS));
 	}
 
 	private static Component displayName(PlayerInfo info) {

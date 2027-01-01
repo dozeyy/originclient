@@ -97,6 +97,9 @@ public final class OriginAssets {
 			public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager,
 												  ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler,
 												  Executor background, Executor game) {
+				com.origin.client.client.hud.ArmorSlotsHud.packsChanged();   // its hotbar art may differ now
+				// Not part of the reload: nothing on the loading screen waits for the preview decoder.
+				background.execute(com.origin.client.client.gui.WebPImages::install);
 				return CompletableFuture.runAsync(OriginAssets::prefetch, background)
 						.exceptionally(t -> null)
 						.thenCompose(v -> barrier.wait(null));

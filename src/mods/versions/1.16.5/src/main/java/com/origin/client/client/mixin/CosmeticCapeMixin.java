@@ -37,8 +37,8 @@ public abstract class CosmeticCapeMixin {
 	private void origin$cosmeticCape(CallbackInfoReturnable<ResourceLocation> cir) {
 		try {
 			ResourceLocation cape = origin$cape();
-			if (cape != null) {
-				cir.setReturnValue(cape);
+			if (cape != null || CapeTextures.loading(CosmeticsService.lookOf(((AbstractClientPlayer) (Object) this).getUUID()).cape())) {
+				cir.setReturnValue(cape);   // still loading: no cape for a frame or two, never a flash of the account's own
 			}
 		} catch (Throwable t) {
 			// a cosmetic must never break skin lookup
