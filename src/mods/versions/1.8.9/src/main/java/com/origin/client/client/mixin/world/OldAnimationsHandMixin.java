@@ -24,6 +24,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //   -> HEAD, cancellable: when OldAnimations.pose() takes this frame's item, the hook runs that same
 //      setup through the shadowed vanilla helpers, draws the 1.7 chain and cancels; anything else
 //      (maps, the bare arm, a switch that's off) falls through to vanilla untouched.
+//   public void updateEquippedItem()   (once a tick)
+//     the hand goes down and up again when itemToRender and the held stack differ in count, damage or NBT.
+//   -> HEAD: 1.7's rule first (OldAnimations.keepsHandUp): a new stack of the same item and damage just
+//      replaces itemToRender, so vanilla then finds them equal and the hand stays up.
 // ItemRenderer is OptiFine-replaced, so HEAD only (no INVOKE points). The shadowed helpers are
 // vanilla members OptiFine keeps; calling them keeps OptiFine's own light-map logic (dynamic lights).
 // If any shadow or the target stops matching, the mixin doesn't apply: the hand looks vanilla
@@ -33,6 +37,7 @@ public abstract class OldAnimationsHandMixin {
 	@Shadow private ItemStack itemToRender;
 	@Shadow private float equippedProgress;
 	@Shadow private float prevEquippedProgress;
+	@Shadow private int equippedItemSlot;
 
 	@Shadow
 	private void rotateArroundXAndY(float angle, float angleY) {
@@ -44,6 +49,22 @@ public abstract class OldAnimationsHandMixin {
 
 	@Shadow
 	private void rotateWithPlayerRotations(EntityPlayerSP entityplayerspIn, float partialTicks) {
+	}
+
+	@Inject(method = "updateEquippedItem", at = @At("HEAD"))
+	private void originclient$handStaysUp(CallbackInfo ci) {
+		try {
+			EntityPlayerSP p = Minecraft.getMinecraft().thePlayer;
+			if (p == null || equippedItemSlot != p.inventory.currentItem) {
+				return;   // switched slots: the hand goes down and up, as in 1.7
+			}
+			ItemStack held = p.inventory.getCurrentItem();
+			if (OldAnimations.keepsHandUp(itemToRender, held)) {
+				itemToRender = held;
+			}
+		} catch (Throwable t) {
+			OldAnimations.fail("held item change", t);
+		}
 	}
 
 	@Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true)

@@ -33,6 +33,8 @@ import java.nio.FloatBuffer;
  *    swords and rods sit differently than 1.7's fixed flat-item transform (1.7 Item Positions);
  *  - while using it passes swing 0 into transformFirstPersonItem, so a sword never swings while
  *    blocking (Block Hitting), and attack clicks while using are thrown away (Swing While Using);
+ *  - the hand also goes down and up when only the held stack's count or NBT changed, so every bite
+ *    after the first ended with the food dropping off the screen (1.7 Item Positions, keepsHandUp);
  *  - its bow stretch is a plain S(1,1,1+f*.2) instead of 1.7's pivoted one (1.7 Eating and Bow);
  *  - LayerArmorBase.shouldCombineTextures() is false, so worn armor never flashes red (Red Armor Flash);
  *  - LayerHeldItem has no block turn for a blocking sword (Third Person Blocking).
@@ -44,8 +46,7 @@ import java.nio.FloatBuffer;
  *
  * Not on 1.8.9 (each would do nothing, dead-option rule):
  *  - Sword Blocking: 1.8 blocks with a sword on right-click natively, and has no shields to hide.
- *  - No Hit Dip: 1.8 has no attack cooldown; ItemRenderer.updateEquippedItem only re-equips on an
- *    item change, the held item never dips after a hit.
+ *  - No Hit Dip: 1.8 has no attack cooldown, so a hit never lowers the held item.
  *  - Instant Sneak: EntityPlayer.getEyeHeight() drops 0.08 the tick sneaking starts and
  *    EntityRenderer.orientCamera reads it directly; the camera already snaps like 1.7.
  * 1.8.9 has one hand and no left-handed option, so everything here is the right-hand chain.
@@ -111,6 +112,17 @@ public final class OldAnimations {
 			return anim == EnumAction.BOW ? BOW : 0;
 		}
 		return positions ? IDLE : 0;
+	}
+
+	/**
+	 * 1.7.10's rule in ItemRenderer.updateEquippedItem (read from its own jar): the server sending the held
+	 * slot again as a new stack doesn't lower the hand while item and damage are the same; count and NBT
+	 * don't matter. 1.8 compares those too, against a stack it stopped updating, so each finished bite,
+	 * pickup or server-side name change dropped the item off the screen for 5 ticks.
+	 */
+	public static boolean keepsHandUp(ItemStack drawn, ItemStack held) {
+		return drawn != held && drawn != null && held != null && drawn.getItem() == held.getItem()
+				&& drawn.getItemDamage() == held.getItemDamage() && on("itemPositions");
 	}
 
 	/**
@@ -318,6 +330,7 @@ public final class OldAnimations {
 	 *  didn't apply (defaultRequire 0). */
 	public static final String[][] HOOKS = {
 			{"net.minecraft.client.renderer.ItemRenderer", "originclient$oldHand"},
+			{"net.minecraft.client.renderer.ItemRenderer", "originclient$handStaysUp"},
 			{"net.minecraft.client.settings.KeyBinding", "originclient$swingWhileUsing"},
 			{"net.minecraft.client.Minecraft", "originclient$holdSwingWhileUsing"},
 			{"net.minecraft.client.renderer.entity.layers.LayerHeldItem", "originclient$blockTurn"},
