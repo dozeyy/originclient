@@ -225,7 +225,6 @@ public final class MinimapData {
 				}
 			}
 		}
-		flushUpload();
 	}
 
 	private static int slot(int cx, int cz) {
@@ -238,29 +237,10 @@ public final class MinimapData {
 		uploadRegion(ox, oz);
 	}
 
-	// The rectangle of the image changed since the last upload (x1 = 0: nothing).
-	private static int dirtyX0 = Integer.MAX_VALUE, dirtyZ0 = Integer.MAX_VALUE, dirtyX1 = 0, dirtyZ1 = 0;
-
 	private static void uploadRegion(int ox, int oz) {
-		dirtyX0 = Math.min(dirtyX0, ox);
-		dirtyZ0 = Math.min(dirtyZ0, oz);
-		dirtyX1 = Math.max(dirtyX1, ox + 16);
-		dirtyZ1 = Math.max(dirtyZ1, oz + 16);
-	}
-
-	/**
-	 * One upload per update for everything scanned or cleared in it. An upload per chunk was the biggest
-	 * part of the minimap's frame cost (sweep 2026-12-31).
-	 */
-	private static void flushUpload() {
-		if (dirtyX1 == 0) {
-			return;
-		}
-		// mip 0, layer 0, dest (x0,z0), from the same place in the image
-		RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.getTexture(), image, 0, 0,
-				dirtyX0, dirtyZ0, dirtyX1 - dirtyX0, dirtyZ1 - dirtyZ0, dirtyX0, dirtyZ0);
-		dirtyX0 = dirtyZ0 = Integer.MAX_VALUE;
-		dirtyX1 = dirtyZ1 = 0;
+		// mip 0, layer 0, dest (ox,oz), 16x16, from the same (ox,oz) of the image
+		RenderSystem.getDevice().createCommandEncoder()
+				.writeToTexture(texture.getTexture(), image, 0, 0, ox, oz, 16, 16, ox, oz);
 	}
 
 	// ---- one chunk -> 16x16 pixels ----

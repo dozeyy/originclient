@@ -220,33 +220,7 @@ public final class OriginAssets {
 			() -> {
 				com.origin.client.client.render.OriginScreenRenderer.preloadMenuArt();
 				return true;
-			},
-			OriginAssets::warmItemShader);
-
-	/**
-	 * Draws one item-icon quad outside the window. The first item drawn in a session pays the driver's
-	 * first-use cost of the item shader; from the title screen that was Edit HUD's Cooldowns preview, in its
-	 * first frame (sweep 2026-12-31). The texture doesn't matter (the quad is never seen), only the render
-	 * type, so this needs the shader, not the finished item models.
-	 */
-	private static boolean warmItemShader() {
-		if (net.minecraft.client.renderer.GameRenderer.getRendertypeEntityTranslucentCullShader() == null) {
-			return false;
-		}
-		net.minecraft.client.renderer.RenderType type = net.minecraft.client.renderer.ItemBlockRenderTypes.getRenderType(
-				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL), true);
-		net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers =
-				net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
-		com.mojang.blaze3d.vertex.VertexConsumer v = buffers.getBuffer(type);
-		float[][] corners = {{-40, -40}, {-40, -24}, {-24, -24}, {-24, -40}};
-		for (float[] c : corners) {
-			v.addVertex(c[0], c[1], 0f, -1, 0f, 0f, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
-					net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, 0f, 0f, 1f);
-		}
-		buffers.endBatch(type);
-		com.mojang.blaze3d.systems.RenderSystem.enableBlend();   // the render type switched it off; the picture drawn next wants it
-		return true;
-	}
+			});
 
 	// ---- decoding ----
 
