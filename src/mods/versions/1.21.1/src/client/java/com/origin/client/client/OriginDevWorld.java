@@ -1191,7 +1191,7 @@ final class OriginDevWorld {
 				mc.setScreen(null);
 				featServer(mc, server -> java.util.List.of("item replace entity @a weapon.mainhand with minecraft:shield",
 						"item replace entity @a weapon.offhand with minecraft:shield[minecraft:base_color=\"blue\","
-								+ "minecraft:banner_patterns=[{pattern:\"minecraft:creeper\",color:\"white\"}]]"));
+								+ "minecraft:banner_patterns=[{pattern:\"minecraft:creeper\",color:\"white\"}],minecraft:enchantment_glint_override=true]"));
 				asBreakOwn(mc);
 			}
 			case 10 -> {
@@ -1201,9 +1201,10 @@ final class OriginDevWorld {
 			case 11 -> wait = 9000;   // longer than the 100 ticks a shield is out for
 			case 12 -> {
 				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				var patterned = mc.player.getOffhandItem().copy();
 				oldAnimItems(mc, false, false);
-				asBroken = asPlayer(mc, -7101, "Knocked", -1.2);
-				asFine = asPlayer(mc, -7102, "Blocking", 1.2);
+				asBroken = asPlayer(mc, -7101, "Knocked", -1.2, patterned);
+				asFine = asPlayer(mc, -7102, "Working", 1.2, patterned.copy());
 				asBroken.handleEntityEvent((byte) 30);
 			}
 			case 13 -> {
@@ -1253,19 +1254,19 @@ final class OriginDevWorld {
 		}
 	}
 
-	/** Another player, client side only, 3 blocks ahead and turned to the camera, a shield in the main hand. */
-	private static AsPlayer asPlayer(Minecraft mc, int entityId, String name, double side) {
+	/** Another player, client side only, 3 blocks ahead, the front of the shield in its right hand to the camera. */
+	private static AsPlayer asPlayer(Minecraft mc, int entityId, String name, double side,
+			net.minecraft.world.item.ItemStack shield) {
 		var p = new AsPlayer(mc.level,
 				new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
 		double yaw = Math.toRadians(mc.player.getYRot());
 		double fx = -Math.sin(yaw), fz = Math.cos(yaw);
-		float face = mc.player.getYRot() + 180f;
+		float face = mc.player.getYRot() + 90f;
 		p.setId(entityId);
 		p.moveTo(mc.player.getX() + fx * 3 - fz * side, mc.player.getY(), mc.player.getZ() + fz * 3 + fx * side, face, 0f);
 		p.setYHeadRot(face);
 		p.setYBodyRot(face);
-		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
-				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD));
+		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, shield);
 		mc.level.addEntity(p);
 		return p;
 	}
