@@ -34,7 +34,9 @@ public class HudEditorScreen extends Screen {
 	private final Screen returnTo;
 	private final java.util.List<OriginDeck.Hit> hits = new java.util.ArrayList<>();
 	private float deckS = 1, deckOx, deckOy;
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
+	private long lastFrameNanos = 0;
 
 	private String draggingId = null;
 	private double dragOffX, dragOffY, dragX, dragY;
@@ -158,7 +160,10 @@ public class HudEditorScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		Minecraft mc = Minecraft.getInstance();
-		float in = (float) OriginTheme.easeOut(Math.min(1.0, (System.currentTimeMillis() - openedAt) / 110.0));
+		long nanos = System.nanoTime();
+		openMs += lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
+		lastFrameNanos = nanos;
+		float in = (float) OriginTheme.easeOut(Math.min(1.0, openMs / 110.0));
 		String hovered = null;
 		// The pointer (1.21.9+ cursor shapes, as vanilla widgets ask for them): the move
 		// arrows over an element you can drag, a hand over its turn-off X. The Right Shift
