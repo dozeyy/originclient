@@ -1,8 +1,10 @@
 import com.origin.client.client.gui.Motion;
 import com.origin.client.client.hud.TabColumns;
+import com.origin.client.client.mods.BlurTrail;
 
 /** gui/Motion (easing that doesn't depend on the frame rate, real-pixel snapping) and hud/TabColumns (the
- *  player list stays on screen). Run by run.py. */
+ *  player list stays on screen), mods/BlurTrail (a blur trail lasts as long at any frame rate). Run by
+ *  run.py, which passes the baked 60 FPS Blend of notches 1..10. */
 public final class MotionTests {
 	private static int failures;
 
@@ -21,7 +23,53 @@ public final class MotionTests {
 		return v;
 	}
 
+	/** What is left of a white pixel on black after `seconds`, on an exact target or an 8-bit one
+	 *  (motion_blur.fsh's own step, then the rounding the stored frame does). */
+	private static double trail(int fps, double amount, double seconds, boolean eightBit) {
+		double p = 1;
+		float keep = BlurTrail.blend(1.0 / fps, amount);
+		for (int i = 0; i < Math.round(fps * seconds); i++) {
+			if (eightBit) {
+				p -= Math.min(p, Math.max(p * (1 - keep), 1 / 255.0));
+				p = Math.floor(p * 255 + 0.5) / 255;
+			} else {
+				p *= keep;
+			}
+		}
+		return p;
+	}
+
+	private static void blurTrail(String[] baked) {
+		int[] rates = {30, 60, 144, 240, 1000};
+		for (int notch = 1; notch <= 10; notch++) {
+			float at60 = BlurTrail.blend(1.0 / 60, notch);
+			check(Math.abs(at60 - Double.parseDouble(baked[notch - 1])) < 0.006, "notch " + notch + " at 60 FPS keeps "
+					+ at60 + ", its baked chain " + baked[notch - 1]);
+			// 0.2 s holds a whole number of frames at every one of the rates but 144 (28.8), so that one is
+			// held to its own frame count
+			for (int fps : rates) {
+				double frames = Math.round(fps * 0.2);
+				double want = Math.exp(-(frames / fps) / (notch / 10.0 * 0.2));
+				double got = trail(fps, notch, 0.2, false);
+				check(Math.abs(got - want) < 1e-4, "notch " + notch + ", " + fps + " FPS leaves " + got + " after 0.2 s, wanted " + want);
+				double real = trail(fps, notch, 0.2, true);
+				if (fps <= 240) {
+					check(Math.abs(real - want) < 0.02, "notch " + notch + ", " + fps + " FPS on 8 bits leaves " + real + ", wanted " + want);
+				}
+				check(trail(fps, notch, 3, true) == 0, "notch " + notch + ", " + fps + " FPS: a ghost is still there after 3 s");
+			}
+		}
+		// the fixed 60 FPS blend, for the record: at 240 FPS the trail was gone four times as fast
+		double fixed = Math.pow(BlurTrail.blend(1.0 / 60, 3), 240 * 0.06), now = trail(240, 3, 0.06, false);
+		check(now > 0.35 && fixed < 0.03, "the fixed blend should differ: " + fixed + " against " + now);
+		check(BlurTrail.seconds(0, 5) == 1.0 / 60, "the first frame counts as 60 FPS");
+		check(BlurTrail.seconds(1, 5_000_000_001L) == BlurTrail.MAX_SECONDS, "a pause counts as 0.1 s");
+		check(BlurTrail.seconds(10, 5) == 0, "time never runs backwards");
+		check(BlurTrail.blend(0.01, 0) == 0, "strength 0 keeps nothing");
+	}
+
 	public static void main(String[] args) {
+		blurTrail(args);
 		for (double tau : new double[]{Motion.SCROLL_TAU_MS, 70}) {
 			double at60 = after(60, 200, tau);
 			for (int fps : new int[]{30, 120, 240, 1000}) {
