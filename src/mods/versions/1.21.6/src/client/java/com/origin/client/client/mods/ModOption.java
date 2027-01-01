@@ -9,6 +9,8 @@ package com.origin.client.client.mods;
 //   HEADER   — a section label (GENERAL, COLOR, ...); draws no control.
 //   dependsOn — a row nested under a TOGGLE: indented, and only shown while
 //               that toggle is on (Block Outline -> width/mode/color, etc.).
+//   hiddenBy  — the opposite: a row that does nothing while a TOGGLE is on, so
+//               it is hidden then (Armor Status: Hotbar Slots hides the list options).
 public final class ModOption {
 	// MULTISELECT: an ORDERED subset of a fixed choice set (e.g. JEI's sort
 	// stages). Unlike DROPDOWN (pick exactly one), the value is a comma-separated
@@ -40,6 +42,10 @@ public final class ModOption {
 
 	// key of the TOGGLE this row is nested under; null = top-level row.
 	public final String dependsOn;
+
+	// key of the TOGGLE that hides this row while on; null = never hidden. Set
+	// fluently via .hiddenBy("...").
+	public String hiddenBy = null;
 
 	// SLIDER
 	public final double min, max, step, defNum;
@@ -147,7 +153,14 @@ public final class ModOption {
 		c.tooltip = tooltip;
 		c.defText = defText;
 		c.secret = secret;
+		c.hiddenBy = hiddenBy;
 		return c;
+	}
+
+	/** Hides this row while the given TOGGLE is on; returns this for chaining. */
+	public ModOption hiddenBy(String toggleKey) {
+		this.hiddenBy = toggleKey;
+		return this;
 	}
 
 	/** MULTISELECT default selection (comma-separated); returns this for chaining. */

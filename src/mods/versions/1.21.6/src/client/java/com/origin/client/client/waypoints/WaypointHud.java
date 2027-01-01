@@ -1,5 +1,6 @@
 package com.origin.client.client.waypoints;
 
+import com.origin.client.client.gui.Motion;
 import com.origin.client.client.mods.Mods;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
@@ -48,38 +49,61 @@ public final class WaypointHud {
 		camX = c.x;
 		camY = c.y;
 		camZ = c.z;
+		frameViewProj = null;
 		valid = true;
 	}
 
-	/** This frame's view-projection, as vanilla builds it in renderLevel (see the class comment). */
+	// This frame's view-projection: worked out once per captured frame, however many markers ask for it.
+	private static Matrix4f frameViewProj;
+
+	/**
+	 * This frame's view-projection, as vanilla builds it in renderLevel (see the class comment). View bobbing is
+	 * deliberately NOT applied: a world marker should sit still, not bob with the walk cycle.
+	 */
 	private static Matrix4f viewProj(Minecraft mc) {
+		if (frameViewProj != null) {
+			return frameViewProj;
+		}
 		float fov = ((com.origin.client.client.mixin.GameRendererAccessor) mc.gameRenderer)
 				.originclient$getFov(mc.gameRenderer.getMainCamera(), 1.0f, true);
 		float aspect = (float) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
 		Matrix4f viewProj = new Matrix4f().perspective((float) Math.toRadians(fov), aspect, 0.05f, 1024f);
-		return viewProj.rotate(new Quaternionf(ORIENT).conjugate());
+		viewProj.rotate(new Quaternionf(ORIENT).conjugate());
+		frameViewProj = viewProj;
+		return viewProj;
 	}
+
+	// render thread only, reused every call
+	private static final Vector4f POINT = new Vector4f();
+	private static final float[] AT = new float[2];
 
 	/**
 	 * A world point -> GUI px {x, y}, or null when it's behind the camera or no
 	 * frame has been captured. Shared with the party markers (social/PartyWorld),
 	 * which Social's own world hook keeps captured even with Waypoints off.
+	 *
+	 * The point sits on a real screen pixel, not a whole GUI px: whole GUI px made
+	 * labels shake by 2-4 screen pixels as you moved. Move the pose there and draw
+	 * around 0,0. The array is reused: read it before the next call.
 	 */
-	public static int[] project(double x, double y, double z, int sw, int sh) {
+	public static float[] project(double x, double y, double z, int sw, int sh) {
 		if (!valid) {
 			return null;
 		}
-		Vector4f p = new Vector4f((float) (x - camX), (float) (y - camY), (float) (z - camZ), 1f);
+		Vector4f p = POINT.set((float) (x - camX), (float) (y - camY), (float) (z - camZ), 1f);
 		viewProj(Minecraft.getInstance()).transform(p);
 		if (p.w <= 0.05f) {
 			return null;
 		}
-		int sx = Math.round((p.x / p.w * 0.5f + 0.5f) * sw);
-		int sy = Math.round((0.5f - p.y / p.w * 0.5f) * sh);
+		double px = Minecraft.getInstance().getWindow().getGuiScale();
+		float sx = Motion.snap((p.x / p.w * 0.5f + 0.5f) * sw, px);
+		float sy = Motion.snap((0.5f - p.y / p.w * 0.5f) * sh, px);
 		if (sx < -60 || sx > sw + 60 || sy < -60 || sy > sh + 60) {
 			return null;
 		}
-		return new int[]{sx, sy};
+		AT[0] = sx;
+		AT[1] = sy;
+		return AT;
 	}
 
 	public static void render(GuiGraphics g) {
@@ -94,11 +118,6 @@ public final class WaypointHud {
 		Font font = mc.font;
 		int sw = g.guiWidth(), sh = g.guiHeight();
 
-		// The view-projection vanilla draws the world with this frame (minus view
-		// bobbing -- a world marker should sit still, not bob with the walk cycle):
-		// perspective(effective fov, window aspect) * rotation(conjugate(camera)).
-		Matrix4f viewProj = viewProj(mc);
-
 		for (Waypoints.Waypoint w : Waypoints.all()) {
 			if (!w.enabled || !dim.equals(w.dimension)) {
 				continue;
@@ -108,30 +127,31 @@ public final class WaypointHud {
 			}
 			// anchor: just above the waypoint block
 			double wx = w.x + 0.5 - camX, wy = w.y + 1.8 - camY, wz = w.z + 0.5 - camZ;
-			Vector4f p = new Vector4f((float) wx, (float) wy, (float) wz, 1f);
-			viewProj.transform(p);
-			if (p.w <= 0.05f) {
-				continue;   // behind the camera — a waypoint is only shown when looked at
-			}
-			int sx = Math.round((p.x / p.w * 0.5f + 0.5f) * sw);
-			int sy = Math.round((0.5f - p.y / p.w * 0.5f) * sh);
-			if (sx < -60 || sx > sw + 60 || sy < -60 || sy > sh + 60) {
-				continue;
+			float[] at = project(w.x + 0.5, w.y + 1.8, w.z + 0.5, sw, sh);
+			if (at == null) {
+				continue;   // behind the camera (a waypoint is only shown when looked at) or off screen
 			}
 			double dist = Math.sqrt(wx * wx + wy * wy + wz * wz);
 
-			int y = sy;
-			if (w.showIcon) {
-				int r = Math.max(2, (int) Math.round(6 * w.iconScale));   // floor 2 so 0.25× reads smaller than 0.5×
-				marker(g, sx, y, r, opaque(w.iconColor), 255);   // same refined marker as the locator
-				y += r + 4;
-			}
-			if (w.showText && !w.name.isEmpty()) {
-				y += pillText(g, font, sx, y, w.name, (float) w.textScale, opaque(w.textColor), w.textBgColor);
-			}
-			if (w.showDistance) {
-				pillText(g, font, sx, y, (int) Math.round(dist) + "m", (float) w.distScale,
-						opaque(w.textColor), w.textBgColor);
+			var pose = g.pose();
+			pose.pushMatrix();
+			try {
+				pose.translate(at[0], at[1]);
+				int y = 0;
+				if (w.showIcon) {
+					int r = Math.max(2, (int) Math.round(6 * w.iconScale));   // floor 2 so 0.25× reads smaller than 0.5×
+					marker(g, 0, y, r, opaque(w.iconColor), 255);   // same refined marker as the locator
+					y += r + 4;
+				}
+				if (w.showText && !w.name.isEmpty()) {
+					y += pillText(g, font, 0, y, w.name, (float) w.textScale, opaque(w.textColor), w.textBgColor);
+				}
+				if (w.showDistance) {
+					pillText(g, font, 0, y, (int) Math.round(dist) + "m", (float) w.distScale,
+							opaque(w.textColor), w.textBgColor);
+				}
+			} finally {
+				pose.popMatrix();
 			}
 		}
 
@@ -159,10 +179,13 @@ public final class WaypointHud {
 			double x = pos.x(sw, w), y = pos.y(sh, h);
 			var pose = g.pose();
 			pose.pushMatrix();
-			pose.translate((float) x, (float) y);
-			pose.scale((float) pos.scale, (float) pos.scale);
-			drawBar(g, mc, 0, 0, BAR_W, true);
-			pose.popMatrix();
+			try {
+				pose.translate((float) x, (float) y);
+				pose.scale((float) pos.scale, (float) pos.scale);
+				drawBar(g, mc, 0, 0, BAR_W, true);
+			} finally {
+				pose.popMatrix();
+			}
 		}
 	}
 
@@ -244,7 +267,9 @@ public final class WaypointHud {
 
 		String dim = mc.level.dimension().location().toString();
 		float viewYaw = mc.gameRenderer.getMainCamera().getYRot();
-		double px = mc.player.getX(), pz = mc.player.getZ();
+		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		double px = Mth.lerp(partial, mc.player.xo, mc.player.getX());
+		double pz = Mth.lerp(partial, mc.player.zo, mc.player.getZ());
 		for (Waypoints.Waypoint w : Waypoints.all()) {
 			if (!w.enabled || !dim.equals(w.dimension)) {
 				continue;
@@ -306,22 +331,25 @@ public final class WaypointHud {
 		int fill = (a << 24) | (color & 0xFFFFFF);
 		var pose = g.pose();
 		pose.pushMatrix();
-		// The local gem is EXACTLY 5 rows tall (9 wide), rows -2..2 with its visual
-		// centre at local (0.5, 0.5); this offset puts that centre on (cx, cy), so at
-		// s=1 the gem spans the full 5px bar height — border to border, never past.
-		pose.translate((float) (cx - 0.5 * s), (float) (cy - 0.5 * s));
-		pose.scale(s, s);
-		// outline rhombus (widths 1/5/9/5/1)
-		g.fill(0, -2, 1, -1, outline);
-		g.fill(-2, -1, 3, 0, outline);
-		g.fill(-4, 0, 5, 1, outline);
-		g.fill(-2, 1, 3, 2, outline);
-		g.fill(0, 2, 1, 3, outline);
-		// colour core (inset 1: widths 3/7/3) — solid fill, no highlight dot
-		g.fill(-1, -1, 2, 0, fill);
-		g.fill(-3, 0, 4, 1, fill);
-		g.fill(-1, 1, 2, 2, fill);
-		pose.popMatrix();
+		try {
+			// The local gem is EXACTLY 5 rows tall (9 wide), rows -2..2 with its visual
+			// centre at local (0.5, 0.5); this offset puts that centre on (cx, cy), so at
+			// s=1 the gem spans the full 5px bar height — border to border, never past.
+			pose.translate((float) (cx - 0.5 * s), (float) (cy - 0.5 * s));
+			pose.scale(s, s);
+			// outline rhombus (widths 1/5/9/5/1)
+			g.fill(0, -2, 1, -1, outline);
+			g.fill(-2, -1, 3, 0, outline);
+			g.fill(-4, 0, 5, 1, outline);
+			g.fill(-2, 1, 3, 2, outline);
+			g.fill(0, 2, 1, 3, outline);
+			// colour core (inset 1: widths 3/7/3) — solid fill, no highlight dot
+			g.fill(-1, -1, 2, 0, fill);
+			g.fill(-3, 0, 4, 1, fill);
+			g.fill(-1, 1, 2, 2, fill);
+		} finally {
+			pose.popMatrix();
+		}
 	}
 
 	// The waypoint marker — a refined diamond gem: a dark outline for contrast on ANY
@@ -353,14 +381,17 @@ public final class WaypointHud {
 		float s = Math.max(0.5f, scale);
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate((float) cx, (float) y);
-		pose.scale(s, s);
-		int tw = font.width(text);
-		if (((bg >>> 24) & 0xFF) > 0) {
-			g.fill(-tw / 2 - 2, -2, tw / 2 + 2, 9, bg);
+		try {
+			pose.translate((float) cx, (float) y);
+			pose.scale(s, s);
+			int tw = font.width(text);
+			if (((bg >>> 24) & 0xFF) > 0) {
+				g.fill(-tw / 2 - 2, -2, tw / 2 + 2, 9, bg);
+			}
+			g.drawString(font, text, -tw / 2, 0, color, false);
+		} finally {
+			pose.popMatrix();
 		}
-		g.drawString(font, text, -tw / 2, 0, color, false);
-		pose.popMatrix();
 		return Math.round(12 * s);
 	}
 

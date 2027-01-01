@@ -46,6 +46,8 @@ public class GuiHudMixin {
 			} catch (Throwable ignored) {
 				// never take the HUD down over the tab overlay
 			}
+		} else {
+			com.origin.client.client.hud.OriginTabList.closed();
 		}
 	}
 
@@ -57,6 +59,10 @@ public class GuiHudMixin {
 	// GuiGraphics (ColorGrade.process(GuiGraphics)), not an immediate draw.
 	@Inject(method = "render", at = @At("HEAD"))
 	private void originclient$colorGrade(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		// Armor Status -> Hotbar Slots: needs the finished world with no HUD on it yet. BEFORE the grade here: the
+		// grade copies the world now and draws that copy over everything later, so a match made after it would be
+		// painted over. If it stops applying, the strip's cells show the player's hand and look lighter than the hotbar.
+		com.origin.client.client.hud.ArmorSlotsHud.matchHotbar(net.minecraft.client.Minecraft.getInstance());
 		try {
 			com.origin.client.client.render.ColorGrade.process(guiGraphics);
 		} catch (Throwable t) {
