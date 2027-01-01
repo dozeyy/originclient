@@ -14,6 +14,8 @@ module's *.mixins.json that targets a Minecraft class (net/minecraft, com/mojang
   - every injector's method = "name" is declared in a target class;
   - every @At / @Slice target = "Lowner;name(...)" / "Lowner;name:type" exists on that owner or a
     supertype of it (a call through a subclass names the subclass as owner);
+  - that call or field is really used in the bytecode of each method the injector names (26.2's F2 hook
+    named Screenshot.grab inside KeyboardHandler.keyPress: both exist, but keyPress no longer calls it);
   - every @Accessor / @Invoker name exists in a target class.
 It fails loudly when it cannot find the jar, so 26.x is never "checked" by checking nothing.
 
@@ -32,6 +34,16 @@ import sys
 import zipfile
 
 MC_PREFIXES = ("net/minecraft/", "com/mojang/")
+# "Mixin.method" pairs whose @At target is knowingly absent from that method, and why that is harmless.
+ALLOW_UNUSED = {
+    "MenuBlurRadiusMixin.extract": "spare selector: the hook binds in render(), which makes the call (26.1, 26.2)",
+}
+INJECTOR = re.compile(r"@(?:Inject|Redirect|Modify\w+|Wrap\w+)\s*\(")
+# Operand bytes per JVM opcode (every other opcode has none; the switches and `wide` are handled in code_refs).
+OPERANDS = {op: n for n, ops in {
+    1: [16, 18, *range(21, 26), *range(54, 59), 169, 188],
+    2: [17, 19, 20, 132, *range(153, 169), *range(178, 185), 187, 189, 192, 193, 198, 199],
+    3: [197], 4: [185, 186, 200, 201]}.items() for op in ops}
 OBJECT_METHODS = {"<init>", "equals", "hashCode", "toString", "getClass", "notify", "notifyAll", "wait",
                   "clone", "finalize"}
 
@@ -39,18 +51,37 @@ OBJECT_METHODS = {"<init>", "equals", "hashCode", "toString", "getClass", "notif
 # ---- class files -------------------------------------------------------------------------------
 
 class ClassInfo:
-    __slots__ = ("name", "super", "interfaces", "methods", "fields")
+    __slots__ = ("name", "super", "interfaces", "methods", "fields", "uses")
 
-    def __init__(self, name, sup, interfaces, methods, fields):
+    def __init__(self, name, sup, interfaces, methods, fields, uses):
         self.name = name
         self.super = sup
         self.interfaces = interfaces
         self.methods = methods
         self.fields = fields
+        self.uses = uses   # (method name, descriptor) -> {(owner, member name, descriptor)} its code touches
+
+
+def code_refs(code, refs):
+    """The methods and fields one method's bytecode calls, reads or writes."""
+    out, pc = set(), 0
+    while pc < len(code):
+        op = code[pc]
+        if 178 <= op <= 185:   # getstatic .. invokeinterface
+            out.add(refs[struct.unpack_from(">H", code, pc + 1)[0]])
+        if op in (170, 171):   # tableswitch, lookupswitch: padded to 4 bytes, then a counted table
+            pc = (pc + 4) & ~3
+            lo, hi = struct.unpack_from(">ii", code, pc + 4)
+            pc += 12 + 4 * (hi - lo + 1) if op == 170 else 8 + 8 * lo
+        elif op == 196:        # wide
+            pc += 6 if code[pc + 1] == 132 else 4
+        else:
+            pc += 1 + OPERANDS.get(op, 0)
+    return out
 
 
 def read_class(data):
-    """Parses a .class file's name, supertypes and member names (constant pool walk, nothing else)."""
+    """Parses a .class file's name, supertypes, member names and what each method's code uses."""
     if data[:4] != b"\xca\xfe\xba\xbe":
         raise ValueError("not a class file")
     pos = 8
@@ -58,6 +89,7 @@ def read_class(data):
     pos += 2
     utf8 = {}
     classes = {}
+    pairs = {}   # Fieldref / Methodref / InterfaceMethodref / NameAndType: two indexes each
     i = 1
     while i < count:
         tag = data[pos]
@@ -73,6 +105,8 @@ def read_class(data):
         elif tag == 15:
             pos += 3
         elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+            if 9 <= tag <= 12:
+                pairs[i] = (tag, *struct.unpack_from(">HH", data, pos))
             pos += 4
         elif tag in (5, 6):
             pos += 8
@@ -91,23 +125,29 @@ def read_class(data):
         interfaces.append(cls(struct.unpack_from(">H", data, pos)[0]))
         pos += 2
 
+    refs = {k: (cls(a), *(utf8[x] for x in pairs[b][1:])) for k, (tag, a, b) in pairs.items() if tag != 12}
+    uses = {}
+
     def members():
         nonlocal pos
         (n,) = struct.unpack_from(">H", data, pos)
         pos += 2
         names = set()
         for _ in range(n):
-            _acc, name_idx, _desc, n_attr = struct.unpack_from(">HHHH", data, pos)
+            _acc, name_idx, desc_idx, n_attr = struct.unpack_from(">HHHH", data, pos)
             pos += 8
             names.add(utf8[name_idx])
             for _ in range(n_attr):
-                (length,) = struct.unpack_from(">I", data, pos + 2)
+                attr, length = struct.unpack_from(">HI", data, pos)
+                if utf8[attr] == "Code":
+                    (n_code,) = struct.unpack_from(">I", data, pos + 10)
+                    uses[utf8[name_idx], utf8[desc_idx]] = code_refs(data[pos + 14:pos + 14 + n_code], refs)
                 pos += 6 + length
         return names
 
     fields = members()
     methods = members()
-    return ClassInfo(cls(this_idx), cls(super_idx), interfaces, methods, fields)
+    return ClassInfo(cls(this_idx), cls(super_idx), interfaces, methods, fields, uses)
 
 
 class JarIndex:
@@ -279,6 +319,27 @@ def find_member(index, owner, name, field):
     return None if unknown else False
 
 
+def unused_targets(src, name, infos):
+    """Injector targets that exist but that the method they are looked for in never uses."""
+    problems = []
+    src = re.sub(r'"\s*\+\s*"', "", src)   # "a" + "b" split over lines is one selector
+    for m in INJECTOR.finditer(src):
+        body = balanced(src, m.end() - 1)
+        sel = re.search(r"\bmethod\s*=\s*(\{[^}]*\}|\"[^\"]*\")", body)
+        targets = re.findall(r"\btarget\s*=\s*\"L([\w/$]+);([\w$<>]+)(?::|(?=\())([^\"]*)\"", body)
+        for spec in re.findall(r"\"([^\"]+)\"", sel.group(1)) if sel else []:
+            n = method_name(spec)
+            desc = spec[spec.index("("):] if "(" in spec else None
+            rx = re.compile(re.escape(n).replace("\\*", ".*"))
+            used = [refs for i in infos for (mn, md), refs in i.uses.items()
+                    if rx.fullmatch(mn) and desc in (None, md)]
+            for t in targets:
+                if (t[0].startswith(MC_PREFIXES) and not any(t in refs for refs in used)
+                        and "%s.%s" % (name[:-5], n) not in ALLOW_UNUSED):
+                    problems.append("%s: method \"%s\" never uses %s.%s%s" % (name, spec, *t))
+    return problems
+
+
 def check_source(path, index):
     """Problems found in one mixin source: a list of strings (empty = fine)."""
     with open(path, encoding="utf-8") as f:
@@ -322,6 +383,8 @@ def check_source(path, index):
             problems.append("%s: call target class %s does not exist" % (name, owner))
         elif find_member(index, owner, member, kind == ":") is False:
             problems.append("%s: call target %s.%s does not exist" % (name, owner, member))
+    if not problems:   # a name that is gone altogether is already reported above
+        problems += unused_targets(src, name, infos)
     for kind, args, decl in re.findall(r"@(Accessor|Invoker)\s*(\([^)]*\))?\s*[^;{]*?\b(\w+)\s*\(", src):
         explicit = re.search(r"\"([^\"]+)\"", args or "")
         if explicit:
@@ -368,7 +431,7 @@ def main(argv=None):
         print("::error::No Minecraft mixin was checked: the gate found nothing to check, which is never right.")
         return 1
     if problems:
-        print("::error::Origin mixins target things that don't exist on Minecraft %s "
+        print("::error::Origin mixins target things Minecraft %s doesn't have, or doesn't use there "
               "(the feature behind each would silently do nothing):" % version)
         for p in problems:
             print("  " + p)

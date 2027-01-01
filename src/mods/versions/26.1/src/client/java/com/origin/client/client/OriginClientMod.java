@@ -319,11 +319,12 @@ public class OriginClientMod implements ClientModInitializer {
 		});
 		// Pause menu "Mods | Origin" row (Will, 2026-11-04; addPauseModsRow). Mod Menu adds its
 		// own "Mods" button from its AFTER_INIT listener and the order between mods' listeners is
-		// not fixed, so the row is built once per init after the first frame's extract, after every listener has run.
+		// not fixed, so the row is built once per init, right before the first frame is extracted: every listener has
+		// run by then, and that frame already shows the row (afterExtract drew one frame without it, then jumped).
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, sw, sh) -> {
 			if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
 				final boolean[] built = {false};
-				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register((s, g, mx, my, tick) -> {
+				net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.beforeExtract(screen).register((s, g, mx, my, tick) -> {
 					if (!built[0]) {
 						built[0] = true;
 						addPauseModsRow(client, s);
