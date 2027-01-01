@@ -6,6 +6,9 @@
 # feature <id> | <label> | <groups> [/ <groups>]
 group iris | Origin's Iris hooks | iris ~1.5.2 | IrisShadowDirectivesMixin IrisWatermarkMixin IrisShadowRendererHalfRateMixin IrisPipelineHalfRateMixin
 group sodium | Origin's Sodium hooks | sodium ~0.4.9 | SodiumShadowWalkMixin SodiumChunkChangeMixin SodiumShadowWalkDevMixin SodiumSectionShadowMapMixin SodiumRegionShadowMapMixin
+# Only 0.4.9 submits empty draws (fixed in Sodium 0.4.10), so this hook stops there.
+group sodiumEmptyDraws | Origin's Sodium empty-draw fix | sodium >=0.4.9 <0.4.10- | SodiumEmptyDrawMixin
+sig sodiumEmptyDraws | me.jellysquid.mods.sodium.client.render.chunk.RegionChunkRenderer | addDrawCall(Lme/jellysquid/mods/sodium/client/gl/util/ElementRange;JI)V
 group jei | Origin's JEI show/hide switch | jei >=12.4.0.22 <13.0.0- | JeiGuiEventHandlerMixin JeiClientInputHandlerMixin
 # JEI signature table: every JEI method the two Jei*Mixins inject into, owner + name + descriptor from
 # javap -s on the pinned JEI jar (12.4.0.22). A miss turns the jei group off before its mixins apply.

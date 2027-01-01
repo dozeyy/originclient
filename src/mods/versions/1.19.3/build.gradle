@@ -102,7 +102,7 @@ dependencies {
 	// sodium-fabric-mc1.19.3-0.4.9+build.23, iris-mc1.19.3-1.5.2). Modrinth version ids, not
 	// version numbers. modCompileOnly = never on the runtime classpath, never `include`d: the
 	// shipping jar stays Origin-only and every hook fails soft when the mod isn't installed.
-	modCompileOnly "maven.modrinth:sodium:idtcaIVT"
+	modCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	modCompileOnly "maven.modrinth:iris:ExtC2pRY"
 	// Iris bundles its GLSL toolchain (anarres jcpp preprocessor, douira's
 	// glsl-transformer, antlr4 runtime) as jar-in-jar. Loading Iris via a raw
