@@ -238,6 +238,7 @@ def _prod_client(disable_ids=None):
         '\tmods.setFrom(fileTree("mods") { include "*.jar" })\n'
         '\trunDir = file("run")\n'
         "\tuseXVFB = false\n"
+        "\tjvmArgs.add('-Dfabric.debug.loadLate=indium')\n"
         '\tdef natives = tasks.named("extractNatives")\n'
         "\tdependsOn natives\n"
         '\tjvmArgs.add(natives.map { "-Djava.library.path=" + it.destinationDir.absolutePath })\n'
