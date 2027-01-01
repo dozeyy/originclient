@@ -78,12 +78,14 @@ final class OriginDevWorld {
 			}
 			if (phase == 81) {
 				grab(mc, dir, "title_options_1920x1080.png");   // TitleBlur logs once whether it drew
-				// More pack presets than the row holds: arrows page through them
+				// More pack presets than the row holds: arrows page through them (the row needs Minecraft's pack screen behind it)
 				for (String name : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
 						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
 					com.origin.client.client.packs.PackHub.index().savePreset(name, java.util.List.of());
 				}
-				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(new net.minecraft.client.gui.screens.packs.PackSelectionScreen(
+						mc.getResourcePackRepository(), r -> { }, mc.getResourcePackDirectory(),
+						net.minecraft.network.chat.Component.literal("Resource Packs"))).devTab("installed"));
 				phase = 82;
 				nextAt = now + 2500;
 				return;
