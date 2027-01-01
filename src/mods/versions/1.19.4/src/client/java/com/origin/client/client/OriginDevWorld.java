@@ -187,7 +187,10 @@ final class OriginDevWorld {
 						"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
 					com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.Collections.emptyList());
 				}
-				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed"));
+				// the presets row needs Minecraft's pack screen behind it
+				mc.setScreen(new com.origin.client.client.packs.ResourcePackHubScreen(
+						new net.minecraft.client.gui.screens.packs.PackSelectionScreen(mc.getResourcePackRepository(), r -> { },
+								mc.getResourcePackDirectory(), net.minecraft.network.chat.Component.literal("Resource Packs"))).devTab("installed"));
 				phase = 92;
 				nextAt = now + 4000;
 				return;
