@@ -491,7 +491,7 @@ final class OriginDevWorld {
 		boolean dark = s[1].equals("obsidian");   // a closed room with no light in it
 		asRun(mc, "replaceitem entity @a slot.armor.chest air", "replaceitem entity @a slot.armor.legs air",
 				"replaceitem entity @a slot.armor.feet air",
-				"replaceitem entity @a slot.weapon " + (s[2].equals("sword") ? "minecraft:diamond_sword" : "air"),
+				"replaceitem entity @a slot.hotbar.0 " + (s[2].equals("sword") ? "minecraft:diamond_sword" : "air"),
 				"execute @a ~ ~ ~ fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air",
 				"execute @a ~ ~ ~ fill ~-9 ~-1 ~-9 ~9 " + (dark ? "~6 ~9 minecraft:obsidian 0 hollow" : "~-1 ~9 minecraft:" + s[1]));
 		if (s[3].equals("pack")) {
