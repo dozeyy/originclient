@@ -1,6 +1,7 @@
 package com.origin.client.client.mixin;
 
 import com.origin.client.client.OriginClientMod;
+import com.origin.client.client.gui.Motion;
 import com.origin.client.client.mods.Mods;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
@@ -60,18 +61,23 @@ public class GameRendererMixin {
 			originclient$lastNanos = now;
 
 			if (Mods.on("zoom") && Mods.bool("zoom", "smoothZoom")) {
-				double rate = 1.0 - Math.exp(-dt / 70.0);   // ~70ms time constant, per-frame
+				double rate = Motion.rate(dt, 70.0);   // ~70ms time constant, per-frame
 				OriginClientMod.zoomAnim += (target - OriginClientMod.zoomAnim) * rate;
 				if (Math.abs(target - OriginClientMod.zoomAnim) < 0.0015) {
 					OriginClientMod.zoomAnim = target;
 				}
+				// The drawn scroll-zoom depth follows zoomScrollFactor on the same curve, so a wheel notch
+				// (15%) glides like zooming in and out does instead of jumping the view in one frame.
+				OriginClientMod.zoomScroll += (OriginClientMod.zoomScrollFactor - OriginClientMod.zoomScroll) * rate;
 			} else {
 				OriginClientMod.zoomAnim = target;
+				OriginClientMod.zoomScroll = OriginClientMod.zoomScrollFactor;
 			}
 			// The scroll-zoom depth stays until the zoom-out ease is over (it was reset on the
 			// release tick, so the FOV jumped mid-ease); a fresh zoom starts at the normal depth.
 			if (!active && OriginClientMod.zoomAnim <= 0.001) {
 				OriginClientMod.zoomScrollFactor = 1.0;
+				OriginClientMod.zoomScroll = 1.0;
 			}
 		} catch (Throwable t) {
 			// A zoom error must never crash the frame — the ease just holds still.

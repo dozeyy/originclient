@@ -105,6 +105,7 @@ public abstract class ChatTimestampMixin {
 			+ "Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
 			at = @At("HEAD"), argsOnly = true)
 	private Component originclient$transform(Component message) {
+		long slideBefore = originclient$lastMessageMs;
 		originclient$lastMessageMs = Util.getMillis();
 		if (!Mods.on("chat")) {
 			// Stacking skipped: the line remembered for Stack Spam is no longer the newest one,
@@ -118,6 +119,8 @@ public abstract class ChatTimestampMixin {
 			String base = message.getString();
 			if (base.equals(originclient$lastBase) && !allMessages.isEmpty()) {
 				originclient$lastCount++;
+				// The repeat takes the old line's place and adds none: nothing to slide in.
+				originclient$lastMessageMs = slideBefore;
 				GuiMessage previous = allMessages.remove(0);   // drop the previous identical line
 				originclient$dropNewestLines(previous);
 				// Keep the line's own styles (colour, hover, click link): the original

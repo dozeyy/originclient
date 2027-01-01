@@ -50,6 +50,8 @@ public class OriginClientMod implements ClientModInitializer {
 	public static volatile double zoomScrollFactor = 1.0;
 	// Eased zoom progress (0 = off, 1 = fully zoomed): advanced once per frame by
 	// GameRendererMixin, read by CameraMixin's calculateFov hook.
+	// The scroll-zoom depth as drawn (GameRendererMixin eases it, CameraMixin reads it).
+	public static volatile double zoomScroll = 1.0;
 	public static volatile double zoomAnim = 0;
 	// Edge-trigger for death waypoints: true while the player is alive, so a death
 	// drops exactly one waypoint on the alive→dead transition.

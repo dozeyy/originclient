@@ -138,7 +138,7 @@ public class FriendsScreen extends OriginWindow {
 						   boolean pending, boolean head, float h) {
 	}
 
-	private record Msg(String from, String name, String text, long at, boolean pending) {
+	private record Msg(String id, String from, String name, String text, long at, boolean pending) {
 	}
 
 	private List<ChatRow> chatRows = List.of();
@@ -451,7 +451,7 @@ public class FriendsScreen extends OriginWindow {
 			scrollToKey = null;
 		}
 		listTarget = Math.max(0, Math.min(listMax, listTarget));
-		listScroll += (listTarget - listScroll) * 0.3;
+		listScroll = Motion.scroll(listScroll, listTarget, frameMs);
 		listScroll = Math.max(0, Math.min(listMax, listScroll));
 
 		d.clip(BODY_X, LIST_TOP, LIST_W, view);
@@ -954,7 +954,7 @@ public class FriendsScreen extends OriginWindow {
 			List<Msg> msgs = new ArrayList<>(raw.size());
 			for (Message m : raw) {
 				boolean mine = m.from().equals(self);
-				msgs.add(new Msg(m.from(), mine ? myName : nz(f.name()), m.text(), m.at(), m.pending()));
+				msgs.add(new Msg(m.id(), m.from(), mine ? myName : nz(f.name()), m.text(), m.at(), m.pending()));
 			}
 			return msgs;
 		}, self, "No messages yet. Say hi to " + nz(f.name()) + ".", "@user");
@@ -1032,7 +1032,7 @@ public class FriendsScreen extends OriginWindow {
 		float gy = DIVIDER + 12, gridH = shown * pitch - 6;
 		memMax = Math.max(0, (rows - shown) * pitch);
 		memTarget = Math.max(0, Math.min(memMax, memTarget));
-		memScroll += (memTarget - memScroll) * 0.3;
+		memScroll = Motion.scroll(memScroll, memTarget, frameMs);
 		memScroll = Math.max(0, Math.min(memMax, memScroll));
 		gridTop = gy;
 		gridBot = gy + gridH;
@@ -1065,7 +1065,7 @@ public class FriendsScreen extends OriginWindow {
 		drawChat(d, RX, RW, chatTop + 6, sigParty(PARTY, rawParty), () -> {
 			List<Msg> msgs = new ArrayList<>(rawParty.size());
 			for (PartyMessage m : rawParty) {
-				msgs.add(new Msg(m.from(), nz(m.name()), m.text(), m.at(), m.pending()));
+				msgs.add(new Msg(m.id(), m.from(), nz(m.name()), m.text(), m.at(), m.pending()));
 			}
 			return msgs;
 		}, self, "Party chat. In game, type /" + Social.COMMAND + " <message>.", "@title-multiplayer");
@@ -1236,7 +1236,9 @@ public class FriendsScreen extends OriginWindow {
 		return day.equals(today.minusDays(1)) ? "Yesterday" : DAY.format(day);
 	}
 
-	private void layoutChat(OriginDeck d, List<Msg> msgs, String self, float width) {
+	/** Lays the rows out; returns the height of everything below message `anchorId` (0 if it isn't there). */
+	private float layoutChat(OriginDeck d, List<Msg> msgs, String self, float width, String anchorId) {
+		float anchorAt = -1;
 		List<ChatRow> rows = new ArrayList<>();
 		float total = 0;
 		float textW = width - 40;
@@ -1262,9 +1264,13 @@ public class FriendsScreen extends OriginWindow {
 			prevDay = day;
 			prevFrom = m.from();
 			prevAt = m.at();
+			if (m.id() != null && m.id().equals(anchorId)) {
+				anchorAt = total;
+			}
 		}
 		chatRows = rows;
 		chatTotal = total;
+		return anchorAt < 0 ? 0 : total - anchorAt;
 	}
 
 	/** Messages bottom-anchored between `top` and CHAT_BOTTOM; scroll 0 = newest. */
@@ -1387,12 +1393,19 @@ public class FriendsScreen extends OriginWindow {
 		sig.scale = d.s;
 		sig.today = today();
 		if (!sig.same(laidSig)) {
+			// Scrolled up to read: scroll counts from the newest line, so a message arriving must add its own
+			// height or it pushes the text being read upwards. Same chat at the same size only.
+			boolean keepPlace = chatTarget > 0 && java.util.Objects.equals(sig.scope, laidSig.scope)
+					&& sig.width == laidSig.width && sig.scale == laidSig.scale;
+			String lastRead = keepPlace ? laidSig.lastId : null;
 			laidSig.copy(sig);
-			layoutChat(d, msgs.get(), self, w);
+			float added = layoutChat(d, msgs.get(), self, w, lastRead);
+			chatTarget += added;
+			chatScroll += added;
 		}
 		chatMax = Math.max(0, chatTotal - viewH);
 		chatTarget = Math.max(0, Math.min(chatMax, chatTarget));
-		chatScroll += (chatTarget - chatScroll) * 0.3;
+		chatScroll = Motion.scroll(chatScroll, chatTarget, frameMs);
 		chatScroll = Math.max(0, Math.min(chatMax, chatScroll));
 
 		d.clip(x, top, w, viewH);
