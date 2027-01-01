@@ -1477,6 +1477,9 @@ public final class Mods {
 
 	public static void setMetaBool(String key, boolean v) {
 		ModsConfig.ensureLoaded();
+		if (new JsonPrimitive(v).equals(ModsConfig.META.get(key))) {
+			return;   // unchanged: opening a mod's page must not rewrite the whole config every time
+		}
 		ModsConfig.META.put(key, new JsonPrimitive(v));
 		ModsConfig.save();
 	}

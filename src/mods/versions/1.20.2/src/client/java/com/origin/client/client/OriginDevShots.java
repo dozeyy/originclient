@@ -34,6 +34,8 @@ public final class OriginDevShots {
 		TITLE, MENU, MENU_LIST, MOD_SETTINGS, SETTINGS, RSHIFT, COSMETICS,
 		// every other Origin window (the 2026-10-12 restyle onto gui/OriginWindow)
 		FPSCOACH, WAYPOINTS, ITEMSIZE, ITEMCOUNTER, QUICKPLAY, SHADERS,
+		// the Resource Pack Hub's presets
+		PACKS_PRESETS,
 		// the mod menu with "Solid Menu Background" off (the see-through mode)
 		MENU_CLEAR,
 		// Friends (social/SocialDemo fills it): a chat, then the party
@@ -106,6 +108,14 @@ public final class OriginDevShots {
 				case ITEMCOUNTER -> new com.origin.client.client.gui.ItemCounterPickerScreen();
 				case QUICKPLAY -> new com.origin.client.client.gui.QuickplayScreen();
 				case SHADERS -> new com.origin.client.client.shaders.ShaderBrowserScreen(null);
+				// More presets than the row holds: arrows page through them
+				case PACKS_PRESETS -> {
+					for (String p : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
+							"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
+						com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.List.of());
+					}
+					yield new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed");
+				}
 				case MENU_CLEAR -> new OriginModMenuScreen().preview(false, false);
 				case STEP_CARD -> new OriginModMenuScreen().preview(false, false).withSearch(stepSearch());
 				case STEP_ROW -> new OriginModMenuScreen().preview(true, false).withSearch(stepSearch());
