@@ -14,6 +14,8 @@ the harness never finished (the game didn't boot, wedged, or was killed).
 A module with "inworld": true (live-modules.json) ends the design set with the in-world
 step (OriginDevWorld.inWorldTick); its "[origin-smoke] in-world: FAIL <reason>" line fails
 the gate even when every PNG made it.
+So does Motion Blur's fallback warning: the blur still draws then, at a fixed strength, so no
+PNG shows it (run 53076865474 went green with the live blend broken on 1.21.11).
 
 Usage: check_shots.py <screenshots-dir> <run.log> [--module NAME]
 Exit 0 = every planned shot is on disk. 1 = not.
@@ -27,6 +29,8 @@ DONE = re.compile(r"\[dev-shots\] done \S* (?:(\d+) shots|world set)")
 CAPTURED = re.compile(r"\[dev-shots\] captured (\S+?\.png)\b", re.I)
 STEP_FAILED = re.compile(r"\[dev-shots\] step (\d+) failed")
 INWORLD_FAIL = re.compile(r"\[origin-smoke\] in-world: FAIL\b ?(.*)")
+# MotionBlur.feed's one warning when it can't set the live blend (test_ci_gates keeps the wording in step).
+BLUR_FALLBACK = "can't follow the frame rate"
 # What usually explains a run that never finished (shown in the failure message).
 HINTS = re.compile(r"\b429\b|Too Many Requests|Could not (GET|HEAD|download)|What went wrong|"
                    r"Mixin apply(ing)? .*failed|Exception in thread \"main\"|BUILD FAILED|timed out", re.I)
@@ -48,6 +52,8 @@ def check(shots_dir, log_text):
     world_fail = INWORLD_FAIL.search(log_text)
     if world_fail:
         return False, f"in-world step failed: {world_fail.group(1).strip()[:200] or 'no reason given'}"
+    if BLUR_FALLBACK in log_text:
+        return False, f"Motion Blur fell back to its fixed strength ('{BLUR_FALLBACK}' in run.log; the exception follows it)."
     expected = int(done.group(1)) if done.group(1) else 1
     failed = sorted({int(s) for s in STEP_FAILED.findall(log_text)})
     if len(pngs) < expected or not pngs:

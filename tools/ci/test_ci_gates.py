@@ -83,6 +83,31 @@ class CheckShots(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("mod menu did not open", msg)
 
+    def test_motion_blur_fallback_fails_even_with_every_png(self):
+        # Run 53076865474: every PNG, job green, and this line in 1.21.11's log.
+        log = ("[Render thread/WARN] (originclient) Motion blur can't follow the frame rate; "
+               "it keeps its 60 fps strength\n[dev-shots] done — world set in /tmp/shots\n")
+        ok, msg = shots.check(self._dir(3), log)
+        self.assertFalse(ok)
+        self.assertIn("Motion Blur", msg)
+        healthy = "[dev-shots] motion blur: frame 100.0 ms, blend 0.607\n[dev-shots] done — world set in /tmp/shots\n"
+        self.assertTrue(shots.check(self._dir(3), healthy)[0])
+
+    def test_every_live_blur_module_takes_the_shot_and_logs_that_line(self):
+        # A module with the live blend (PostPassBlurMixin) must warn in the words the gate looks for, and its
+        # world run must call DevFeatureShots: 1.21.10, 26.1 and 26.2 never drew the blur, and stayed green.
+        found = 0
+        versions = os.path.join(ROOT, "src", "mods", "versions")
+        for v in sorted(os.listdir(versions)):
+            base = os.path.join(versions, v, "src", "client", "java", "com", "origin", "client", "client")
+            if not os.path.isfile(os.path.join(base, "mixin", "PostPassBlurMixin.java")):
+                continue
+            found += 1
+            if v != "1.21.4":   # it swaps a value list instead of writing a GPU buffer: no write to fail
+                self.assertIn(shots.BLUR_FALLBACK, _read(os.path.join(base, "mods", "MotionBlur.java")), v)
+            self.assertIn("DevFeatureShots.apply(", _read(os.path.join(base, "OriginDevWorld.java")), v)
+        self.assertGreaterEqual(found, 8)
+
     def test_done_line_matches_every_harness(self):
         # Every module's harness must still print the line this gate parses.
         versions = os.path.join(ROOT, "src", "mods", "versions")

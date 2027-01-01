@@ -24,7 +24,8 @@ import java.util.Set;
  * the game's own screens -- Select World -> "Create New World" -> "Create New
  * World" -- by pressing the buttons by their translated label (the same keys
  * on every version), waits for the world to draw, then captures it with Color
- * Saturation off and on, then your player in third person wearing head, face
+ * Saturation off and on, then the in-world features (DevFeatureShots: every HUD
+ * readout, Hitbox, Rain and Snow, Motion Blur, Nametags in F5), then your player in third person wearing head, face
  * and back items from every side (with and without the skin's outer layer:
  * the cosmetics fit over it), the pause menu, the Cosmetics window and a demo
  * party (Party HUD, markers, a ping), and quits.
@@ -93,6 +94,8 @@ final class OriginDevWorld {
 				}
 				if (loadedAt == 0) {
 					loadedAt = now;
+					// The feature shots' stage goes up now, so its chunks re-mesh during the 20 s spawn wait.
+					featureScene(mc);
 					return;
 				}
 				if (now - loadedAt < 20000) {
@@ -119,6 +122,14 @@ final class OriginDevWorld {
 			if (phase == 3) {
 				grab(mc, dir, "world_bright_1920x1080.png");
 				Mods.setOn("colorsaturation", false);
+				// The Origin features that only show in a world (DevFeatureShots), then the rest.
+				phase = 20;
+				return;
+			}
+			if (phase == 20) {
+				if (featureStep(mc, dir)) {
+					return;
+				}
 				// With a shader pack on (dev-shots shaderpack=true), measure the shader speed-ups first.
 				phase = com.origin.client.client.shaders.IrisBridge.currentPack() != null ? 40 : 30;
 				return;
@@ -771,6 +782,59 @@ final class OriginDevWorld {
 		return String.format(java.util.Locale.ROOT,
 				"frames=%d entities/frame asked=%.1f skipped=%.1f drawn=%.1f | block entities/frame asked=%.1f skipped=%.1f drawn=%.1f",
 				f, seenE, skipE, seenE - skipE, seenBE, skipBE, seenBE - skipBE);
+	}
+
+	// ---- Origin features in a real world (DevFeatureShots: HUD readouts, Hitbox, Weather, Nametags) ----
+	private static int featIdx = -1;
+
+	/** Builds the feature shots' stage and scene (DevFeatureShots.sceneCommands) around the player. */
+	private static void featureScene(Minecraft mc) {
+		float yaw = mc.player.getYRot();
+		double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
+		featServer(mc, server -> DevFeatureShots.sceneCommands(px, py, pz, yaw, DevFeatureShots.Dialect.SNBT_NAMES));
+	}
+
+	/** One step of the feature shots (per shot: switch on + wait, grab); false once all are taken. */
+	private static boolean featureStep(Minecraft mc, String dir) {
+		if (mc.gui.screen() instanceof PauseScreen) {   // the screen lives on Gui
+			mc.gui.setScreen(null);
+		}
+		DevFeatureShots.Shot[] shots = DevFeatureShots.Shot.values();
+		if (featIdx == -1) {
+			mc.player.setXRot(10f);   // a little down: the mobs 6 blocks ahead sit mid-frame, sky still in view
+		} else {
+			grab(mc, dir, shots[featIdx].file);
+		}
+		featIdx++;
+		if (featIdx >= shots.length) {
+			DevFeatureShots.restore();
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			mc.player.setXRot(0f);
+			featServer(mc, server -> DevFeatureShots.cleanupCommands(DevFeatureShots.Dialect.SNBT_NAMES));
+			log("[dev-shots] feature shots done");
+			return false;
+		}
+		DevFeatureShots.Shot s = shots[featIdx];
+		DevFeatureShots.apply(s);
+		mc.options.setCameraType(s.thirdPerson ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+				: net.minecraft.client.CameraType.FIRST_PERSON);
+		nextAt = System.currentTimeMillis() + s.settleMs;
+		return true;
+	}
+
+	/** Runs the commands the function builds on the integrated server's thread (feedback suppressed). */
+	private static void featServer(Minecraft mc,
+			java.util.function.Function<net.minecraft.server.MinecraftServer, java.util.List<String>> build) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) {
+			return;
+		}
+		server.execute(() -> {
+			var src = server.createCommandSourceStack().withSuppressedOutput();
+			for (String c : build.apply(server)) {
+				server.getCommands().performPrefixedCommand(src, c);
+			}
+		});
 	}
 
 	// ---- cosmetics on your own player, orbited by the freelook camera (toggle mode keeps it latched) ----
