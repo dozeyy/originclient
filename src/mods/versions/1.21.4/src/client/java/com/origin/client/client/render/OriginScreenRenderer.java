@@ -455,7 +455,7 @@ public final class OriginScreenRenderer {
 	 * read from vanilla resources at runtime, so every version module shows its
 	 * own update's scene), blurred by vanilla's blur (follows Accessibility > Menu
 	 * Background Blurriness), dimmed and vignetted. Same cost as vanilla's own
-	 * backdrop (panorama + one blur pass). False: the caller keeps vanilla's.
+	 * backdrop (panorama + one blur), or less: TitleBlur. False: the caller keeps vanilla's.
 	 */
 	public static boolean renderMenuBackdrop(net.minecraft.client.gui.screens.Screen screen, GuiGraphics g, float partialTick) {
 		return backdrop(screen, g, partialTick, true, OriginTheme.CLEAN_DIM_MENU);
@@ -477,8 +477,12 @@ public final class OriginScreenRenderer {
 			if (panorama) {
 				inv.originclient$renderPanorama(g, partialTick);
 			}
-			inv.originclient$renderBlurredBackground();
 			Minecraft mc = Minecraft.getInstance();
+			// Out of a world the same blur runs on a smaller copy (TitleBlur); in one, and on Iris's own
+			// screen (it overrides the blur method), the screen's blur method decides.
+			if (mc.level != null || screen.getClass().getName().endsWith(".ShaderPackScreen") || !TitleBlur.draw()) {
+				inv.originclient$renderBlurredBackground();
+			}
 			int w = mc.getWindow().getGuiScaledWidth();
 			int h = mc.getWindow().getGuiScaledHeight();
 			g.fill(0, 0, w, h, dim);

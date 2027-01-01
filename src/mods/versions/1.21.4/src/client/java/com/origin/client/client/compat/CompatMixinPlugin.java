@@ -27,9 +27,14 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
 		CompatGates.init();
 	}
 
-	/** Hooks whose target signature only exists from 1.21.4 (1.7 Animations' third-person sword turn). */
+	/** Hooks whose target or its signature only exists from 1.21.4: 1.7 Animations' third-person sword turn, and
+	 *  Broken Shield Tint (Mods doesn't offer that one below 1.21.4, see atLeast1214). */
 	private static final Set<String> NEEDS_1_21_4 = Set.of(
-			"com.origin.client.client.mixin.OldAnimationsHandLayerMixin");
+			"com.origin.client.client.mixin.OldAnimationsHandLayerMixin",
+			"com.origin.client.client.mixin.ShieldTintResolveMixin",
+			"com.origin.client.client.mixin.ShieldTintStateMixin",
+			"com.origin.client.client.mixin.ShieldTintDrawMixin",
+			"com.origin.client.client.mixin.ShieldTintPlayerMixin");
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
@@ -40,7 +45,7 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
 	private static Boolean atLeast1214;
 
 	/** True on 1.21.4 (and anything unparseable, so a surprise never switches a 1.21.4 feature off). */
-	private static boolean atLeast1214() {
+	public static boolean atLeast1214() {
 		if (atLeast1214 == null) {
 			boolean ok = true;
 			try {

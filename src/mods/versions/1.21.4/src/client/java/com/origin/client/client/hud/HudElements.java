@@ -57,7 +57,17 @@ public final class HudElements {
 		}
 
 		public HudPos pos() {
-			return HudPos.load(id, new HudPos(defaults.anchor, defaults.dx, defaults.dy, defaults.scale));
+			double[] d = null;
+			try {
+				d = ArmorSlotsHud.defaultSpot(id);   // pieces beside the hotbar make room for each other
+			} catch (Throwable t) {
+				// a malformed stored value must not take the HUD down: the usual spot, and the cause once in the log
+				if (LOGGED_FAILURES.add(id + "/spot")) {
+					com.origin.client.OriginClient.LOGGER.warn("Origin: HUD element '{}' can't make room beside the hotbar; it uses its usual spot", id, t);
+				}
+			}
+			return HudPos.load(id, d != null ? new HudPos((int) d[0], d[1], d[2], d[3])
+					: new HudPos(defaults.anchor, defaults.dx, defaults.dy, defaults.scale));
 		}
 	}
 
@@ -495,6 +505,9 @@ public final class HudElements {
 
 		// ---- Armor Status ----
 		add("armorhud", "armorhud", "Armor", HudPos.ofDefault("armorhud"), mc -> {
+			if (ArmorSlotsHud.on()) {
+				return new int[]{0, 0};   // the other look is in use (next piece)
+			}
 			var items = armorItems(mc);
 			int n = Math.max(1, items.size());
 			boolean vertical = Mods.mode("armorhud", "listMode").equals("Vertical");
@@ -506,6 +519,9 @@ public final class HudElements {
 			}
 			return vertical ? new int[]{19 + (dur ? 34 : 0), n * 19} : new int[]{n * 19, 17 + (dur ? 10 : 0)};
 		}, HudElements::renderArmor);
+		// Armor Status -> Hotbar Slots: the same mod's other look, with its own saved spot
+		add(ArmorSlotsHud.ID, "armorhud", "Armor", HudPos.ofDefault("armorslots"),
+				ArmorSlotsHud::size, ArmorSlotsHud::render);
 
 		// ---- Server Address ----
 		add("serveraddress", "serveraddress", "Server IP", HudPos.ofDefault("serveraddress"), mc -> {
@@ -749,7 +765,7 @@ public final class HudElements {
 	// ---- armor ----
 
 	private static void renderArmor(GuiGraphics g, Minecraft mc, int w, int h) {
-		if (mc.player == null) {
+		if (mc.player == null || ArmorSlotsHud.on()) {
 			return;
 		}
 		List<ItemStack> items = armorItems(mc);
@@ -883,7 +899,7 @@ public final class HudElements {
 	}
 
 	public static void drawBacking(net.minecraft.client.gui.GuiGraphics g, int x, int y, int w, int h, double bg) {
-		if (bg <= 0.01) {
+		if (bg <= 0.01 || w <= 0 || h <= 0) {   // 0x0 = a hidden piece: no backing either
 			return;
 		}
 		int a = (int) (bg * 255);
@@ -906,6 +922,7 @@ public final class HudElements {
 			int[] size = e.measure().apply(mc);
 			double w = size[0] * pos.scale, h = size[1] * pos.scale;
 			double x = pos.x(g.guiWidth(), w), y = pos.y(g.guiHeight(), h);
+			y = ToastBand.below(x, y, w, g.guiWidth(), toastSlots(mc));   // the same spot as renderAll, or it draws twice
 			var p = g.pose();
 			p.pushPose();
 			p.translate(x, y, 0);
@@ -1131,6 +1148,9 @@ public final class HudElements {
 			p.translate(x, y, 0);
 			p.scale((float) pos.scale, (float) pos.scale, 1f);
 			try {
+				if (e.id().equals(ArmorSlotsHud.ID)) {
+					ArmorSlotsHud.drawnAt(x, y, pos.scale, size[1]);
+				}
 				e.renderer().render(g, mc, size[0], size[1]);
 			} catch (Throwable t) {
 				// One bad element must never take the HUD down.

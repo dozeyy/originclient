@@ -83,6 +83,8 @@ public final class OriginAssets {
 			@Override
 			public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager,
 												  Executor background, Executor game) {
+				// Not part of the reload: nothing on the loading screen waits for the preview decoder.
+				background.execute(com.origin.client.client.gui.WebPImages::install);
 				return CompletableFuture.runAsync(OriginAssets::prefetch, background)
 						.exceptionally(t -> null)
 						.thenCompose(v -> barrier.wait(null));
