@@ -117,13 +117,16 @@ public final class OriginDevShots {
 				case SHADERS -> new com.origin.client.client.shaders.ShaderBrowserScreen(null);
 				case PACKS -> new com.origin.client.client.packs.ResourcePackHubScreen(null);
 				case PACKS_BROWSE -> new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("browse");
-				// More presets than the row holds: arrows page through them
+				// More presets than the row holds: arrows page through them (the row needs Minecraft's pack screen behind it)
 				case PACKS_PRESETS -> {
 					for (String p : new String[]{"Bedwars", "Skywars", "Building", "Survival", "Crystal PvP", "Low fire",
 							"Screenshots", "Faithful and friends", "Recording", "Night", "UHC", "The old favourites"}) {
 						com.origin.client.client.packs.PackHub.index().savePreset(p, java.util.List.of());
 					}
-					yield new com.origin.client.client.packs.ResourcePackHubScreen(null).devTab("installed");
+					Minecraft mc = Minecraft.getInstance();
+					yield new com.origin.client.client.packs.ResourcePackHubScreen(new net.minecraft.client.gui.screens.packs.PackSelectionScreen(
+							mc.getResourcePackRepository(), r -> { }, mc.getResourcePackDirectory(),
+							net.minecraft.network.chat.Component.literal("Resource Packs"))).devTab("installed");
 				}
 				case MENU_CLEAR -> new OriginModMenuScreen().preview(false, false);
 				case STEP_CARD -> new OriginModMenuScreen().preview(false, false).withSearch(stepSearch());
