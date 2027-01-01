@@ -18,6 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class GameRendererFrameMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void originclient$syncTextures(CallbackInfo ci) {
+		// remember this frame's partial tick before anything needs it: it is what a pause freezes (render/FramePartial)
+		com.origin.client.client.render.FramePartial.get();
 		HitColor.sync();
 		GlintColorizer.sync();
 		// frame-time ring for the FPS module's 1% low / frame time / graph
