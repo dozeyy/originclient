@@ -106,15 +106,12 @@ final class OriginDevOldAnim {
 		}, 26, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 21, 22);
 		add("f5block", true, main(Items.DIAMOND_SWORD, 1), t -> use(mc, t < 10), 14, 0, 6);
 		add("f5eat", true, main(Items.COOKED_BEEF, 8), t -> use(mc, t < 24), 28, 0, 1, 2, 3, 16);
-		add("f5hurt", true, p -> {
-			hands(p, ItemStack.EMPTY, ItemStack.EMPTY);
-			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
-			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
-		}, t -> {
-			if (t == 0) {
-				server(mc, p -> p.hurt(p.damageSources().generic(), 1F));
-			}
-		}, 10, 0, 3, 4);
+		for (boolean mod : new boolean[]{true, false}) {
+			add("f5hurt", mod, p -> armor(p, false), t -> hurt(mc, t), 10, 0, 3, 4);
+			add("f5hurtfoil", mod, p -> armor(p, true), t -> hurt(mc, t), 10, 3);
+			add("shield", mod, p -> hands(p, new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.SHIELD)),
+					t -> use(mc, t < 10), 14, 0, 1, 2, 3, 8);
+		}
 		add("sneak", true, main(Items.DIAMOND_SWORD, 1), t -> mc.options.keyShift.setDown(t < 10), 16, 0, 1, 2, 3, 10, 11, 12);
 		for (boolean mod : new boolean[]{true, false}) {
 			for (Item i : new Item[]{Items.DIAMOND_SWORD, Items.IRON_PICKAXE, Items.COOKED_BEEF, Items.STICK, Items.CARROT_ON_A_STICK}) {
@@ -129,6 +126,23 @@ final class OriginDevOldAnim {
 
 	private static Consumer<ServerPlayer> main(Item item, int count) {
 		return p -> hands(p, new ItemStack(item, count), ItemStack.EMPTY);
+	}
+
+	private static void armor(net.minecraft.server.level.ServerPlayer p, boolean foil) {
+		hands(p, ItemStack.EMPTY, ItemStack.EMPTY);
+		ItemStack chest = new ItemStack(Items.DIAMOND_CHESTPLATE), legs = new ItemStack(Items.DIAMOND_LEGGINGS);
+		if (foil) {
+			chest.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+			legs.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		}
+		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+		p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, legs);
+	}
+
+	private static void hurt(Minecraft mc, int t) {
+		if (t == 0) {
+			server(mc, p -> p.hurt(p.damageSources().generic(), 1F));
+		}
 	}
 
 	private static void hands(ServerPlayer p, ItemStack main, ItemStack off) {

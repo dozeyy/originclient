@@ -349,6 +349,8 @@ public final class OldAnimations {
 			{"net.minecraft.client.Minecraft", "originclient$noUseDip"},
 			{"net.minecraft.client.renderer.entity.player.PlayerRenderer", "originclient$oldArmPose"},
 			{"net.minecraft.client.renderer.entity.layers.ItemInHandLayer", "originclient$blockTurn"},
+			{"net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer", "originclient$redArmorType"},
+			{"net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer", "originclient$redArmorOverlay"},
 	};
 
 	/** Names of the hooks missing from their (already loaded) target classes; "" when all applied. */
