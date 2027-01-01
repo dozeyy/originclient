@@ -32,6 +32,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+import org.lwjgl.input.Keyboard;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -499,9 +500,11 @@ public class MenuHooks {
 		final GuiButton original = event.button;
 		event.button.playPressSound(mc.getSoundHandler());
 		event.setCanceled(true);
-		mc.displayGuiScreen(new GuiYesNo(new GuiYesNoCallback() {
+		leaveAnswer = new GuiYesNoCallback() {
 			@Override
 			public void confirmClicked(boolean confirmed, int id) {
+				leavePrompt = null;
+				leaveAnswer = null;
 				if (!confirmed) {
 					mc.displayGuiScreen(pause);
 					return;
@@ -516,7 +519,30 @@ public class MenuHooks {
 					replaying = false;
 				}
 			}
-		}, "Leave this world?", "You'll disconnect from the current world or server.", 0));
+		};
+		leavePrompt = new GuiYesNo(leaveAnswer, "Leave this world?",
+				"You'll disconnect from the current world or server.", 0);
+		mc.displayGuiScreen(leavePrompt);
+	}
+
+	/** The open "Leave this world?" prompt and its answer; null once answered. */
+	private static GuiYesNo leavePrompt;
+	private static GuiYesNoCallback leaveAnswer;
+
+	/**
+	 * Esc on that prompt answers No, as vanilla's ConfirmScreen does on later versions. 1.8.9's
+	 * GuiYesNo has no Esc of its own: GuiScreen closes it to the GAME and the callback never runs,
+	 * so the pause menu was skipped. Caught here and not in a GuiYesNo subclass: a com.origin.*
+	 * screen class stops following Vanilla Menus / Vanilla Buttons and Menu Blur's Pause option.
+	 */
+	@SubscribeEvent
+	public void onPromptKey(GuiScreenEvent.KeyboardInputEvent.Pre event) {
+		if (leavePrompt == null || event.gui != leavePrompt
+				|| !Keyboard.getEventKeyState() || Keyboard.getEventKey() != Keyboard.KEY_ESCAPE) {
+			return;
+		}
+		event.setCanceled(true);
+		leaveAnswer.confirmClicked(false, 0);
 	}
 
 	// ---- world-load screen ----
