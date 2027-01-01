@@ -31,6 +31,7 @@ on:
       - "tools/ingame-guard-tests/**"
       - "tools/waypoint-scope-check/**"
       - "tools/hud-layout-tests/**"
+      - "tools/motion-tests/**"
       - "tools/locraw-tests/**"
       - "tools/social-privacy-check/**"
       - "tools/glyph-coverage-tests/**"
@@ -65,6 +66,7 @@ on:
       - "tools/ingame-guard-tests/**"
       - "tools/waypoint-scope-check/**"
       - "tools/hud-layout-tests/**"
+      - "tools/motion-tests/**"
       - "tools/locraw-tests/**"
       - "tools/social-privacy-check/**"
       - "tools/glyph-coverage-tests/**"
@@ -172,6 +174,10 @@ jobs:
       # own spot is kept and an untouched old default moves; every live module carries the same table.
       - name: Test default HUD layout
         run: python3 tools/hud-layout-tests/run.py
+      # Scrolls and the eased zoom cover the same ground at any frame rate; moving labels sit on real
+      # pixels; the player list never runs off the screen (gui/Motion, hud/TabColumns, pure Java).
+      - name: Test motion and player-list maths
+        run: python3 tools/motion-tests/run.py
       # Quickplay's Play Again knows the Hypixel game you're in (util/HypixelLocraw, pure Java): the
       # /locraw reply -> /play id, one ask per world, only Origin's own answer hidden from chat.
       - name: Test Hypixel /locraw reader
