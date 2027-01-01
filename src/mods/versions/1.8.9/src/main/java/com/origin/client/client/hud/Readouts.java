@@ -2,6 +2,7 @@ package com.origin.client.client.hud;
 
 import com.origin.client.client.OriginClientMod;
 import com.origin.client.client.gui.Gfx;
+import com.origin.client.client.gui.Motion;
 import com.origin.client.client.gui.OriginColorPicker;
 import com.origin.client.client.gui.OriginUi;
 import com.origin.client.client.gui.Pose;
@@ -701,6 +702,10 @@ final class Readouts {
 		double heading = positiveModulo(mc.thePlayer.rotationYaw + 180.0, 360.0);
 		double ppd = w / DIR_FOV;
 		double mid = w / 2.0;
+		int cx = (int) Math.round(mid);
+		// The strip slides by real screen pixels, not GUI pixels (at GUI scale 4 a slow turn jumped 4 px at a time).
+		// 1.8.9: float coordinates instead of moving the matrix, so the ticks still go out as one batch.
+		double px = Gfx.guiScale() * HudElements.drawScale;
 
 		// minor ticks every 15 degrees, letters every 45
 		for (int a = 0; a < 360; a += 15) {
@@ -709,7 +714,7 @@ final class Readouts {
 				continue;
 			}
 			int alpha = edgeAlpha(dx, mid);
-			int x = (int) Math.round(mid + dx);
+			float x = Motion.snap(cx + dx, px);
 			if (a % 45 == 0) {
 				String label = POINTS[a / 45];
 				boolean cardinal = a % 90 == 0;
@@ -718,34 +723,37 @@ final class Readouts {
 					continue;
 				}
 				String c = bold && cardinal ? EnumChatFormatting.BOLD + label : label;
-				g.drawString(font, c, x - font.getStringWidth(c) / 2, 4, col, shadow);
+				g.drawStringF(font, c, x - font.getStringWidth(c) / 2, 4, col, shadow);
 			} else {
-				g.fill(x, 9, x + 1, 12, withAlpha(dirColor, alpha / 2));
+				g.fillF(x, 9, x + 1, 12, withAlpha(dirColor, alpha / 2));
 			}
 		}
 
 		// waypoints in this dimension, as coloured dots on the strip
 		if (Mods.bool("directionhud", "showWaypoints") && Mods.on("waypoints")) {
 			String dim = Waypoints.currentDim();
+			// where you are this frame, not at the last tick: the dots moved 20 times a second while walking
+			float partial = com.origin.client.client.hooks.WorldHooks.partialTicks();
+			double mx = mc.thePlayer.prevPosX + (mc.thePlayer.posX - mc.thePlayer.prevPosX) * partial;
+			double mz = mc.thePlayer.prevPosZ + (mc.thePlayer.posZ - mc.thePlayer.prevPosZ) * partial;
 			for (Waypoints.Waypoint wp : Waypoints.all()) {
 				if (!wp.enabled || !dim.equals(wp.dimension)) {
 					continue;
 				}
-				double ddx = wp.x + 0.5 - mc.thePlayer.posX;
-				double ddz = wp.z + 0.5 - mc.thePlayer.posZ;
+				double ddx = wp.x + 0.5 - mx;
+				double ddz = wp.z + 0.5 - mz;
 				double bearing = Math.toDegrees(Math.atan2(ddx, -ddz));
 				double dx = MathHelper.wrapAngleTo180_double(bearing - heading) * ppd;
 				if (Math.abs(dx) > mid - 2) {
 					continue;
 				}
-				int x = (int) Math.round(mid + dx);
-				g.fill(x - 2, 13, x + 2, 17, withAlpha(0xFF000000, edgeAlpha(dx, mid) * 3 / 4));
+				float x = Motion.snap(cx + dx, px);
+				g.fillF(x - 2, 13, x + 2, 17, withAlpha(0xFF000000, edgeAlpha(dx, mid) * 3 / 4));
 				// the marker colour, as on the in-world diamond and the Locator Bar gem (MAP-4)
-				g.fill(x - 1, 14, x + 1, 16, withAlpha(wp.iconColor, edgeAlpha(dx, mid)));
+				g.fillF(x - 1, 14, x + 1, 16, withAlpha(wp.iconColor, edgeAlpha(dx, mid)));
 			}
 		}
 
-		int cx = (int) Math.round(mid);
 		if (Mods.bool("directionhud", "showMarker")) {
 			// a small downward notch at the top edge, pointing at your heading
 			g.fill(cx - 2, 0, cx + 3, 1, markerColor);

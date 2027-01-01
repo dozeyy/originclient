@@ -105,6 +105,7 @@ public final class BenchProf {
 	public static final int S_ENTITY_CULL = section("mixin RenderManager.shouldRender (Entity Distance)");
 	// HUD phases inside HudElements.renderAll (summed over every element) and the minimap's scan/draw split
 	// (Phase 6 picks 3/4): they say where an element's time goes, which the per-element section cannot.
+	public static final int S_ARMOR_MATCH = section("armor slots: match the hotbar (copy + shade)");
 	public static final int S_HUD_MEASURE = section("hud phase: measure (all elements)");
 	public static final int S_HUD_BACKING = section("hud phase: drawBacking (all elements)");
 	public static final int S_HUD_RENDER = section("hud phase: renderer (all elements)");

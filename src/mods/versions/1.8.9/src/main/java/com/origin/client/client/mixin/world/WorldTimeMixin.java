@@ -33,7 +33,11 @@ public abstract class WorldTimeMixin {
 		World self = (World) (Object) this;
 		try {
 			if (originclient$applies(self)) {
-				cir.setReturnValue(self.provider.calculateCelestialAngle((long) OriginClientMod.timeOverride, partialTicks));
+				// The provider wants whole ticks plus a fraction: the fraction is our own time's, not the
+				// frame's (timePassageFrame has already moved the time to this frame). Passing the
+				// frame's partial crept a tick forward and jumped back 20 times a second.
+				double t = OriginClientMod.timeOverride;
+				cir.setReturnValue(self.provider.calculateCelestialAngle((long) t, (float) (t - (long) t)));
 			}
 		} catch (Throwable ignored) {
 			// the real sky this frame

@@ -144,6 +144,7 @@ public abstract class ChatTimestampMixin {
 
 	@ModifyVariable(method = "printChatMessageWithOptionalDeletion", at = @At("HEAD"), argsOnly = true)
 	private IChatComponent originclient$transform(IChatComponent message) {
+		long slideBefore = originclient$lastMessageMs;
 		originclient$lastMessageMs = Minecraft.getSystemTime();
 		if (message == null) {
 			return null;
@@ -161,6 +162,8 @@ public abstract class ChatTimestampMixin {
 				String base = message.getUnformattedText();
 				if (base.equals(originclient$lastBase) && !chatLines.isEmpty()) {
 					originclient$lastCount++;
+					// The repeat takes the old line's place and adds none: nothing to slide in.
+					originclient$lastMessageMs = slideBefore;
 					// drop the previous identical line (index 0 = newest) in place; refreshChat
 					// would re-wrap every line and throw the scroll position back to the bottom
 					boolean dropped = false;
