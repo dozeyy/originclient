@@ -8,6 +8,7 @@
 		"MouseTapsMixin",
 		"WindowTitleMixin",
 		"GameRendererMixin",
+		"GameRendererBlurMixin",
 		"GuiHudMixin",
 		"ShieldTintDrawMixin",
 		"ShieldTintPlayerMixin",
