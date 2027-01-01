@@ -43,7 +43,8 @@ public abstract class OriginWindow extends Screen {
 
 	protected final Screen returnTo;
 	protected final List<OriginDeck.Hit> hits = new ArrayList<>();
-	private final long openedAt = System.currentTimeMillis();
+	// Drawn time since opening (ms): a slow first frame counts as one frame, so it can't swallow the fade.
+	private double openMs = 0;
 	private long lastFrameNanos = 0;
 	protected float lastS = 1, lastOx = 0, lastOy = 0;
 
@@ -87,13 +88,12 @@ public abstract class OriginWindow extends Screen {
 		} else {
 			com.origin.client.client.mods.MenuBlur.renderBehind(g, this, partialTick);
 		}
-		long now = System.currentTimeMillis();
 		long nanos = System.nanoTime();
 		double dt = lastFrameNanos == 0 ? 16.7 : Math.min(50.0, (nanos - lastFrameNanos) / 1_000_000.0);
 		lastFrameNanos = nanos;
 		scroll += (scrollTarget - scroll) * Math.min(1.0, dt / 60.0);
 
-		float p = (float) OriginTheme.easeOut(Math.min(1.0, (now - openedAt) / (double) OPEN_MS));
+		float p = (float) OriginTheme.easeOut(Math.min(1.0, (openMs += dt) / OPEN_MS));
 
 		var win = Minecraft.getInstance().getWindow();
 		float s = OriginDeck.scale(win.getWidth(), win.getHeight(), W, H);
