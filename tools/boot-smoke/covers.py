@@ -76,7 +76,7 @@ HOST = "cdn.modrinth.com"
 # new PerfMod("<version>", "<url>", "<file>", "<sha512>") -- the SHA is optional in the record, required here.
 PERF_MOD = re.compile(r'new PerfMod\("[^"]*", "([^"]+)", "([^"/\\]+\.jar)"(?:, "([0-9a-fA-F]{128})")?\)')
 # Minecraft versions whose catalog mods only run under intermediary names: boot them with Loom's production task.
-PRODUCTION = ("1.16.5", "1.17.1")
+PRODUCTION = ("1.17.1",)
 SAFE_FILE = re.compile(r"^[A-Za-z0-9._+\-]+\.jar$")
 
 
@@ -221,7 +221,7 @@ def build_gradle(module_gradle_text, disable_ids=None, production=False):
         f'\t{cfg.group(1)} "net.fabricmc:fabric-loader:${{project.loader_version}}"\n'
         "}\n\n"
         "loom {\n\truns {\n\t\tclient {\n"
-        '\t\t\tproperty "fabric.addMods", file("mods").absolutePath\n'
+        '\t\t\tproperty "fabric.debug.loadLate", "indium"; property "fabric.addMods", file("mods").absolutePath\n'
         + (f'\t\t\tproperty "fabric.debug.disableModIds", "{",".join(disable_ids)}"\n' if disable_ids else "")
         + "\t\t}\n\t}\n}\n"
         + (_prod_client(disable_ids) if production else "")
