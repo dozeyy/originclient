@@ -34,7 +34,7 @@ import static com.origin.client.client.gui.OriginDeck.*;
  * toggling), so the two deck passes layer around it by submission order; mouse
  * callbacks take a MouseButtonEvent (x/y/button unpacked so the bodies are 1.21.1's).
  */
-final class MinimapScreen extends Screen {
+public final class MinimapScreen extends Screen {
 	private static final float M = 24, HEAD_H = 64, FOOT_H = 32;
 	private static final float MIN_ZOOM = 0.5f, MAX_ZOOM = 8f;
 	private static float zoom = 2f;          // GUI px per block; kept between openings
